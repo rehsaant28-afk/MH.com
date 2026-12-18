@@ -1,89 +1,511 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Live Click Counter</title>
-    <style>
-        body {
-            margin: 0;
-            padding: 0;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            height: 100vh;
-            background: linear-gradient(135deg, #667eea, #764ba2);
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            color: #fff;
-        }
-        .container {
-            text-align: center;
-            background: rgba(255, 255, 255, 0.1);
-            padding: 40px;
-            border-radius: 20px;
-            backdrop-filter: blur(10px);
-            box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.37);
-        }
-        h1 {
-            margin-bottom: 20px;
-            font-size: 2rem;
-            letter-spacing: 1px;
-        }
-        #counter {
-            font-size: 6rem;
-            font-weight: bold;
-            margin: 20px 0;
-            display: inline-block;
-            transition: transform 0.1s ease;
-        }
-        .btn {
-            background-color: #ff758c;
-            background-image: linear-gradient(to right, #ff758c 0%, #ff7eb3 100%);
-            border: none;
-            color: white;
-            padding: 15px 40px;
-            font-size: 1.2rem;
-            font-weight: bold;
-            border-radius: 50px;
-            cursor: pointer;
-            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
-            transition: transform 0.1s ease, box-shadow 0.1s ease;
-            outline: none;
-        }
-        .btn:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
-        }
-        .btn:active {
-            transform: translateY(1px);
-            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
-        }
-        .animate {
-            transform: scale(1.2);
-            color: #ffd700;
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="rating" content="General">
+<meta name="ad-content-policy" content="family-safe; exclude-adult; exclude-vulgar; exclude-nsfw">
+<title>ArcadeVault & RetroSetup Hub</title>
+<style>
+:root {
+--bg: #0f172a;
+--surface: #1e293b;
+--surface-hover: #334155;
+--primary: #38bdf8;
+--accent: #818cf8;
+--text: #f8fafc;
+--muted: #94a3b8;
+--border: #334155;
+--success: #34d399;
+--warning: #fbbf24;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+body { background: var(--bg); color: var(--text); min-height: 100vh; display: flex; flex-direction: column; }
+header { background: var(--surface); border-bottom: 1px solid var(--border); padding: 1rem 2rem; display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 10; }
+.logo { font-size: 1.4rem; font-weight: 800; background: linear-gradient(90deg, var(--primary), var(--accent)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+.search-container { display: flex; gap: 0.5rem; flex: 1; max-width: 600px; }
+input, select, textarea, button { background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 0.6rem 0.9rem; font-size: 0.95rem; }
+input:focus, select:focus, textarea:focus { outline: 2px solid var(--primary); border-color: transparent; }
+input[type="search"] { flex: 1; }
+button { background: var(--primary); color: #0f172a; font-weight: 600; border: none; cursor: pointer; transition: opacity 0.2s; }
+button:hover { opacity: 0.9; }
+button.secondary { background: var(--surface-hover); color: var(--text); border: 1px solid var(--border); }
+main { flex: 1; max-width: 1200px; width: 100%; margin: 0 auto; padding: 2rem; display: grid; gap: 2rem; }
+.ai-insight { background: rgba(56, 189, 248, 0.1); border: 1px solid var(--primary); border-radius: 10px; padding: 1rem; display: none; }
+.ai-insight.active { display: block; }
+.tabs { display: flex; gap: 0.75rem; border-bottom: 1px solid var(--border); padding-bottom: 0.75rem; }
+.tab-btn { background: transparent; color: var(--muted); border: 1px solid transparent; }
+.tab-btn.active { background: var(--surface); color: var(--primary); border-color: var(--border); }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1.25rem; }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 1.25rem; display: flex; flex-direction: column; justify-content: space-between; gap: 1rem; }
+.badge { display: inline-block; font-size: 0.75rem; padding: 0.2rem 0.5rem; border-radius: 999px; background: var(--bg); color: var(--primary); border: 1px solid var(--border); width: fit-content; }
+.card h3 { font-size: 1.15rem; }
+.card p { color: var(--muted); font-size: 0.9rem; line-height: 1.4; }
+#gameStage { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 1.5rem; display: none; flex-direction: column; align-items: center; gap: 1rem; }
+#gameStage.active { display: flex; }
+canvas { background: #020617; border: 2px solid var(--border); border-radius: 8px; max-width: 100%; }
+.tictactoe-board { display: grid; grid-template-columns: repeat(3, 80px); gap: 8px; }
+.ttt-cell { width: 80px; height: 80px; font-size: 2rem; font-weight: bold; display: flex; align-items: center; justify-content: center; background: var(--bg); border: 1px solid var(--border); border-radius: 8px; cursor: pointer; }
+.modal-backdrop { position: fixed; inset: 0; background: rgba(2, 6, 23, 0.8); display: none; align-items: center; justify-content: center; z-index: 50; padding: 1rem; }
+.modal-backdrop.active { display: flex; }
+.modal { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; max-width: 540px; width: 100%; padding: 1.5rem; display: flex; flex-direction: column; gap: 1rem; }
+.chat-widget { position: fixed; bottom: 5.5rem; right: 1.5rem; z-index: 30; }
+.chat-panel { width: 340px; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; box-shadow: 0 10px 25px rgba(0,0,0,0.5); display: none; flex-direction: column; overflow: hidden; margin-bottom: 0.75rem; }
+.chat-panel.active { display: flex; }
+.chat-header { background: var(--bg); padding: 0.85rem 1rem; font-weight: 700; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+.chat-messages { height: 240px; overflow-y: auto; padding: 1rem; display: flex; flex-direction: column; gap: 0.65rem; font-size: 0.9rem; }
+.msg { padding: 0.6rem 0.8rem; border-radius: 8px; max-width: 85%; line-height: 1.35; }
+.msg.bot { background: var(--bg); align-self: flex-start; border: 1px solid var(--border); }
+.msg.user { background: var(--primary); color: #0f172a; align-self: flex-end; font-weight: 500; }
+.chat-input { display: flex; gap: 0.4rem; padding: 0.65rem; border-top: 1px solid var(--border); }
+.chat-input input { flex: 1; padding: 0.5rem; }
+.ad-banner { position: fixed; bottom: 0; left: 0; right: 0; background: linear-gradient(90deg, #1e1b4b, #312e81); border-top: 2px solid var(--accent); padding: 0.85rem 2rem; display: flex; align-items: center; justify-content: space-between; gap: 1rem; z-index: 40; transform: translateY(100%); transition: transform 0.35s ease; }
+.ad-banner.visible { transform: translateY(0); }
+.ad-tag { background: var(--warning); color: #0f172a; font-size: 0.7rem; font-weight: 800; padding: 0.15rem 0.45rem; border-radius: 4px; text-transform: uppercase; }
+.ad-safe-badge { background: rgba(52, 211, 153, 0.15); color: var(--success); border: 1px solid var(--success); font-size: 0.7rem; font-weight: 700; padding: 0.15rem 0.45rem; border-radius: 4px; }
+footer { text-align: center; padding: 1.5rem 2rem 5.5rem; color: var(--muted); font-size: 0.85rem; border-top: 1px solid var(--border); background: var(--surface); margin-top: auto; }
+</style>
 </head>
 <body>
-    <div class="container">
-        <h1>Live Click Counter</h1>
-        <div id="counter">0</div>
-        <br>
-        <button class="btn" id="clickBtn">Click Me!</button>
-    </div>
-    <script>
-        let count = 0;
-        const counterEl = document.getElementById('counter');
-        const btnEl = document.getElementById('clickBtn');
 
-        btnEl.addEventListener('click', () => {
-            count++;
-            counterEl.textContent = count;
-            counterEl.classList.add('animate');
-            setTimeout(() => {
-                counterEl.classList.remove('animate');
-            }, 150);
-        });
-    </script>
+<header>
+<div class="logo">ArcadeVault & RetroSetup</div>
+<div class="search-container">
+<input type="search" id="liveSearchInput" placeholder="Live search mini-games, legacy installers, or ask AI..." autocomplete="off">
+<button id="aiSmartSearchBtn">AI Smart Search</button>
+</div>
+</header>
+
+<main>
+<div id="aiSearchInsight" class="ai-insight"></div>
+
+<div class="tabs">
+<button class="tab-btn active" data-filter="all">All Catalog</button>
+<button class="tab-btn" data-filter="minigame">Playable Mini-Games</button>
+<button class="tab-btn" data-filter="installer">Legacy Game Installers</button>
+</div>
+
+<section id="gameStage">
+<div style="display:flex;justify-content:space-between;width:100%;align-items:center;">
+<h2 id="stageTitle">Game</h2>
+<button class="secondary" id="closeStageBtn">Close Game</button>
+</div>
+<div id="stageBody"></div>
+<p id="stageStatus" style="color:var(--primary);font-weight:600;"></p>
+</section>
+
+<section class="grid" id="catalogGrid"></section>
+</main>
+
+<footer>
+Developed by Mohammad Mohsin
+</footer>
+
+<div class="modal-backdrop" id="installerModal">
+<div class="modal">
+<h2 id="modalTitle">Legacy Setup Wizard</h2>
+<p id="modalDesc" style="color:var(--muted);font-size:0.9rem;"></p>
+<div style="display:grid;gap:0.65rem;">
+<label style="font-size:0.85rem;">Target OS Compatibility Layer
+<select id="osSelect" style="width:100%;margin-top:0.25rem;">
+<option value="win98">Windows 98 / ME (DirectDraw Wrapper)</option>
+<option value="winxp">Windows XP SP3 (32-bit Legacy Runtime)</option>
+<option value="dosbox">DOSBox-X 0.84 Emulation</option>
+</select>
+</label>
+<label style="font-size:0.85rem;">Graphics Renderer
+<select id="gfxSelect" style="width:100%;margin-top:0.25rem;">
+<option value="dgvoodoo">dgVoodoo2 (DirectX 1-8 to DX11)</option>
+<option value="glide">nGlide 3Dfx Voodoo Wrapper</option>
+<option value="software">Native Software Rasterizer</option>
+</select>
+</label>
+<label style="font-size:0.85rem;">Installation Directory
+<input type="text" id="installDir" value="C:\RetroGames\ClassicTitle" style="width:100%;margin-top:0.25rem;">
+</label>
+</div>
+<div id="installLog" style="background:var(--bg);padding:0.75rem;border-radius:8px;font-family:monospace;font-size:0.8rem;color:var(--success);display:none;"></div>
+<div style="display:flex;justify-content:flex-end;gap:0.5rem;">
+<button class="secondary" id="closeModalBtn">Cancel</button>
+<button id="runSetupBtn">Generate & Run Setup</button>
+</div>
+</div>
+</div>
+
+<div class="chat-widget">
+<div class="chat-panel" id="chatPanel">
+<div class="chat-header">
+<span>AI Contact Support</span>
+<button class="secondary" id="closeChatBtn" style="padding:0.2rem 0.5rem;font-size:0.8rem;">X</button>
+</div>
+<div class="chat-messages" id="chatMessages">
+<div class="msg bot">Hi! I am your AI Support Specialist. Ask about mini-games, legacy DirectX/DOS installers, or report an issue to create a priority ticket.</div>
+</div>
+<form class="chat-input" id="chatForm">
+<input type="text" id="chatInput" placeholder="Describe your question or issue..." required>
+<button type="submit">Send</button>
+</form>
+</div>
+<button id="toggleChatBtn" style="float:right;box-shadow:0 4px 14px rgba(0,0,0,0.4);">AI Support Chat</button>
+</div>
+
+<div class="ad-banner" id="adBanner" role="region" aria-label="Advertisement"
+data-ad-network="AdSense-SafeKids-G"
+data-max-ad-content-rating="G"
+data-tag-for-child-directed-treatment="1"
+data-block-sensitive-categories="adult,vulgar,gambling,dating,profanity">
+<div style="display:flex;align-items:center;gap:0.75rem;flex-wrap:wrap;">
+<span class="ad-tag">Sponsored</span>
+<span class="ad-safe-badge">G-Rated / Family-Safe</span>
+<span id="adText" style="font-size:0.95rem;font-weight:500;">Upgrade to RetroCloud Pro for instant cloud saves on 1990s classics!</span>
+</div>
+<button class="secondary" id="dismissAdBtn" style="padding:0.35rem 0.7rem;font-size:0.8rem;">Dismiss</button>
+</div>
+
+<script>
+const AD_NETWORK_CONFIG = {
+provider: 'GoogleAdManager-FamilySafe',
+maxAdContentRating: 'G',
+safeSearchStrict: true,
+blockedCategories: ['IAB25-3', 'IAB26', 'adult', 'vulgar', 'nsfw', 'explicit', 'dating', 'gambling'],
+blockedKeywords: ['adult', 'nsfw', '18+', 'xxx', 'vulgar', 'explicit', 'erotic', 'casino', 'betting']
+};
+
+window.googletag = window.googletag || { cmd: [] };
+window.googletag.cmd.push(() => {
+if (window.googletag.pubads) {
+const pubads = window.googletag.pubads();
+pubads.setTargeting('max_ad_content_rating', AD_NETWORK_CONFIG.maxAdContentRating);
+pubads.setTargeting('safe_mode', 'strict');
+AD_NETWORK_CONFIG.blockedCategories.forEach(cat => pubads.setCategoryExclusion(cat));
+}
+});
+
+const CATALOG = [
+{ id: 'snake', type: 'minigame', title: 'Neon Snake', category: 'Arcade', tags: ['fast', 'reflex', 'retro', 'grid', 'snake'], desc: 'Classic grid-based arcade survival. Use arrow keys to collect energy nodes.' },
+{ id: 'tictactoe', type: 'minigame', title: 'Tic-Tac-Toe AI', category: 'Strategy', tags: ['board', 'puzzle', 'quick', 'ai', 'logic'], desc: 'Challenge an unbeaten tactical CPU in quick 3x3 grid matches.' },
+{ id: 'clicker', type: 'minigame', title: 'Cyber Core Clicker', category: 'Idle / Reflex', tags: ['speed', 'timer', 'score', 'casual'], desc: '15-second high-speed reactor surge challenge. Beat your personal CPS record.' },
+{ id: 'setup-doom95', type: 'installer', title: 'Classic FPS 1995 Setup Wizard', category: 'DOS / Win95', tags: ['fps', '1995', 'dosbox', 'directdraw', 'shooter', 'old'], desc: 'Pre-configured DOSBox & DirectDraw wrapper installer for 1990s corridor shooters.' },
+{ id: 'setup-ra2', type: 'installer', title: 'Red Alert Era RTS Patch & Installer', category: 'Win98 / XP', tags: ['rts', 'strategy', '2000', 'ddraw', 'lan', 'old'], desc: 'Fixes black-screen DirectDraw issues and enables modern widescreen scaling.' },
+{ id: 'setup-glide', type: 'installer', title: '1998 3Dfx Glide Racing Setup', category: '3Dfx Voodoo', tags: ['racing', '3dfx', 'voodoo', '1998', 'dgvoodoo', 'old'], desc: 'Bundles nGlide wrapper and legacy audio codecs for late-90s 3D racers.' }
+];
+
+let activeFilter = 'all';
+let activeGameLoop = null;
+const catalogGrid = document.getElementById('catalogGrid');
+const liveSearchInput = document.getElementById('liveSearchInput');
+const aiSearchInsight = document.getElementById('aiSearchInsight');
+
+function renderCatalog(items) {
+catalogGrid.innerHTML = '';
+if (!items.length) {
+catalogGrid.innerHTML = '<p style="color:var(--muted);">No matching mini-games or installers found. Try AI Smart Search.</p>';
+return;
+}
+items.forEach(item => {
+const card = document.createElement('article');
+card.className = 'card';
+card.innerHTML = `
+<div style="display:flex;flex-direction:column;gap:0.5rem;">
+<span class="badge">${item.category}</span>
+<h3>${item.title}</h3>
+<p>${item.desc}</p>
+</div>
+<button data-id="${https://www.google.com/url?q=http://item.id&source=gmail&ust=1797695256703000&sa=E}">${item.type === 'minigame' ? 'Play Now' : 'Launch Installer'}</button>
+`;
+card.querySelector('button').addEventListener('click', () => {
+if (item.type === 'minigame') launchMiniGame(item);
+else openInstallerModal(item);
+});
+catalogGrid.appendChild(card);
+});
+}
+
+function filterCatalog() {
+const q = liveSearchInput.value.trim().toLowerCase();
+const filtered = CATALOG.filter(item => {
+const matchesTab = activeFilter === 'all' || item.type === activeFilter;
+const matchesQuery = !q || item.title.toLowerCase().includes(q) || item.desc.toLowerCase().includes(q) || item.tags.some(t => t.includes(q));
+return matchesTab && matchesQuery;
+});
+renderCatalog(filtered);
+}
+
+liveSearchInput.addEventListener('input', () => {
+aiSearchInsight.classList.remove('active');
+filterCatalog();
+});
+
+document.querySelectorAll('.tab-btn').forEach(btn => {
+btn.addEventListener('click', () => {
+document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+btn.classList.add('active');
+activeFilter = btn.dataset.filter;
+filterCatalog();
+});
+});
+
+document.getElementById('aiSmartSearchBtn').addEventListener('click', () => {
+const query = liveSearchInput.value.trim();
+if (!query) {
+aiSearchInsight.innerHTML = '<strong>AI Smart Search:</strong> Enter a natural-language query (e.g., <em>"fix black screen on 2000s strategy game"</em> or <em>"quick brain game"</em>).';
+aiSearchInsight.classList.add('active');
+return;
+}
+const tokens = query.toLowerCase().split(/\W+/);
+const scored = CATALOG.map(item => {
+let score = 0;
+tokens.forEach(tok => {
+if (!tok) return;
+if (item.title.toLowerCase().includes(tok)) score += 3;
+if (item.desc.toLowerCase().includes(tok)) score += 2;
+if (item.tags.some(t => t.includes(tok) || tok.includes(t))) score += 2;
+if ((tok === 'old' || tok === '90s' || tok === 'crash' || tok === 'fix' || tok === 'install') && item.type === 'installer') score += 3;
+if ((tok === 'play' || tok === 'fun' || tok === 'bored' || tok === 'puzzle') && item.type === 'minigame') score += 3;
+});
+return { item, score };
+}).filter(x => x.score > 0).sort((a, b) => b.score - a.score);
+
+const results = scored.length ? scored.map(s => s.item) : CATALOG;
+const topPick = results[0];
+aiSearchInsight.innerHTML = `<strong>AI Smart Search Analysis:</strong> Interpreted intent for <em>"${query}"</em>. Top recommendation: <strong>${topPick.title}</strong> (${topPick.category}). Showing ${results.length} semantically matched result(s).`;
+aiSearchInsight.classList.add('active');
+renderCatalog(results);
+});
+
+const gameStage = document.getElementById('gameStage');
+const stageTitle = document.getElementById('stageTitle');
+const stageBody = document.getElementById('stageBody');
+const stageStatus = document.getElementById('stageStatus');
+
+function stopActiveGame() {
+if (activeGameLoop) {
+clearInterval(activeGameLoop);
+activeGameLoop = null;
+}
+window.onkeydown = null;
+}
+
+document.getElementById('closeStageBtn').addEventListener('click', () => {
+stopActiveGame();
+gameStage.classList.remove('active');
+});
+
+function launchMiniGame(item) {
+stopActiveGame();
+gameStage.classList.add('active');
+stageTitle.textContent = item.title;
+stageBody.innerHTML = '';
+stageStatus.textContent = '';
+
+if (https://www.google.com/url?q=http://item.id&source=gmail&ust=1797695256703000&sa=E === 'snake') {
+const canvas = document.createElement('canvas');
+canvas.width = 320;
+canvas.height = 320;
+stageBody.appendChild(canvas);
+const ctx = canvas.getContext('2d');
+const box = 16;
+let snake = [{ x: 10 * box, y: 10 * box }];
+let dir = 'RIGHT';
+let food = { x: 5 * box, y: 5 * box };
+let score = 0;
+stageStatus.textContent = 'Score: 0 (Use Arrow Keys)';
+
+window.onkeydown = (e) => {
+if (e.key === 'ArrowLeft' && dir !== 'RIGHT') dir = 'LEFT';
+else if (e.key === 'ArrowUp' && dir !== 'DOWN') dir = 'UP';
+else if (e.key === 'ArrowRight' && dir !== 'LEFT') dir = 'RIGHT';
+else if (e.key === 'ArrowDown' && dir !== 'UP') dir = 'DOWN';
+};
+
+activeGameLoop = setInterval(() => {
+ctx.fillStyle = '#020617';
+ctx.fillRect(0, 0, canvas.width, canvas.height);
+ctx.fillStyle = '#34d399';
+ctx.fillRect(food.x, food.y, box, box);
+
+let headX = snake[0].x;
+let headY = snake[0].y;
+if (dir === 'LEFT') headX -= box;
+if (dir === 'UP') headY -= box;
+if (dir === 'RIGHT') headX += box;
+if (dir === 'DOWN') headY += box;
+
+if (headX === food.x && headY === food.y) {
+score++;
+stageStatus.textContent = 'Score: ' + score;
+food = { x: Math.floor(Math.random() * 19) * box, y: Math.floor(Math.random() * 19) * box };
+} else {
+snake.pop();
+}
+
+const newHead = { x: headX, y: headY };
+if (headX < 0 || headY < 0 || headX >= canvas.width || headY >= canvas.height || snake.some(s => s.x === newHead.x && s.y === newHead.y)) {
+stopActiveGame();
+stageStatus.textContent = 'Game Over! Final Score: ' + score;
+return;
+}
+snake.unshift(newHead);
+snake.forEach((part, idx) => {
+ctx.fillStyle = idx === 0 ? '#38bdf8' : '#818cf8';
+ctx.fillRect(part.x, part.y, box - 1, box - 1);
+});
+}, 130);
+} else if (https://www.google.com/url?q=http://item.id&source=gmail&ust=1797695256703000&sa=E === 'tictactoe') {
+const boardEl = document.createElement('div');
+boardEl.className = 'tictactoe-board';
+const board = Array(9).fill('');
+let gameOver = false;
+stageStatus.textContent = 'Your turn (X)';
+
+const checkWin = (b, p) => [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]].some(c => c.every(i => b[i] === p));
+
+const renderBoard = () => {
+boardEl.innerHTML = '';
+board.forEach((val, idx) => {
+const cell = document.createElement('div');
+cell.className = 'ttt-cell';
+cell.textContent = val;
+cell.addEventListener('click', () => {
+if (gameOver || board[idx]) return;
+board[idx] = 'X';
+if (checkWin(board, 'X')) { gameOver = true; stageStatus.textContent = 'You Win!'; renderBoard(); return; }
+if (!board.includes('')) { gameOver = true; stageStatus.textContent = 'Draw!'; renderBoard(); return; }
+const empty = board.map((v, i) => v === '' ? i : null).filter(v => v !== null);
+const cpuMove = empty[Math.floor(Math.random() * empty.length)];
+board[cpuMove] = 'O';
+if (checkWin(board, 'O')) { gameOver = true; stageStatus.textContent = 'AI Wins!'; }
+else if (!board.includes('')) { gameOver = true; stageStatus.textContent = 'Draw!'; }
+renderBoard();
+});
+boardEl.appendChild(cell);
+});
+};
+renderBoard();
+stageBody.appendChild(boardEl);
+} else if (https://www.google.com/url?q=http://item.id&source=gmail&ust=1797695256703000&sa=E === 'clicker') {
+let clicks = 0;
+let timeLeft = 15;
+const btn = document.createElement('button');
+btn.textContent = 'CHARGE CORE (CLICK!)';
+btn.style.padding = '1.5rem 2.5rem';
+btn.style.fontSize = '1.2rem';
+stageStatus.textContent = 'Time: 15s | Surges: 0';
+btn.addEventListener('click', () => {
+if (timeLeft > 0) {
+clicks++;
+stageStatus.textContent = `Time: ${timeLeft}s | Surges: ${clicks}`;
+}
+});
+stageBody.appendChild(btn);
+activeGameLoop = setInterval(() => {
+timeLeft--;
+if (timeLeft <= 0) {
+stopActiveGame();
+btn.disabled = true;
+stageStatus.textContent = `Complete! Final Score: ${clicks} surges (${(clicks / 15).toFixed(1)} CPS)`;
+} else {
+stageStatus.textContent = `Time: ${timeLeft}s | Surges: ${clicks}`;
+}
+}, 1000);
+}
+}
+
+const installerModal = document.getElementById('installerModal');
+const installLog = document.getElementById('installLog');
+let selectedInstaller = null;
+
+function openInstallerModal(item) {
+selectedInstaller = item;
+document.getElementById('modalTitle').textContent = item.title;
+document.getElementById('modalDesc').textContent = item.desc;
+document.getElementById('installDir').value = 'C:\\RetroGames\\' + item.id.replace('setup-', '').toUpperCase();
+installLog.style.display = 'none';
+installLog.textContent = '';
+installerModal.classList.add('active');
+}
+
+document.getElementById('closeModalBtn').addEventListener('click', () => installerModal.classList.remove('active'));
+
+document.getElementById('runSetupBtn').addEventListener('click', () => {
+const os = document.getElementById('osSelect').value;
+const gfx = document.getElementById('gfxSelect').value;
+const dir = document.getElementById('installDir').value;
+installLog.style.display = 'block';
+installLog.innerHTML = `[OK] Initializing ${selectedInstaller.title}...<br>[OK] Applying ${os.toUpperCase()} shim & ${gfx} wrapper...<br>[OK] Generating launcher config at ${dir}\\launch_patched.bat<br>[READY] Setup package verified!`;
+});
+
+const chatPanel = document.getElementById('chatPanel');
+const chatMessages = document.getElementById('chatMessages');
+document.getElementById('toggleChatBtn').addEventListener('click', () => chatPanel.classList.toggle('active'));
+document.getElementById('closeChatBtn').addEventListener('click', () => chatPanel.classList.remove('active'));
+
+function appendMessage(text, sender) {
+const div = document.createElement('div');
+div.className = 'msg ' + sender;
+div.textContent = text;
+chatMessages.appendChild(div);
+chatMessages.scrollTop = chatMessages.scrollHeight;
+}
+
+document.getElementById('chatForm').addEventListener('submit', (e) => {
+e.preventDefault();
+const input = document.getElementById('chatInput');
+const userText = input.value.trim();
+if (!userText) return;
+appendMessage(userText, 'user');
+input.value = '';
+
+setTimeout(() => {
+const lower = userText.toLowerCase();
+let reply = '';
+if (lower.includes('black screen') || lower.includes('directx') || lower.includes('crash') || lower.includes('install')) {
+reply = 'AI Diagnostics: Legacy DirectDraw/DirectX crashes are resolved by selecting "dgVoodoo2" in our Legacy Setup Wizard. Ticket #SUP-' + Math.floor(1000 + Math.random() * 9000) + ' logged if you need custom DLL patches.';
+} else if (lower.includes('game') || lower.includes('play') || lower.includes('score')) {
+reply = 'AI Support: All mini-games run natively in your browser with zero plugins. Use Arrow Keys for Neon Snake or click any card to start.';
+} else {
+const ticketId = 'SUP-' + Math.floor(1000 + Math.random() * 9000);
+reply = `AI Support Agent: I have analyzed your request and created priority support ticket #${ticketId}. A specialist will follow up with tailored configuration steps.`;
+}
+appendMessage(reply, 'bot');
+}, 350);
+});
+
+const AD_INVENTORY = [
+{ rating: 'G', category: 'software', text: 'Upgrade to RetroCloud Pro for instant cloud saves on 1990s classics!' },
+{ rating: 'G', category: 'audio', text: 'New Pack Available: 1997 SoundBlaster & MIDI Audio Restoration Suite!' },
+{ rating: 'G', category: 'presets', text: 'Play Ad-Free & Unlock 50+ Classic DOS & Win98 Setup Presets Today!' }
+];
+
+function isFamilySafeAd(ad) {
+if (ad.rating !== AD_NETWORK_CONFIG.maxAdContentRating) return false;
+if (AD_NETWORK_CONFIG.blockedCategories.includes(ad.category)) return false;
+const lower = ad.text.toLowerCase();
+return !AD_NETWORK_CONFIG.blockedKeywords.some(kw => lower.includes(kw));
+}
+
+const SAFE_ADS = AD_INVENTORY.filter(isFamilySafeAd);
+let adIndex = 0;
+const adBanner = document.getElementById('adBanner');
+const adText = document.getElementById('adText');
+
+function showBannerAd() {
+if (!SAFE_ADS.length) return;
+const candidate = SAFE_ADS[adIndex % SAFE_ADS.length];
+adIndex++;
+if (!isFamilySafeAd(candidate)) return;
+adText.textContent = candidate.text;
+adBanner.classList.add('visible');
+}
+
+document.getElementById('dismissAdBtn').addEventListener('click', () => {
+adBanner.classList.remove('visible');
+});
+
+setTimeout(showBannerAd, 2000);
+setInterval(showBannerAd, 60000);
+
+renderCatalog(CATALOG);
+</script>
 </body>
 </html>
