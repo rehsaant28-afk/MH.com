@@ -1,4 +1,8 @@
-<!DOCTYPE html> <html><head><title>Basic Page</title></head><body><h1>Hello</h1<button>click</button></body></html>
+<!DOCTYPE html>
+<html>
+<head>
+<title>Basic App</title>
+<style>
 body {
 font-family: Arial, sans-serif;
 margin: 0;
@@ -6,11 +10,9 @@ padding: 20px;
 background-color: #f4f4f9;
 color: #333;
 }
-
 h1 {
 color: #0066cc;
 }
-
 button {
 background-color: #0066cc;
 color: white;
@@ -19,10 +21,18 @@ padding: 10px 20px;
 border-radius: 4px;
 cursor: pointer;
 }
-
 button:hover {
 background-color: #0055b3;
 }
+</style>
+</head>
+<body>
+<h1>Hello</h1>
+<button>Click</button>
+<script>
 document.querySelector('button').addEventListener('click', () => {
 alert('Button was clicked!');
 });
+</script>
+</body>
+</html>
