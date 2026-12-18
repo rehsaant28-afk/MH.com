@@ -1,83 +1,89 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Vibrant App</title>
-<style>
-* { box-sizing: border-box; margin: 0; padding: 0; }
-body {
-font-family: system-ui, -apple-system, sans-serif;
-min-height: 100vh;
-display: flex;
-justify-content: center;
-align-items: center;
-background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
-color: #333;
-}
-.card {
-background: rgba(255, 255, 255, 0.85);
-backdrop-filter: blur(10px);
-padding: 2.5rem;
-border-radius: 20px;
-box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
-text-align: center;
-max-width: 400px;
-width: 90%;
-}
-h1 {
-font-size: 2rem;
-margin-bottom: 1rem;
-background: linear-gradient(45deg, #FF6B6B, #4ECDC4);
--webkit-background-clip: text;
--webkit-text-fill-color: transparent;
-}
-#message {
-font-size: 1.25rem;
-font-weight: 700;
-margin-bottom: 1.25rem;
-min-height: 1.75rem;
-background: linear-gradient(45deg, #667eea, #764ba2);
--webkit-background-clip: text;
--webkit-text-fill-color: transparent;
-opacity: 0;
-transform: translateY(-6px);
-transition: opacity 0.3s ease, transform 0.3s ease;
-}
-#message.visible {
-opacity: 1;
-transform: translateY(0);
-}
-button {
-background: linear-gradient(45deg, #FF6B6B, #FF8E53);
-color: white;
-border: none;
-padding: 0.75rem 1.5rem;
-font-size: 1rem;
-font-weight: 600;
-border-radius: 50px;
-cursor: pointer;
-transition: transform 0.2s, box-shadow 0.2s;
-box-shadow: 0 4px 15px rgba(255, 107, 107, 0.4);
-}
-button:hover {
-transform: translateY(-2px);
-box-shadow: 0 6px 20px rgba(255, 107, 107, 0.6);
-}
-</style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Live Click Counter</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            color: #fff;
+        }
+        .container {
+            text-align: center;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 40px;
+            border-radius: 20px;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.37);
+        }
+        h1 {
+            margin-bottom: 20px;
+            font-size: 2rem;
+            letter-spacing: 1px;
+        }
+        #counter {
+            font-size: 6rem;
+            font-weight: bold;
+            margin: 20px 0;
+            display: inline-block;
+            transition: transform 0.1s ease;
+        }
+        .btn {
+            background-color: #ff758c;
+            background-image: linear-gradient(to right, #ff758c 0%, #ff7eb3 100%);
+            border: none;
+            color: white;
+            padding: 15px 40px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            transition: transform 0.1s ease, box-shadow 0.1s ease;
+            outline: none;
+        }
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+        }
+        .btn:active {
+            transform: translateY(1px);
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+        }
+        .animate {
+            transform: scale(1.2);
+            color: #ffd700;
+        }
+    </style>
 </head>
 <body>
-<div class="card">
-<div id="message"></div>
-<h1>Hello World</h1>
-<button id="actionBtn">Interact</button>
-</div>
-<script>
-document.getElementById('actionBtn').addEventListener('click', () => {
-const msg = document.getElementById('message');
-msg.textContent = 'App developed by Mohammad Mohsin';
-msg.classList.add('visible');
-});
-</script>
+    <div class="container">
+        <h1>Live Click Counter</h1>
+        <div id="counter">0</div>
+        <br>
+        <button class="btn" id="clickBtn">Click Me!</button>
+    </div>
+    <script>
+        let count = 0;
+        const counterEl = document.getElementById('counter');
+        const btnEl = document.getElementById('clickBtn');
+
+        btnEl.addEventListener('click', () => {
+            count++;
+            counterEl.textContent = count;
+            counterEl.classList.add('animate');
+            setTimeout(() => {
+                counterEl.classList.remove('animate');
+            }, 150);
+        });
+    </script>
 </body>
 </html>
