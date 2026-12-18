@@ -1,37 +1,50 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-<title>Basic App</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MH Modern Hub</title>
 <style>
 body {
 font-family: Arial, sans-serif;
+display: flex;
+justify-content: center;
+align-items: center;
+height: 100vh;
 margin: 0;
-padding: 20px;
 background-color: #f4f4f9;
-color: #333;
 }
-h1 {
-color: #0066cc;
+.container {
+text-align: center;
 }
 button {
-background-color: #0066cc;
+padding: 10px 20px;
+font-size: 16px;
+cursor: pointer;
+background-color: #007BFF;
 color: white;
 border: none;
-padding: 10px 20px;
-border-radius: 4px;
-cursor: pointer;
+border-radius: 5px;
 }
 button:hover {
-background-color: #0055b3;
+background-color: #0056b3;
+}
+#message {
+margin-top: 20px;
+font-size: 20px;
+font-weight: bold;
+color: #333;
 }
 </style>
 </head>
 <body>
-<h1>Hello</h1>
-<button>Click</button>
+<div class="container">
+<button id="clickBtn">Click Me</button>
+<div id="message"></div>
+</div>
 <script>
-document.querySelector('button').addEventListener('click', () => {
-alert('Button was clicked!');
+document.getElementById('clickBtn').addEventListener('click', function() {
+document.getElementById('message').textContent = 'Welcome to MH Modern Hub';
 });
 </script>
 </body>
