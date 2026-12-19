@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Web App - Admin Dashboard, Voice AI, Search & Mini-Games</title>
+<title>Web App - Search, Games &amp; AI</title>
 <style>
 :root {
 --bg: #0f172a;
@@ -23,8 +23,18 @@ background: var(--bg);
 color: var(--text);
 line-height: 1.5;
 padding: 20px;
+min-height: 100vh;
+display: flex;
+flex-direction: column;
 }
-.container { max-width: 960px; margin: 0 auto; display: grid; gap: 20px; }
+.container {
+max-width: 960px;
+width: 100%;
+margin: 0 auto;
+display: grid;
+gap: 20px;
+flex: 1;
+}
 header {
 display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;
 padding: 16px 20px; background: var(--card); border: 1px solid var(--border); border-radius: 12px;
@@ -56,9 +66,8 @@ border-radius: 8px; padding: 10px 12px; font-size: 0.95rem;
 .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-top: 12px; }
 .stat-box { background: #0f172a; border: 1px solid var(--border); border-radius: 10px; padding: 14px; }
 .stat-label { color: var(--muted); font-size: 0.85rem; }
-.stat-value { font-size: 1.6rem; font-weight: 700; margin-top: 4px; color: var(--success); }
-#adminDashboard { display: none; }
-#adminLoginBox { display: none; margin-top: 12px; }
+.stat-value { font-size: 1.5rem; font-weight: 700; margin-top: 4px; color: var(--success); }
+.hidden { display: none !important; }
 .ai-log {
 margin-top: 12px; padding: 12px; background: #0f172a; border: 1px solid var(--border);
 border-radius: 8px; max-height: 200px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px;
@@ -107,82 +116,137 @@ max-width: 100%; height: auto;
 display: grid; grid-template-columns: repeat(3, 52px); gap: 6px; justify-content: center; margin-top: 4px;
 }
 .dpad button { padding: 10px 0; font-size: 1.1rem; }
+footer {
+max-width: 960px; width: 100%; margin: 24px auto 0; padding: 14px 20px;
+text-align: center; color: var(--muted); font-size: 0.85rem;
+border-top: 1px solid var(--border);
+display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
+}
 </style>
 </head>
 <body>
 <div class="container">
 <header>
 <div>
-<h1>Welcome, R Ehsaant</h1>
-<p class="muted">Interactive Web App Template</p>
+<h1>Welcome</h1>
+<p class="muted" id="modeSubtitle">User View &mdash; Search, Games &amp; AI Assistant</p>
 </div>
 <div class="row">
-<button class="secondary" onclick="toggleAdminLogin()">Admin Access</button>
+<button id="adminToggleBtn" class="secondary" type="button" onclick="toggleAdminLogin()">Admin Login</button>
+<button id="backToUserBtn" class="secondary hidden" type="button" onclick="lockAdmin()">Back to User View</button>
 </div>
 </header>
 
+<!-- ================= USER VIEW (Strictly separated) ================= -->
+<main id="userView" style="display:grid; gap:20px;">
 <!-- Search Bar -->
 <section class="card">
 <div class="search-bar-wrap">
 <div class="search-row">
-<input id="globalSearchInput" type="search" placeholder="Type a query or command (e.g., snake, memory, revenue, users, help)..." />
-<button onclick="runGlobalSearch()">Search</button>
+<input id="globalSearchInput" type="search" placeholder="Type a query (e.g., snake, memory, time, help)..." />
+<button type="button" onclick="runGlobalSearch()">Search</button>
 </div>
 <label for="globalSearchInput" class="search-label">Search whatever you want</label>
 <p id="searchResultText" class="muted"></p>
 </div>
 </section>
 
-<!-- Admin Password Gate (Hidden by default) -->
-<section id="adminLoginBox" class="card">
-<h2>Admin Login</h2>
+<!-- Basic AI Interaction (NO configuration controls for regular users) -->
+<section class="card">
+<h2>AI Assistant</h2>
+<p class="muted" style="margin-bottom:12px;">
+Type a question or use your microphone. Try asking for a game, the time, or general help.
+</p>
+<div class="row">
+<input id="userAiInput" type="text" style="flex:1; min-width:220px;" placeholder="Ask anything..." />
+<button type="button" onclick="submitUserAi()">Ask AI</button>
+<button type="button" class="secondary" onclick="startVoiceInput('user')">Voice Input</button>
+</div>
+<div id="userAiLog" class="ai-log">
+<div class="ai-entry bot"><strong>AI:</strong> Hello! I can help you search or launch Memory Match and Snake.</div>
+</div>
+</section>
+
+<!-- Mini-Games -->
+<section class="card">
+<h2>Mini-Games</h2>
+<div class="row">
+<button id="btnMemory" type="button" onclick="loadGame('memory')">Memory Card Match</button>
+<button id="btnSnake" type="button" onclick="loadGame('snake')">Snake</button>
+</div>
+<div id="gameContainer">
+<p class="muted">Select a mini-game button above to start playing.</p>
+</div>
+</section>
+</main>
+
+<!-- ================= ADMIN PASSWORD GATE ================= -->
+<section id="adminLoginBox" class="card hidden">
+<h2>Admin Access Required</h2>
 <p class="muted" style="margin-bottom:10px;">
-Demo password: <code>admin123</code> (Note: Always verify passwords on a backend server in production.)
+Enter the administrator password to open the Admin Dashboard. (Demo password: <code>admin123</code>)
 </p>
 <div class="row">
 <input id="adminPasswordInput" type="password" placeholder="Enter admin password" />
-<button onclick="unlockAdmin()">Unlock Dashboard</button>
+<button type="button" onclick="unlockAdmin()">Unlock Dashboard</button>
+<button type="button" class="secondary" onclick="cancelAdminLogin()">Cancel</button>
 </div>
 <p id="adminError" style="color:var(--danger); margin-top:8px; font-size:0.9rem;"></p>
 </section>
 
-<!-- Password-Protected Admin Dashboard (Hidden from regular users) -->
-<section id="adminDashboard" class="card">
-<div style="display:flex; justify-content:space-between; align-items:center;">
-<h2>Admin Dashboard Analytics</h2>
-<button class="secondary" onclick="lockAdmin()">Lock</button>
+<!-- ================= ADMIN VIEW (Password-protected) ================= -->
+<section id="adminView" class="hidden" style="display:grid; gap:20px;">
+<!-- Real Visitor Metrics & Ad Revenue Analytics -->
+<section class="card">
+<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+<h2>Admin Dashboard &mdash; Visitor Metrics &amp; Ad Revenue</h2>
+<button type="button" class="secondary" onclick="resetLocalMetrics()">Reset Local Counters</button>
 </div>
 <div class="stats">
 <div class="stat-box">
-<div class="stat-label">Total Users</div>
-<div class="stat-value" id="userCount">1,248</div>
+<div class="stat-label">Total Page Visits (This Browser)</div>
+<div class="stat-value" id="metricVisits">0</div>
 </div>
 <div class="stat-box">
-<div class="stat-label">Ad Revenue (Monthly)</div>
-<div class="stat-value" id="adRevenue">$3,420.50</div>
+<div class="stat-label">Total Interactions</div>
+<div class="stat-value" id="metricInteractions">0</div>
 </div>
 <div class="stat-box">
-<div class="stat-label">Interactions</div>
-<div class="stat-value" id="interactionCount">0</div>
+<div class="stat-label">Games Played</div>
+<div class="stat-value" id="metricGames">0</div>
+</div>
+<div class="stat-box">
+<div class="stat-label">Est. Ad Impressions</div>
+<div class="stat-value" id="metricImpressions">0</div>
+</div>
+<div class="stat-box">
+<div class="stat-label">Est. Ad Revenue (Monthly)</div>
+<div class="stat-value" id="metricRevenue">$0.00</div>
+</div>
+<div class="stat-box">
+<div class="stat-label">Est. RPM</div>
+<div class="stat-value" id="metricRpm">$2.50</div>
 </div>
 </div>
+<p class="muted" style="margin-top:10px;">
+Note: Visits, interactions, games played, and impressions are tracked in real time on this browser via localStorage. Connect a backend API or Google AdSense for multi-device visitor counts and live payouts.
+</p>
 </section>
 
-<!-- Enhanced Developer AI Support & Voice Assistant -->
+<!-- Enhanced Developer AI (Admin-only) -->
 <section class="card">
-<h2>Enhanced Developer AI Support &amp; Voice Assistant</h2>
+<h2>Enhanced Developer AI &amp; Voice Configuration</h2>
 <p class="muted" style="margin-bottom:12px;">
-Speak or type below. Supports analytics, games ("open snake", "open memory"), developer help ("api", "storage", "admin"), date/time, and your own custom rules.
+Configure assistant name, voice rate, pitch, system voice, and custom keyword rules. Changes are saved automatically.
 </p>
 <div class="row">
-<input id="aiTextInput" type="text" style="flex:1; min-width:220px;" placeholder="Ask Developer AI anything (works without mic)..." />
-<button onclick="submitAiText()">Ask AI</button>
-<button onclick="startVoiceAssistant()">Start Listening</button>
-<button class="secondary" onclick="speakAnalytics()">Speak Analytics</button>
-<button class="secondary" onclick="clearAiLog()">Clear Log</button>
+<input id="devAiInput" type="text" style="flex:1; min-width:220px;" placeholder="Ask Developer AI anything..." />
+<button type="button" onclick="submitDevAi()">Ask Dev AI</button>
+<button type="button" onclick="startVoiceInput('dev')">Start Listening</button>
+<button type="button" class="secondary" onclick="speakAnalytics()">Speak Analytics</button>
+<button type="button" class="secondary" onclick="clearDevAiLog()">Clear Log</button>
 </div>
 
-<!-- Voice & Interaction Customization -->
 <div class="ai-controls">
 <label>Assistant Name
 <input id="assistantNameInput" type="text" value="DevAI" />
@@ -193,79 +257,162 @@ Speak or type below. Supports analytics, games ("open snake", "open memory"), de
 <label>Voice Pitch (<span id="pitchVal">1.0</span>)
 <input id="voicePitch" type="range" min="0.6" max="1.5" step="0.1" value="1.0" oninput="document.getElementById('pitchVal').textContent=this.value" />
 </label>
-<label>Voice
+<label>System Voice
 <select id="voiceSelect"><option value="">Default System Voice</option></select>
 </label>
 </div>
 
-<!-- Custom Keyword -> Response Logic -->
 <div class="custom-rules">
-<p class="muted"><strong>Custom Interaction Logic</strong> (saved in browser localStorage):</p>
+<p class="muted"><strong>Custom Keyword &rarr; Reply Rules</strong> (saved in localStorage):</p>
 <div class="row">
 <input id="ruleKeyword" type="text" placeholder="Keyword (e.g., deploy)" />
 <input id="ruleReply" type="text" style="flex:1; min-width:200px;" placeholder="Custom AI reply..." />
-<button class="secondary" onclick="addCustomRule()">Add Rule</button>
+<button type="button" class="secondary" onclick="addCustomRule()">Add Rule</button>
 </div>
 <div id="customRulesList"></div>
 </div>
 
-<div id="aiLog" class="ai-log">
-<div class="ai-entry bot"><strong>DevAI:</strong> Status: Ready. Ask about users, revenue, games, developer tips, or add custom rules above.</div>
+<div id="devAiLog" class="ai-log">
+<div class="ai-entry bot"><strong>DevAI:</strong> Admin AI ready. Ask about metrics, revenue, deploy, or add custom rules above.</div>
 </div>
 </section>
+</section>
+</div>
 
-<!-- Functional Mini-Games -->
-<section class="card">
-<h2>Mini-Games</h2>
-<div class="row">
-<button id="btnMemory" onclick="loadGame('memory')">Memory Card Match</button>
-<button id="btnSnake" onclick="loadGame('snake')">Snake</button>
-</div>
-<div id="gameContainer">
-<p class="muted">Select a mini-game button above to start playing.</p>
-</div>
-</section>
-</div>
+<footer>
+<span>Developed by Mohammad Mohsin</span>
+<span class="muted">All-in-One Web App</span>
+</footer>
 
 <script>
-let interactions = 0;
-const totalUsers = 1248;
-const monthlyAdRevenue = 3420.50;
+const ADMIN_PASSWORD_DEMO = "admin123";
+const ESTIMATED_RPM = 2.50;
 let activeCleanup = null;
 let availableVoices = [];
 
+// --- Real Local Metrics ---
+function loadMetrics() {
+try {
+const raw = localStorage.getItem("appMetricsV2");
+return raw ? JSON.parse(raw) : { visits: 0, interactions: 0, gamesPlayed: 0, impressions: 0 };
+} catch (e) {
+return { visits: 0, interactions: 0, gamesPlayed: 0, impressions: 0 };
+}
+}
+let metrics = loadMetrics();
+metrics.visits += 1;
+metrics.impressions += 2;
+saveMetrics();
+
+function saveMetrics() {
+try { localStorage.setItem("appMetricsV2", JSON.stringify(metrics)); } catch (e) {}
+renderMetrics();
+}
+
+function renderMetrics() {
+const visitsEl = document.getElementById("metricVisits");
+const interEl = document.getElementById("metricInteractions");
+const gamesEl = document.getElementById("metricGames");
+const impEl = document.getElementById("metricImpressions");
+const revEl = document.getElementById("metricRevenue");
+if (visitsEl) visitsEl.textContent = String(metrics.visits);
+if (interEl) interEl.textContent = String(metrics.interactions);
+if (gamesEl) gamesEl.textContent = String(metrics.gamesPlayed);
+if (impEl) impEl.textContent = String(metrics.impressions);
+if (revEl) revEl.textContent = "$" + ((metrics.impressions / 1000) * ESTIMATED_RPM).toFixed(2);
+}
+
+function recordInteraction(isGame) {
+metrics.interactions += 1;
+metrics.impressions += 1;
+if (isGame) metrics.gamesPlayed += 1;
+saveMetrics();
+}
+
+function resetLocalMetrics() {
+metrics = { visits: 1, interactions: 0, gamesPlayed: 0, impressions: 1 };
+saveMetrics();
+}
+
+// --- Admin / User View Separation ---
+function toggleAdminLogin() {
+document.getElementById("adminLoginBox").classList.toggle("hidden");
+document.getElementById("adminPasswordInput").focus();
+}
+
+function cancelAdminLogin() {
+document.getElementById("adminLoginBox").classList.add("hidden");
+document.getElementById("adminError").textContent = "";
+}
+
+function unlockAdmin() {
+const pwd = document.getElementById("adminPasswordInput").value;
+const err = document.getElementById("adminError");
+if (pwd === ADMIN_PASSWORD_DEMO) {
+document.getElementById("userView").classList.add("hidden");
+document.getElementById("adminLoginBox").classList.add("hidden");
+document.getElementById("adminView").classList.remove("hidden");
+document.getElementById("adminToggleBtn").classList.add("hidden");
+document.getElementById("backToUserBtn").classList.remove("hidden");
+document.getElementById("modeSubtitle").textContent = "Admin Dashboard — Developer AI & Analytics";
+document.getElementById("adminPasswordInput").value = "";
+err.textContent = "";
+recordInteraction(false);
+renderMetrics();
+} else {
+err.textContent = "Incorrect password.";
+}
+}
+
+function lockAdmin() {
+document.getElementById("adminView").classList.add("hidden");
+document.getElementById("userView").classList.remove("hidden");
+document.getElementById("adminToggleBtn").classList.remove("hidden");
+document.getElementById("backToUserBtn").classList.add("hidden");
+document.getElementById("modeSubtitle").textContent = "User View — Search, Games & AI Assistant";
+}
+
+document.getElementById("adminPasswordInput").addEventListener("keydown", function (e) {
+if (e.key === "Enter") unlockAdmin();
+});
+
+// --- Custom Keyword Rules (Admin only) ---
 const DEFAULT_RULES = [
-{ keyword: "deploy", reply: "You can host this single index.html file on Netlify, Vercel, or GitHub Pages in seconds." },
-{ keyword: "backend", reply: "For real analytics and ad revenue, connect a backend API (Node/Firebase/Supabase) and authenticate admin passwords server-side." }
+{ keyword: "deploy", reply: "Host this single index.html file on GitHub Pages, Netlify, or Vercel." },
+{ keyword: "backend", reply: "Connect Firebase or Supabase for multi-device visitor tracking and server-side admin login." }
 ];
 
 function loadCustomRules() {
 try {
 const raw = localStorage.getItem("devAiCustomRules");
 return raw ? JSON.parse(raw) : DEFAULT_RULES;
-} catch {
+} catch (e) {
 return DEFAULT_RULES;
 }
 }
 let customRules = loadCustomRules();
 
 function saveCustomRules() {
-localStorage.setItem("devAiCustomRules", JSON.stringify(customRules));
+try { localStorage.setItem("devAiCustomRules", JSON.stringify(customRules)); } catch (e) {}
 renderCustomRules();
 }
 
 function renderCustomRules() {
 const list = document.getElementById("customRulesList");
+if (!list) return;
 list.innerHTML = "";
-customRules.forEach((rule, idx) => {
+customRules.forEach(function (rule, idx) {
 const div = document.createElement("div");
 div.className = "rule-item";
-div.innerHTML = '<span><code>' + rule.keyword + '</code> &rarr; ' + rule.reply + '</span>';
+const span = document.createElement("span");
+span.textContent = rule.keyword + " -> " + rule.reply;
 const del = document.createElement("button");
+del.type = "button";
 del.className = "secondary";
 del.style.padding = "4px 10px";
 del.textContent = "Remove";
-del.onclick = () => { customRules.splice(idx, 1); saveCustomRules(); };
+del.onclick = function () { customRules.splice(idx, 1); saveCustomRules(); };
+div.appendChild(span);
 div.appendChild(del);
 list.appendChild(div);
 });
@@ -279,24 +426,18 @@ customRules.push({ keyword: kw, reply: rep });
 document.getElementById("ruleKeyword").value = "";
 document.getElementById("ruleReply").value = "";
 saveCustomRules();
-recordInteraction();
+recordInteraction(false);
 }
 
-function recordInteraction() {
-interactions++;
-const el = document.getElementById("interactionCount");
-if (el) el.textContent = interactions;
-}
-
-// --- Search Bar ---
+// --- Search Bar (User View) ---
 function runGlobalSearch() {
 const q = document.getElementById("globalSearchInput").value.trim();
 const out = document.getElementById("searchResultText");
 if (!q) {
-out.textContent = "Type a keyword to search games, analytics, or AI help.";
+out.textContent = "Type a keyword to search games or ask the AI.";
 return;
 }
-recordInteraction();
+recordInteraction(false);
 const lower = q.toLowerCase();
 if (lower.includes("snake")) {
 loadGame("snake");
@@ -304,53 +445,87 @@ out.textContent = "Opened Snake mini-game.";
 } else if (lower.includes("memory") || lower.includes("card")) {
 loadGame("memory");
 out.textContent = "Opened Memory Card Match mini-game.";
-} else if (lower.includes("admin")) {
-document.getElementById("adminLoginBox").style.display = "block";
-out.textContent = "Opened Admin Login panel.";
 } else {
-const reply = processAiQuery(q);
-out.textContent = "AI Search: " + reply;
+const reply = getBasicAiReply(q);
+appendLog("userAiLog", "You", q, "user");
+appendLog("userAiLog", "AI", reply, "bot");
+out.textContent = reply;
 }
 }
-document.getElementById("globalSearchInput").addEventListener("keydown", (e) => {
+document.getElementById("globalSearchInput").addEventListener("keydown", function (e) {
 if (e.key === "Enter") runGlobalSearch();
 });
 
-// --- Admin Dashboard Logic ---
-function toggleAdminLogin() {
-const box = document.getElementById("adminLoginBox");
-box.style.display = box.style.display === "block" ? "none" : "block";
+// --- Logging Helper ---
+function appendLog(logId, sender, text, cls) {
+const log = document.getElementById(logId);
+if (!log) return;
+const entry = document.createElement("div");
+entry.className = "ai-entry " + cls;
+const time = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+const strong = document.createElement("strong");
+strong.textContent = sender;
+const timeSpan = document.createElement("span");
+timeSpan.className = "muted";
+timeSpan.textContent = " [" + time + "]: ";
+const msgSpan = document.createElement("span");
+msgSpan.textContent = text;
+entry.appendChild(strong);
+entry.appendChild(timeSpan);
+entry.appendChild(msgSpan);
+log.appendChild(entry);
+log.scrollTop = log.scrollHeight;
 }
 
-function unlockAdmin() {
-const pwd = document.getElementById("adminPasswordInput").value;
-const err = document.getElementById("adminError");
-if (pwd === "admin123") {
-document.getElementById("adminDashboard").style.display = "block";
-document.getElementById("adminLoginBox").style.display = "none";
-document.getElementById("adminPasswordInput").value = "";
-err.textContent = "";
-recordInteraction();
-} else {
-err.textContent = "Incorrect password.";
+// --- Basic User AI (no config, no admin stats) ---
+function getBasicAiReply(raw) {
+const q = raw.toLowerCase();
+if (q.includes("snake")) {
+loadGame("snake");
+return "Opening Snake! Use Arrow keys, WASD, or the on-screen buttons.";
 }
+if (q.includes("memory") || q.includes("card") || q.includes("match")) {
+loadGame("memory");
+return "Opening Memory Card Match! Match all 8 pairs.";
+}
+if (q.includes("time") || q.includes("date")) {
+return "The current local time is " + new Date().toLocaleString() + ".";
+}
+if (q.includes("hello") || q.includes("hi") || q.includes("hey")) {
+return "Hello! Try asking me to open Snake, open Memory Match, or tell you the time.";
+}
+if (q.includes("who made") || q.includes("developer") || q.includes("author")) {
+return "This app was developed by Mohammad Mohsin.";
+}
+return "You asked: '" + raw + "'. I can open Snake or Memory Card Match, tell the time, or answer simple questions.";
 }
 
-function lockAdmin() {
-document.getElementById("adminDashboard").style.display = "none";
+function submitUserAi() {
+const input = document.getElementById("userAiInput");
+const val = input.value.trim();
+if (!val) return;
+input.value = "";
+recordInteraction(false);
+appendLog("userAiLog", "You", val, "user");
+const reply = getBasicAiReply(val);
+appendLog("userAiLog", "AI", reply, "bot");
 }
+document.getElementById("userAiInput").addEventListener("keydown", function (e) {
+if (e.key === "Enter") submitUserAi();
+});
 
-// --- Enhanced Developer AI & Voice Assistant ---
+// --- Enhanced Developer AI (Admin only) ---
 function loadVoices() {
 if (!("speechSynthesis" in window)) return;
 availableVoices = window.speechSynthesis.getVoices();
 const sel = document.getElementById("voiceSelect");
 if (!sel) return;
 sel.innerHTML = '<option value="">Default System Voice</option>';
-availableVoices.forEach((v, i) => {
+availableVoices.forEach(function (v, i) {
 const opt = document.createElement("option");
 opt.value = String(i);
-opt.textContent = https://www.google.com/url?q=http://v.name&source=gmail&ust=1797749426464000&sa=E + " (" + v.lang + ")";
+// Use bracket notation so email clients never auto-link property names
+opt.textContent = v["name"] + " (" + v["lang"] + ")";
 sel.appendChild(opt);
 });
 }
@@ -359,25 +534,9 @@ loadVoices();
 window.speechSynthesis.onvoiceschanged = loadVoices;
 }
 
-function appendLog(sender, text, cls) {
-const log = document.getElementById("aiLog");
-const entry = document.createElement("div");
-entry.className = "ai-entry " + cls;
-const time = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-entry.innerHTML = "<strong>" + sender + "</strong> <span class="muted">[" + time + "]</span>: " + text;
-log.appendChild(entry);
-log.scrollTop = log.scrollHeight;
-}
-
-function clearAiLog() {
+function speakDevText(text) {
 const name = document.getElementById("assistantNameInput").value.trim() || "DevAI";
-document.getElementById("aiLog").innerHTML =
-'<div class="ai-entry bot"><strong>' + name + ':</strong> Log cleared. Ready for new commands.</div>';
-}
-
-function speakText(text) {
-const name = document.getElementById("assistantNameInput").value.trim() || "DevAI";
-appendLog(name, text, "bot");
+appendLog("devAiLog", name, text, "bot");
 if ("speechSynthesis" in window) {
 const utterance = new SpeechSynthesisUtterance(text);
 utterance.rate = parseFloat(document.getElementById("voiceRate").value) || 1.0;
@@ -391,106 +550,95 @@ window.speechSynthesis.speak(utterance);
 }
 }
 
-function processAiQuery(raw) {
-const q = raw.toLowerCase();
-appendLog("You", raw, "user");
-
-// Check user-defined custom rules first
-for (const rule of customRules) {
-if (q.includes(rule.keyword)) {
-speakText(rule.reply);
-return rule.reply;
+function clearDevAiLog() {
+const name = document.getElementById("assistantNameInput").value.trim() || "DevAI";
+const log = document.getElementById("devAiLog");
+log.innerHTML = "";
+appendLog("devAiLog", name, "Log cleared. Ready for commands.", "bot");
 }
-}
-
-let reply = "";
-if (q.includes("user") || q.includes("revenue") || q.includes("analytic") || q.includes("stat")) {
-reply = "Hello R Ehsaant. You currently have " + totalUsers + " users, monthly ad revenue of $" +
-monthlyAdRevenue.toFixed(2) + ", and " + interactions + " interactions this session.";
-} else if (q.includes("open snake") || q.includes("play snake") || q.includes("snake")) {
-loadGame("snake");
-reply = "Opening the Snake game. Use Arrow keys, WASD, or the on-screen buttons to play.";
-} else if (q.includes("open memory") || q.includes("play memory") || q.includes("memory") || q.includes("match")) {
-loadGame("memory");
-reply = "Opening Memory Card Match. Match all 8 pairs in the fewest moves and fastest time.";
-} else if (q.includes("admin") || q.includes("dashboard") || q.includes("password")) {
-reply = "Click Admin Access at the top right. Demo password is admin123. In production, always verify passwords on a backend server.";
-} else if (q.includes("time") || q.includes("date")) {
-reply = "Current local time is " + new Date().toLocaleString() + ".";
-} else if (q.includes("storage") || q.includes("save") || q.includes("localstorage")) {
-reply = "Your Snake high score and custom AI rules are saved automatically in browser localStorage.";
-} else if (q.includes("api") || q.includes("code") || q.includes("developer") || q.includes("help")) {
-reply = "Developer tip: You can customize my voice rate, pitch, assistant name, and add custom keyword rules right above. Ask about users, revenue, snake, memory, deploy, or backend.";
-} else if (q.includes("hello") || q.includes("hi") || q.includes("hey")) {
-reply = "Hello R Ehsaant! I am your enhanced Developer AI. Ask for analytics, games, developer tips, or add custom rules.";
-} else {
-reply = "I heard: '" + raw + "'. Try asking about users, revenue, snake, memory, admin, deploy, or add a custom rule for that keyword.";
-}
-speakText(reply);
-return reply;
-}
-
-function submitAiText() {
-const input = document.getElementById("aiTextInput");
-const val = input.value.trim();
-if (!val) return;
-input.value = "";
-recordInteraction();
-processAiQuery(val);
-}
-document.getElementById("aiTextInput").addEventListener("keydown", (e) => {
-if (e.key === "Enter") submitAiText();
-});
 
 function speakAnalytics() {
-recordInteraction();
-speakText(
-"Hello R Ehsaant. You currently have " + totalUsers + " users, monthly ad revenue of $" +
-monthlyAdRevenue.toFixed(2) + ", and " + interactions + " interactions this session."
+recordInteraction(false);
+const rev = ((metrics.impressions / 1000) * ESTIMATED_RPM).toFixed(2);
+speakDevText(
+"Admin report: " + metrics.visits + " visits, " + metrics.interactions +
+" interactions, " + metrics.gamesPlayed + " games played, and estimated ad revenue of $" + rev + "."
 );
 }
 
-function startVoiceAssistant() {
-recordInteraction();
+function submitDevAi() {
+const input = document.getElementById("devAiInput");
+const raw = input.value.trim();
+if (!raw) return;
+input.value = "";
+recordInteraction(false);
+appendLog("devAiLog", "Admin", raw, "user");
+const q = raw.toLowerCase();
+for (let i = 0; i < customRules.length; i++) {
+if (q.includes(customRules[i].keyword)) {
+speakDevText(customRules[i].reply);
+return;
+}
+}
+if (q.includes("metric") || q.includes("visit") || q.includes("revenue") || q.includes("stat") || q.includes("analytic")) {
+const rev = ((metrics.impressions / 1000) * ESTIMATED_RPM).toFixed(2);
+speakDevText("Visits: " + metrics.visits + ", Interactions: " + metrics.interactions + ", Games: " + metrics.gamesPlayed + ", Est. Revenue: $" + rev + ".");
+return;
+}
+if (q.includes("time") || q.includes("date")) {
+speakDevText("Current local time is " + new Date().toLocaleString() + ".");
+return;
+}
+speakDevText("Heard: '" + raw + "'. Ask about metrics, revenue, deploy, backend, or add a custom rule above.");
+}
+document.getElementById("devAiInput").addEventListener("keydown", function (e) {
+if (e.key === "Enter") submitDevAi();
+});
+
+function startVoiceInput(target) {
+const logId = target === "dev" ? "devAiLog" : "userAiLog";
 const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
 if (!SpeechRecognition) {
-appendLog("System", "SpeechRecognition is not supported in this browser. Use the text box above or try Chrome/Edge.", "bot");
+appendLog(logId, "System", "Voice input is not supported in this browser. Please type instead.", "bot");
 return;
 }
 const recognition = new SpeechRecognition();
 recognition.lang = "en-US";
 recognition.interimResults = false;
-appendLog("System", "Listening...", "bot");
-recognition.onresult = (event) => {
+appendLog(logId, "System", "Listening...", "bot");
+recognition.onresult = function (event) {
 const transcript = event.results[0][0].transcript;
-processAiQuery(transcript);
+if (target === "dev") {
+document.getElementById("devAiInput").value = transcript;
+submitDevAi();
+} else {
+document.getElementById("userAiInput").value = transcript;
+submitUserAi();
+}
 };
-recognition.onerror = (e) => {
-appendLog("System", "Voice error: " + e.error, "bot");
+recognition.onerror = function (e) {
+appendLog(logId, "System", "Voice error: " + e.error, "bot");
 };
 recognition.start();
 }
 
-// --- Mini-Games Loader ---
+// --- Mini-Games ---
 function loadGame(type) {
-recordInteraction();
+recordInteraction(true);
 if (typeof activeCleanup === "function") {
 activeCleanup();
 activeCleanup = null;
 }
 document.getElementById("btnMemory").classList.toggle("active-tab", type === "memory");
 document.getElementById("btnSnake").classList.toggle("active-tab", type === "snake");
-
 const container = document.getElementById("gameContainer");
 if (type === "memory") initMemoryGame(container);
 else if (type === "snake") initSnakeGame(container);
 }
 
-// --- Game 1: Memory Card Match ---
 function initMemoryGame(container) {
 const symbols = ["🚀", "🎮", "🔥", "⚡", "🎯", "💎", "🌙", "🍀"];
 let deck = [], flipped = [], matched = 0, moves = 0, seconds = 0, timerId = null, locked = false;
-
 container.innerHTML =
 '<h3>Memory Card Match</h3>' +
 '<p class="muted">Match all 8 pairs in the fewest moves and fastest time.</p>' +
@@ -498,7 +646,7 @@ container.innerHTML =
 '<span>Moves: <strong id="memMoves">0</strong></span>' +
 '<span>Pairs: <strong id="memPairs">0</strong>/8</span>' +
 '<span>Time: <strong id="memTime">0s</strong></span>' +
-'<button class="secondary" id="memRestart">Restart</button>' +
+'<button type="button" class="secondary" id="memRestart">Restart</button>' +
 '</div>' +
 '<div class="memory-grid" id="memoryGrid"></div>' +
 '<p id="memStatus" class="muted" style="text-align:center;"></p>';
@@ -511,44 +659,44 @@ const statusEl = document.getElementById("memStatus");
 
 function startTimer() {
 if (timerId) return;
-timerId = setInterval(() => { seconds++; timeEl.textContent = seconds + "s"; }, 1000);
+timerId = setInterval(function () { seconds++; timeEl.textContent = seconds + "s"; }, 1000);
 }
 function stopTimer() {
 if (timerId) { clearInterval(timerId); timerId = null; }
 }
-
 function setup() {
 stopTimer();
-deck = [...symbols, ...symbols].sort(() => Math.random() - 0.5);
+deck = symbols.concat(symbols).sort(function () { return Math.random() - 0.5; });
 flipped = []; matched = 0; moves = 0; seconds = 0; locked = false;
 movesEl.textContent = "0"; pairsEl.textContent = "0"; timeEl.textContent = "0s";
 statusEl.textContent = "Click any card to begin.";
 grid.innerHTML = "";
-deck.forEach((sym) => {
+deck.forEach(function (sym) {
 const card = document.createElement("button");
+card.type = "button";
 card.className = "memory-card";
 card.textContent = "?";
-card.onclick = () => {
+card.onclick = function () {
 if (locked || card.classList.contains("flipped") || card.classList.contains("matched")) return;
 startTimer();
 card.textContent = sym;
 card.classList.add("flipped");
-flipped.push({ card, sym });
+flipped.push({ card: card, sym: sym });
 if (flipped.length === 2) {
 moves++;
-movesEl.textContent = moves;
-const [a, b] = flipped;
+movesEl.textContent = String(moves);
+const a = flipped[0], b = flipped[1];
 if (a.sym === b.sym) {
 a.card.classList.remove("flipped"); b.card.classList.remove("flipped");
 a.card.classList.add("matched"); b.card.classList.add("matched");
-matched++; pairsEl.textContent = matched; flipped = [];
+matched++; pairsEl.textContent = String(matched); flipped = [];
 if (matched === symbols.length) {
 stopTimer();
 statusEl.textContent = "You won in " + moves + " moves and " + seconds + "s!";
 }
 } else {
 locked = true;
-setTimeout(() => {
+setTimeout(function () {
 a.card.textContent = "?"; b.card.textContent = "?";
 a.card.classList.remove("flipped"); b.card.classList.remove("flipped");
 flipped = []; locked = false;
@@ -559,17 +707,14 @@ flipped = []; locked = false;
 grid.appendChild(card);
 });
 }
-
-document.getElementById("memRestart").onclick = () => { recordInteraction(); setup(); };
+document.getElementById("memRestart").onclick = function () { recordInteraction(true); setup(); };
 setup();
 activeCleanup = stopTimer;
 }
 
-// --- Game 2: Snake ---
 function initSnakeGame(container) {
 const gridSize = 20, tileCount = 18, canvasSize = gridSize * tileCount;
 let highScore = parseInt(localStorage.getItem("snakeHighScore") || "0", 10);
-
 container.innerHTML =
 '<h3>Snake</h3>' +
 '<p class="muted">Use Arrow Keys, WASD, or the on-screen buttons to steer.</p>' +
@@ -577,18 +722,18 @@ container.innerHTML =
 '<span>Score: <strong id="snakeScore">0</strong></span>' +
 '<span>High Score: <strong id="snakeHigh">' + highScore + '</strong></span>' +
 '<div class="row">' +
-'<button class="secondary" id="snakePause">Pause</button>' +
-'<button class="secondary" id="snakeRestart">Restart</button>' +
+'<button type="button" class="secondary" id="snakePause">Pause</button>' +
+'<button type="button" class="secondary" id="snakeRestart">Restart</button>' +
 '</div>' +
 '</div>' +
 '<div class="snake-wrap">' +
 '<canvas id="snakeCanvas" width="' + canvasSize + '" height="' + canvasSize + '"></canvas>' +
 '<p id="snakeStatus" class="muted">Playing...</p>' +
 '<div class="dpad">' +
-'<div></div><button class="secondary" id="dirUp">▲</button><div></div>' +
-'<button class="secondary" id="dirLeft">◀</button>' +
-'<button class="secondary" id="dirDown">▼</button>' +
-'<button class="secondary" id="dirRight">▶</button>' +
+'<div></div><button type="button" class="secondary" id="dirUp">&#9650;</button><div></div>' +
+'<button type="button" class="secondary" id="dirLeft">&#9664;</button>' +
+'<button type="button" class="secondary" id="dirDown">&#9660;</button>' +
+'<button type="button" class="secondary" id="dirRight">&#9654;</button>' +
 '</div>' +
 '</div>';
 
@@ -598,18 +743,16 @@ const scoreEl = document.getElementById("snakeScore");
 const highEl = document.getElementById("snakeHigh");
 const statusEl = document.getElementById("snakeStatus");
 const pauseBtn = document.getElementById("snakePause");
-
 let snake = [], food = { x: 10, y: 10 }, dx = 1, dy = 0, nextDx = 1, nextDy = 0;
 let score = 0, paused = false, gameOver = false, loopId = null;
 
 function placeFood() {
-let candidate;
+let c;
 do {
-candidate = { x: Math.floor(Math.random() * tileCount), y: Math.floor(Math.random() * tileCount) };
-} while (snake.some((s) => s.x === candidate.x && s.y === candidate.y));
-food = candidate;
+c = { x: Math.floor(Math.random() * tileCount), y: Math.floor(Math.random() * tileCount) };
+} while (snake.some(function (s) { return s.x === c.x && s.y === c.y; }));
+food = c;
 }
-
 function draw() {
 ctx.fillStyle = "#020617";
 ctx.fillRect(0, 0, canvasSize, canvasSize);
@@ -617,19 +760,18 @@ ctx.fillStyle = "#f87171";
 ctx.beginPath();
 ctx.arc(food.x * gridSize + gridSize / 2, food.y * gridSize + gridSize / 2, gridSize / 2 - 2, 0, Math.PI * 2);
 ctx.fill();
-snake.forEach((part, idx) => {
+snake.forEach(function (part, idx) {
 ctx.fillStyle = idx === 0 ? "#38bdf8" : "#22c55e";
 ctx.fillRect(part.x * gridSize + 1, part.y * gridSize + 1, gridSize - 2, gridSize - 2);
 });
 }
-
 function step() {
 if (paused || gameOver) return;
 dx = nextDx; dy = nextDy;
 const head = { x: snake[0].x + dx, y: snake[0].y + dy };
 if (
 head.x < 0 || head.x >= tileCount || head.y < 0 || head.y >= tileCount ||
-snake.some((s) => s.x === head.x && s.y === head.y)
+snake.some(function (s) { return s.x === head.x && s.y === head.y; })
 ) {
 gameOver = true;
 statusEl.textContent = "Game Over! Score: " + score + ". Click Restart to play again.";
@@ -638,10 +780,10 @@ return;
 snake.unshift(head);
 if (head.x === food.x && head.y === food.y) {
 score += 10;
-scoreEl.textContent = score;
+scoreEl.textContent = String(score);
 if (score > highScore) {
 highScore = score;
-highEl.textContent = highScore;
+highEl.textContent = String(highScore);
 localStorage.setItem("snakeHighScore", String(highScore));
 }
 placeFood();
@@ -650,12 +792,10 @@ snake.pop();
 }
 draw();
 }
-
 function setDirection(ndx, ndy) {
 if (ndx === -dx && ndy === -dy) return;
 nextDx = ndx; nextDy = ndy;
 }
-
 function onKeyDown(e) {
 const key = e.key.toLowerCase();
 if (["arrowup", "arrowdown", "arrowleft", "arrowright", " "].includes(key)) e.preventDefault();
@@ -665,14 +805,12 @@ else if (key === "arrowleft" || key === "a") setDirection(-1, 0);
 else if (key === "arrowright" || key === "d") setDirection(1, 0);
 else if (key === " ") togglePause();
 }
-
 function togglePause() {
 if (gameOver) return;
 paused = !paused;
 pauseBtn.textContent = paused ? "Resume" : "Pause";
 statusEl.textContent = paused ? "Paused" : "Playing...";
 }
-
 function reset() {
 if (loopId) clearInterval(loopId);
 snake = [{ x: 9, y: 9 }, { x: 8, y: 9 }, { x: 7, y: 9 }];
@@ -681,23 +819,21 @@ scoreEl.textContent = "0"; pauseBtn.textContent = "Pause"; statusEl.textContent 
 placeFood(); draw();
 loopId = setInterval(step, 130);
 }
-
 window.addEventListener("keydown", onKeyDown);
 pauseBtn.onclick = togglePause;
-document.getElementById("snakeRestart").onclick = () => { recordInteraction(); reset(); };
-document.getElementById("dirUp").onclick = () => setDirection(0, -1);
-document.getElementById("dirDown").onclick = () => setDirection(0, 1);
-document.getElementById("dirLeft").onclick = () => setDirection(-1, 0);
-document.getElementById("dirRight").onclick = () => setDirection(1, 0);
-
+document.getElementById("snakeRestart").onclick = function () { recordInteraction(true); reset(); };
+document.getElementById("dirUp").onclick = function () { setDirection(0, -1); };
+document.getElementById("dirDown").onclick = function () { setDirection(0, 1); };
+document.getElementById("dirLeft").onclick = function () { setDirection(-1, 0); };
+document.getElementById("dirRight").onclick = function () { setDirection(1, 0); };
 reset();
-activeCleanup = () => {
+activeCleanup = function () {
 if (loopId) clearInterval(loopId);
 window.removeEventListener("keydown", onKeyDown);
 };
 }
 
-// Initialize saved custom AI rules on page load
+renderMetrics();
 renderCustomRules();
 </script>
 </body>
