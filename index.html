@@ -123,97 +123,61 @@ border-top: 1px solid var(--border);
 display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
 }
 
-/* Iron Man AI Avatar & Speech Facial Animation */
-.ironman-hud {
+/* Multilingual Voice AI Assistant HUD */
+.voice-ai-hud {
 display: flex;
 align-items: center;
 gap: 18px;
 padding: 16px;
 margin-bottom: 14px;
 border-radius: 14px;
-background: radial-gradient(circle at 20% 50%, rgba(220, 38, 38, 0.22), rgba(15, 23, 42, 0.95) 70%);
-border: 1px solid rgba(251, 191, 36, 0.45);
-box-shadow: 0 0 24px rgba(220, 38, 38, 0.18), inset 0 0 18px rgba(56, 189, 248, 0.12);
+background: radial-gradient(circle at 20% 50%, rgba(56, 189, 248, 0.2), rgba(15, 23, 42, 0.95) 70%);
+border: 1px solid rgba(56, 189, 248, 0.35);
+box-shadow: 0 0 24px rgba(56, 189, 248, 0.14), inset 0 0 18px rgba(99, 102, 241, 0.12);
 }
-.ironman-avatar {
-width: 112px;
-height: 112px;
+.voice-ai-orb {
+width: 76px;
+height: 76px;
 flex-shrink: 0;
-position: relative;
+border-radius: 50%;
+background: radial-gradient(circle at 35% 30%, #7dd3fc, #2563eb 55%, #1e1b4b 100%);
+box-shadow: 0 0 20px rgba(56, 189, 248, 0.45);
 display: flex;
 align-items: center;
 justify-content: center;
+font-size: 1.8rem;
+transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
-.ironman-avatar svg {
-width: 100%;
-height: 100%;
-filter: drop-shadow(0 0 10px rgba(251, 191, 36, 0.35));
-transition: transform 0.2s ease, filter 0.2s ease;
+.voice-ai-orb.speaking {
+transform: scale(1.08);
+box-shadow: 0 0 30px rgba(56, 189, 248, 0.85), 0 0 50px rgba(99, 102, 241, 0.45);
+animation: voiceOrbPulse 0.8s infinite alternate;
 }
-.ironman-avatar.speaking svg {
-transform: scale(1.04);
-filter: drop-shadow(0 0 18px rgba(56, 189, 248, 0.75));
-}
-.im-eye {
-fill: #bae6fd;
-transition: fill 0.2s ease, filter 0.2s ease;
-}
-.ironman-avatar.speaking .im-eye {
-fill: #ffffff;
-animation: imEyePulse 0.45s infinite alternate;
-}
-.im-mouth-grid rect {
-fill: #38bdf8;
-opacity: 0.45;
-transform-origin: center;
-}
-.ironman-avatar.speaking .im-mouth-grid rect {
-opacity: 1;
-fill: #e0f2fe;
-animation: imMouthTalk 0.22s infinite alternate;
-}
-.ironman-avatar.speaking .im-mouth-grid rect:nth-child(2) { animation-delay: 0.06s; }
-.ironman-avatar.speaking .im-mouth-grid rect:nth-child(3) { animation-delay: 0.12s; }
-.ironman-avatar.speaking .im-mouth-grid rect:nth-child(4) { animation-delay: 0.04s; }
-.ironman-avatar.speaking .im-mouth-grid rect:nth-child(5) { animation-delay: 0.1s; }
-.ironman-avatar.speaking .im-jaw {
-animation: imJawMove 0.24s infinite alternate;
-transform-origin: 60px 80px;
-}
-.ironman-status {
+.voice-ai-status {
 display: flex;
 flex-direction: column;
 gap: 4px;
 }
-.ironman-badge {
+.voice-ai-badge {
 display: inline-block;
 font-size: 0.72rem;
 font-weight: 700;
 letter-spacing: 0.08em;
 text-transform: uppercase;
-color: #fbbf24;
-background: rgba(220, 38, 38, 0.28);
-border: 1px solid rgba(251, 191, 36, 0.4);
+color: #7dd3fc;
+background: rgba(37, 99, 235, 0.28);
+border: 1px solid rgba(56, 189, 248, 0.4);
 padding: 2px 8px;
 border-radius: 999px;
 width: fit-content;
 }
-.ironman-access-note {
+.voice-ai-note {
 font-size: 0.82rem;
 color: #94a3b8;
 }
-@keyframes imEyePulse {
-from { opacity: 0.8; }
-to { opacity: 1; }
-}
-@keyframes imMouthTalk {
-0% { transform: scaleY(0.35); }
-50% { transform: scaleY(1.85); }
-100% { transform: scaleY(0.6); }
-}
-@keyframes imJawMove {
-from { transform: translateY(0px); }
-to { transform: translateY(2.2px); }
+@keyframes voiceOrbPulse {
+from { transform: scale(1.02); opacity: 0.88; }
+to { transform: scale(1.1); opacity: 1; }
 }
 
 /* Voice-to-Text Notes */
@@ -264,6 +228,209 @@ display: flex; gap: 8px; flex-wrap: wrap; margin-top: 4px;
 .notes-empty {
 color: var(--muted); font-size: 0.9rem; padding: 10px 0;
 }
+
+/* Iron Man HUD Theme — Scoped exclusively to Admin Dashboard (#adminView) */
+#adminView .im-admin-banner {
+display: flex;
+align-items: center;
+gap: 14px;
+padding: 14px 16px;
+border-radius: 12px;
+background: linear-gradient(135deg, rgba(127, 29, 29, 0.38), rgba(15, 23, 42, 0.92));
+border: 1px solid rgba(250, 204, 21, 0.45);
+box-shadow: 0 0 24px rgba(239, 68, 68, 0.14);
+}
+#adminView .im-arc-reactor {
+width: 46px;
+height: 46px;
+flex-shrink: 0;
+border-radius: 50%;
+display: grid;
+place-items: center;
+background: radial-gradient(circle, #e0f2fe 15%, #38bdf8 48%, rgba(14, 165, 233, 0.15) 75%);
+box-shadow: 0 0 18px rgba(56, 189, 248, 0.7), inset 0 0 8px rgba(255, 255, 255, 0.85);
+}
+#adminView .im-mark-badge {
+display: inline-block;
+padding: 2px 9px;
+border-radius: 999px;
+font-size: 0.72rem;
+font-weight: 700;
+letter-spacing: 0.08em;
+text-transform: uppercase;
+color: #fef08a;
+background: rgba(185, 28, 28, 0.65);
+border: 1px solid rgba(250, 204, 21, 0.55);
+}
+#adminView .voice-ai-hud {
+border-color: rgba(250, 204, 21, 0.35);
+}
+#adminView .voice-ai-orb {
+background: radial-gradient(circle, #fef08a 8%, #dc2626 52%, #450a0a 100%);
+border: 2px solid rgba(250, 204, 21, 0.65);
+box-shadow: 0 0 20px rgba(220, 38, 38, 0.45);
+}
+/* ===== Restructured Section Navigation Tabs ===== */
+.section-tabs {
+display: flex;
+flex-wrap: wrap;
+gap: 8px;
+margin-top: 4px;
+}
+.section-tab {
+background: #1e293b;
+color: #cbd5e1;
+border: 1px solid var(--border);
+border-radius: 999px;
+padding: 8px 14px;
+font-size: 0.9rem;
+cursor: pointer;
+transition: all 0.15s ease;
+}
+.section-tab:hover { border-color: #60a5fa; color: #f8fafc; }
+.section-tab.active {
+background: var(--accent);
+color: #0f172a;
+border-color: var(--accent);
+font-weight: 600;
+}
+/* ===== Retro Windows Games Styling (Classic Win95/98) ===== */
+.win-window {
+background: #c0c0c0;
+color: #000;
+border-top: 2px solid #fff;
+border-left: 2px solid #fff;
+border-right: 2px solid #404040;
+border-bottom: 2px solid #404040;
+border-radius: 2px;
+padding: 4px;
+font-family: "MS Sans Serif", Tahoma, Arial, sans-serif;
+max-width: 460px;
+}
+.win-titlebar {
+background: linear-gradient(90deg, #000080, #1084d0);
+color: #fff;
+font-weight: bold;
+font-size: 0.85rem;
+padding: 4px 8px;
+display: flex;
+justify-content: space-between;
+align-items: center;
+margin-bottom: 6px;
+}
+.win-btn {
+background: #c0c0c0;
+color: #000;
+border-top: 2px solid #fff;
+border-left: 2px solid #fff;
+border-right: 2px solid #404040;
+border-bottom: 2px solid #404040;
+padding: 4px 10px;
+font-size: 0.82rem;
+font-weight: 600;
+cursor: pointer;
+border-radius: 0;
+}
+.win-btn:active {
+border-top: 2px solid #404040;
+border-left: 2px solid #404040;
+border-right: 2px solid #fff;
+border-bottom: 2px solid #fff;
+}
+.ms-grid {
+display: grid;
+grid-template-columns: repeat(8, 32px);
+gap: 2px;
+background: #808080;
+padding: 4px;
+border: 2px inset #fff;
+width: fit-content;
+margin-top: 8px;
+}
+.ms-cell {
+width: 32px;
+height: 32px;
+background: #c0c0c0;
+border-top: 2px solid #fff;
+border-left: 2px solid #fff;
+border-right: 2px solid #404040;
+border-bottom: 2px solid #404040;
+font-weight: bold;
+font-size: 0.85rem;
+display: flex;
+align-items: center;
+justify-content: center;
+cursor: pointer;
+user-select: none;
+padding: 0;
+color: #000;
+}
+.ms-cell.revealed {
+border: 1px solid #808080;
+background: #d9d9d9;
+}
+.ms-cell.mine { background: #ef4444; color: #fff; }
+.puz-grid {
+display: grid;
+grid-template-columns: repeat(4, 54px);
+gap: 4px;
+background: #808080;
+padding: 6px;
+border: 2px inset #fff;
+width: fit-content;
+margin-top: 8px;
+}
+.puz-tile {
+width: 54px;
+height: 54px;
+background: #c0c0c0;
+color: #000;
+border-top: 2px solid #fff;
+border-left: 2px solid #fff;
+border-right: 2px solid #404040;
+border-bottom: 2px solid #404040;
+font-size: 1.05rem;
+font-weight: bold;
+display: flex;
+align-items: center;
+justify-content: center;
+cursor: pointer;
+}
+.puz-tile.empty { background: #7a7a7a; border: none; cursor: default; }
+/* ===== Science & Math Diagram Generator ===== */
+.diagram-preview {
+margin-top: 12px;
+background: #0f172a;
+border: 1px solid var(--border);
+border-radius: 10px;
+padding: 12px;
+min-height: 220px;
+display: flex;
+align-items: center;
+justify-content: center;
+overflow: auto;
+}
+.diagram-preview svg {
+max-width: 100%;
+height: auto;
+border-radius: 6px;
+}
+.chip-row {
+display: flex;
+flex-wrap: wrap;
+gap: 6px;
+margin-top: 8px;
+}
+.chip-btn {
+background: #0f172a;
+color: #cbd5e1;
+border: 1px solid var(--border);
+border-radius: 999px;
+padding: 4px 10px;
+font-size: 0.78rem;
+cursor: pointer;
+}
+.chip-btn:hover { border-color: var(--accent); color: #f8fafc; }
 </style>
 </head>
 <body>
@@ -271,7 +438,7 @@ color: var(--muted); font-size: 0.9rem; padding: 10px 0;
 <header>
 <div>
 <h1>Welcome</h1>
-<p class="muted" id="modeSubtitle">User View &mdash; Search, Games &amp; AI Assistant</p>
+<p class="muted" id="modeSubtitle">User View &mdash; Games, Retro Windows, AI Assistant &amp; Science/Math Diagrams</p>
 </div>
 <div class="row">
 <button id="adminToggleBtn" class="secondary" type="button" onclick="toggleAdminLogin()">Admin Login</button>
@@ -281,82 +448,118 @@ color: var(--muted); font-size: 0.9rem; padding: 10px 0;
 
 <!-- ================= USER VIEW (Strictly separated) ================= -->
 <main id="userView" style="display:grid; gap:20px;">
-<!-- Search Bar -->
+<!-- Search Bar & Section Navigation -->
 <section class="card">
 <div class="search-bar-wrap">
 <div class="search-row">
-<input id="globalSearchInput" type="search" placeholder="Type a query (e.g., snake, memory, time, help)..." />
+<input id="globalSearchInput" type="search" placeholder="Type a query (e.g., snake, minesweeper, photosynthesis, ai)..." />
 <button type="button" onclick="runGlobalSearch()">Search</button>
 </div>
-<label for="globalSearchInput" class="search-label">Search whatever you want</label>
+<label for="globalSearchInput" class="search-label">Search games, retro Windows classics, AI assistant, or notes &amp; diagrams</label>
 <p id="searchResultText" class="muted"></p>
+</div>
+<nav class="section-tabs" aria-label="App Sections">
+<button type="button" class="section-tab active" data-target="all" onclick="switchUserSection('all', this)">All Sections</button>
+<button type="button" class="section-tab" data-target="sectionGeneralGames" onclick="switchUserSection('sectionGeneralGames', this)">General Games</button>
+<button type="button" class="section-tab" data-target="sectionRetroGames" onclick="switchUserSection('sectionRetroGames', this)">Retro Windows Games</button>
+<button type="button" class="section-tab" data-target="sectionAiAssistant" onclick="switchUserSection('sectionAiAssistant', this)">AI Assistant</button>
+<button type="button" class="section-tab" data-target="sectionDiagrams" onclick="switchUserSection('sectionDiagrams', this)">Science &amp; Math Diagrams + Notes</button>
+</nav>
+</section>
+
+<!-- 1. General Games -->
+<section class="card user-section" id="sectionGeneralGames">
+<h2>General Games</h2>
+<p class="muted" style="margin-bottom:10px;">Play modern browser mini-games right here.</p>
+<div class="row">
+<button id="btnMemory" type="button" onclick="loadGame('memory')">Memory Card Match</button>
+<button id="btnSnake" type="button" onclick="loadGame('snake')">Snake</button>
+</div>
+<div id="gameContainer">
+<p class="muted">Select a mini-game button above to start playing.</p>
 </div>
 </section>
 
-<!-- Basic AI Interaction (NO configuration controls for regular users) -->
-<section class="card">
-<h2>AI Assistant &mdash; Iron Man Suit Interface (Multilingual Mode)</h2>
-<div class="ironman-hud">
-<div id="ironManAvatar" class="ironman-avatar" aria-label="Iron Man AI Suit Avatar">
-<svg viewBox="0 0 120 120" xmlns="https://www.google.com/url?q=http://www.w3.org/2000/svg&source=gmail&ust=1797756212269000&sa=E">
-<!-- Helmet Shell -->
-<path d="M60 8 L92 22 L98 58 L88 94 L60 112 L32 94 L22 58 L28 22 Z" fill="#b91c1c" stroke="#fbbf24" stroke-width="2.5"/>
-<!-- Gold Faceplate -->
-<path d="M60 16 L82 28 L86 58 L78 86 L60 98 L42 86 L34 58 L38 28 Z" fill="#d97706" stroke="#fde68a" stroke-width="1.5"/>
-<!-- Forehead Trim -->
-<path d="M46 16 L74 16 L68 28 L52 28 Z" fill="#991b1b" stroke="#fbbf24" stroke-width="1"/>
-<!-- Glowing Eyes -->
-<polygon class="im-eye" points="39,46 54,50 51,55 39,51"/>
-<polygon class="im-eye" points="81,46 66,50 69,55 81,51"/>
-<!-- Nose / Cheek Contours -->
-<path d="M55 56 L65 56 L63 72 L57 72 Z" fill="#b45309" opacity="0.7"/>
-<!-- Animated Jaw & Mouth Plate -->
-<g class="im-jaw">
-<path d="M44 74 L76 74 L72 91 L60 96 L48 91 Z" fill="#991b1b" stroke="#fbbf24" stroke-width="1.2"/>
-<g class="im-mouth-grid">
-<rect x="49" y="81" width="3.5" height="6" rx="1"/>
-<rect x="54.5" y="81" width="3.5" height="6" rx="1"/>
-<rect x="60" y="81" width="3.5" height="6" rx="1"/>
-<rect x="65.5" y="81" width="3.5" height="6" rx="1"/>
-<rect x="71" y="81" width="2.5" height="6" rx="1"/>
-</g>
-</g>
-</svg>
+<!-- 2. Retro Windows Games -->
+<section class="card user-section" id="sectionRetroGames">
+<h2>Retro Windows Games</h2>
+<p class="muted" style="margin-bottom:10px;">Classic Windows 95/98-style desktop games.</p>
+<div class="row" style="margin-bottom:12px;">
+<button type="button" onclick="loadRetroGame('minesweeper')">Minesweeper (8&times;8)</button>
+<button type="button" class="secondary" onclick="loadRetroGame('puzzle15')">15-Tile Sliding Puzzle</button>
 </div>
-<div class="ironman-status">
-<span class="ironman-badge">Mark LXXXV &bull; Multilingual AI Mode</span>
-<div style="font-weight:600; color:#f8fafc;">Welcome, R Ehsaant (Mohammad Mohsin)</div>
-<div id="aiSpeechStatus" class="ironman-access-note">Standby &bull; Ready to communicate in any language.</div>
-<div class="ironman-access-note">Restricted Access: Standard user mode active. Admin &amp; developer controls are locked.</div>
+<div id="retroGameContainer">
+<p class="muted">Select a retro Windows game above to launch it.</p>
 </div>
-</div>
-<p class="muted" style="margin-bottom:12px;">
-Type a question or use your microphone. Try asking for a game, the time, or general help.
+</section>
+
+<!-- 3. AI Assistant (Public, no Iron Man visuals) -->
+<section class="card user-section" id="sectionAiAssistant">
+<h2>AI Assistant</h2>
+<p class="muted" style="margin-bottom:10px;">
+Ask questions in any language for general knowledge, study help, coding, science, math, writing, or game tips.
 </p>
+<div id="publicAiSpeechStatus" class="muted" style="margin-bottom:8px; font-size:0.86rem;">Standby &bull; Ready to help in any language.</div>
 <div class="row">
-<input id="userAiInput" type="text" style="flex:1; min-width:220px;" placeholder="Ask anything..." />
-<button type="button" onclick="submitUserAi()">Ask AI</button>
-<select id="aiLangSelect" class="notes-select" aria-label="AI Language">
+<input id="publicAiInput" type="text" style="flex:1; min-width:220px;" placeholder="Ask the AI assistant anything..." />
+<button type="button" onclick="submitPublicAi()">Ask AI</button>
+<select id="publicAiLangSelect" class="notes-select" aria-label="AI Assistant Language">
 <option value="auto">Auto-detect (Any Language)</option>
 <option value="en-US">English</option>
 <option value="hi-IN">Hindi (हिन्दी)</option>
 <option value="ur-PK">Urdu (اردو)</option>
+<option value="ks-IN">Kashmiri (کٲشُر)</option>
 <option value="ar-SA">Arabic (العربية)</option>
 <option value="es-ES">Spanish (Español)</option>
 <option value="fr-FR">French (Français)</option>
 <option value="de-DE">German (Deutsch)</option>
-<option value="zh-CN">Chinese (中文)</option>
-<option value="ja-JP">Japanese (日本語)</option>
-<option value="ru-RU">Russian (Русский)</option>
 </select>
-<button type="button" class="secondary" onclick="startVoiceInput('user')">Voice Input</button>
+<button type="button" class="secondary" onclick="startVoiceInput('public')">Voice Input</button>
 </div>
-<div id="userAiLog" class="ai-log">
-<div class="ai-entry bot"><strong>AI (Multilingual Mode):</strong> Greetings, R Ehsaant (Mohammad Mohsin). I am your Iron Man suit AI assistant, configured to communicate in any language. Restricted user access is active. I can help you search or launch Memory Match and Snake.</div>
+<div id="publicAiLog" class="ai-log">
+<div class="ai-entry bot"><strong>AI Assistant:</strong> Hello! Ask me anything about science, math, history, coding, writing, or games.</div>
 </div>
 </section>
 
-<!-- Mini-Games -->
+<!-- 4. Science & Math Notes + AI Image/Diagram Generator -->
+<div class="user-section" id="sectionDiagrams" style="display:grid; gap:20px;">
+<section class="card" id="diagramGeneratorCard">
+<h2>AI Image &amp; Diagram Generator &mdash; Science &amp; Math Notes</h2>
+<p class="muted" style="margin-bottom:10px;">
+Generate clean, labelled SVG diagrams for science and math concepts directly in your browser. Works offline with instant PNG/SVG download and one-click note insertion.
+</p>
+<div class="row">
+<input id="diagramPromptInput" type="text" style="flex:1; min-width:220px;" placeholder="Describe a diagram (e.g., Photosynthesis, Pythagorean Theorem, Atom, Water Cycle, Sine Wave)..." />
+<select id="diagramTypeSelect" class="notes-select" aria-label="Diagram Type">
+<option value="auto">Auto-detect</option>
+<option value="atom">Atomic Structure</option>
+<option value="triangle">Pythagorean / Right Triangle</option>
+<option value="wave">Sine &amp; Cosine Wave</option>
+<option value="water_cycle">Water Cycle</option>
+<option value="photosynthesis">Photosynthesis Flow</option>
+<option value="unit_circle">Unit Circle</option>
+<option value="custom">Custom Concept Card</option>
+</select>
+<button type="button" onclick="generateDiagram()">Generate Diagram</button>
+</div>
+<div class="chip-row">
+<button type="button" class="chip-btn" onclick="setDiagramPreset('atom','Atomic Structure')">Atomic Structure</button>
+<button type="button" class="chip-btn" onclick="setDiagramPreset('triangle','Pythagorean Theorem')">Pythagorean Theorem</button>
+<button type="button" class="chip-btn" onclick="setDiagramPreset('wave','Sine & Cosine Wave')">Sine &amp; Cosine Wave</button>
+<button type="button" class="chip-btn" onclick="setDiagramPreset('water_cycle','Water Cycle')">Water Cycle</button>
+<button type="button" class="chip-btn" onclick="setDiagramPreset('photosynthesis','Photosynthesis')">Photosynthesis</button>
+<button type="button" class="chip-btn" onclick="setDiagramPreset('unit_circle','Unit Circle')">Unit Circle</button>
+</div>
+<div id="diagramPreview" class="diagram-preview">
+<p class="muted">Enter a science or math topic above and click <strong>Generate Diagram</strong>.</p>
+</div>
+<div class="row" style="margin-top:10px;">
+<button type="button" class="secondary" onclick="downloadDiagramSvg()">Download SVG</button>
+<button type="button" class="secondary" onclick="downloadDiagramPng()">Download PNG</button>
+<button type="button" class="secondary" onclick="insertDiagramIntoNotes()">Insert Summary into Notes</button>
+</div>
+<p id="diagramStatus" class="muted" style="margin-top:6px; font-size:0.84rem;"></p>
+</section>
 
 <section class="card" id="voiceNotesCard">
 <h2>Voice-to-Text Notes</h2>
@@ -373,23 +576,15 @@ Type a question or use your microphone. Try asking for a game, the time, or gene
 <button id="noteVoiceBtn" type="button" class="notes-btn-secondary">Start Voice Input</button>
 <button id="noteSaveBtn" type="button">Save Note</button>
 <button id="noteCancelEditBtn" type="button" class="notes-btn-secondary hidden">Cancel Edit</button>
+<button id="noteExportAllTxtBtn" type="button" class="notes-btn-secondary">Export All (.txt)</button>
+<button id="noteExportAllPdfBtn" type="button" class="notes-btn-secondary">Export All (.pdf)</button>
 <button id="noteClearAllBtn" type="button" class="notes-btn-secondary" style="margin-left:auto;">Clear All</button>
 </div>
 <div id="noteStatus" class="notes-status" role="status" aria-live="polite">Saved automatically in your browser (localStorage).</div>
 <input id="noteSearchInput" class="notes-search" type="search" placeholder="Search saved notes..." />
 <div id="notesList" class="notes-list"></div>
 </section>
-
-<section class="card">
-<h2>Mini-Games</h2>
-<div class="row">
-<button id="btnMemory" type="button" onclick="loadGame('memory')">Memory Card Match</button>
-<button id="btnSnake" type="button" onclick="loadGame('snake')">Snake</button>
 </div>
-<div id="gameContainer">
-<p class="muted">Select a mini-game button above to start playing.</p>
-</div>
-</section>
 </main>
 
 <!-- ================= ADMIN PASSWORD GATE ================= -->
@@ -406,7 +601,7 @@ Enter the administrator password to open the Admin Dashboard. (Demo password: <c
 <p id="adminError" style="color:var(--danger); margin-top:8px; font-size:0.9rem;"></p>
 </section>
 
-<!-- ================= ADMIN VIEW (Password-protected) ================= -->
+<!-- ================= ADMIN VIEW (Password-protected, isolated) ================= -->
 <section id="adminView" class="hidden" style="display:grid; gap:20px;">
 <!-- Real Visitor Metrics & Ad Revenue Analytics -->
 <section class="card">
@@ -443,6 +638,71 @@ Enter the administrator password to open the Admin Dashboard. (Demo password: <c
 <p class="muted" style="margin-top:10px;">
 Note: Visits, interactions, games played, and impressions are tracked in real time on this browser via localStorage. Connect a backend API or Google AdSense for multi-device visitor counts and live payouts.
 </p>
+</section>
+
+<!-- Iron Man HUD & Multilingual Voice AI Assistant (Admin-only, isolated) -->
+<section class="card">
+<div class="im-admin-banner" style="margin-bottom:14px;">
+<div class="im-arc-reactor" aria-hidden="true">
+<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#0f172a" stroke-width="2">
+<circle cx="12" cy="12" r="9" />
+<polygon points="12,5 18,16 6,16" fill="rgba(224,242,254,0.85)" />
+<circle cx="12" cy="12" r="2.2" fill="#0ea5e9" />
+</svg>
+</div>
+<div>
+<span class="im-mark-badge">Mark LXXXV &bull; Admin-Only HUD &amp; Strict Isolation</span>
+<h2 style="margin:6px 0 2px;">Iron Man HUD &amp; Multilingual Voice AI (Admin Isolated)</h2>
+<p class="muted" style="margin:0; font-size:0.86rem;">Strictly isolated to the Admin Dashboard &mdash; entirely separate from public user view.</p>
+</div>
+</div>
+<div class="voice-ai-hud">
+<div id="voiceAiOrb" class="voice-ai-orb" aria-label="Multilingual Voice AI Assistant">
+&#127908;
+</div>
+<div class="voice-ai-status">
+<span class="voice-ai-badge">All Languages &bull; Broad Knowledge AI</span>
+<div style="font-weight:600; color:#f8fafc;">Welcome, R Ehsaant (Mohammad Mohsin)</div>
+<div id="aiSpeechStatus" class="voice-ai-note">Standby &bull; Ready to understand and speak in any language.</div>
+<div class="voice-ai-note">Ask about any topic, general knowledge, coding, science, history, writing, or games.</div>
+</div>
+</div>
+<p class="muted" style="margin-bottom:12px;">
+Type a question or use your microphone in any language for broad knowledge interaction.
+</p>
+<div class="row">
+<input id="userAiInput" type="text" style="flex:1; min-width:220px;" placeholder="Ask anything in any language..." />
+<button type="button" onclick="submitUserAi()">Ask AI</button>
+<select id="aiLangSelect" class="notes-select" aria-label="AI Language">
+<option value="auto">Auto-detect (Any Language)</option>
+<option value="en-US">English</option>
+<option value="hi-IN">Hindi (हिन्दी)</option>
+<option value="ur-PK">Urdu (اردو)</option>
+<option value="ks-IN">Kashmiri (کٲشُر)</option>
+<option value="ar-SA">Arabic (العربية)</option>
+<option value="bn-IN">Bengali (বাংলা)</option>
+<option value="ta-IN">Tamil (தமிழ்)</option>
+<option value="te-IN">Telugu (తెలుగు)</option>
+<option value="mr-IN">Marathi (मराठी)</option>
+<option value="gu-IN">Gujarati (ગુજરાતી)</option>
+<option value="pa-IN">Punjabi (ਪੰਜਾਬੀ)</option>
+<option value="es-ES">Spanish (Español)</option>
+<option value="fr-FR">French (Français)</option>
+<option value="de-DE">German (Deutsch)</option>
+<option value="pt-BR">Portuguese (Português)</option>
+<option value="it-IT">Italian (Italiano)</option>
+<option value="tr-TR">Turkish (Türkçe)</option>
+<option value="fa-IR">Persian (فارسی)</option>
+<option value="zh-CN">Chinese (中文)</option>
+<option value="ja-JP">Japanese (日本語)</option>
+<option value="ko-KR">Korean (한국어)</option>
+<option value="ru-RU">Russian (Русский)</option>
+</select>
+<button type="button" class="secondary" onclick="startVoiceInput('user')">Voice Input</button>
+</div>
+<div id="userAiLog" class="ai-log">
+<div class="ai-entry bot"><strong>AI (Multilingual Mode &bull; Admin Isolated):</strong> Greetings, R Ehsaant (Mohammad Mohsin). I am your multilingual voice AI assistant, strictly isolated within the Admin Dashboard.</div>
+</div>
 </section>
 
 <!-- Enhanced Developer AI (Admin-only) -->
@@ -493,7 +753,7 @@ Configure assistant name, voice rate, pitch, system voice, and custom keyword ru
 
 <footer>
 <span>Developed by Mohammad Mohsin</span>
-<span class="muted">All-in-One Web App</span>
+<span class="muted">All-in-One Web App &mdash; Sections &amp; Admin Isolation</span>
 </footer>
 
 <script>
@@ -546,7 +806,7 @@ metrics = { visits: 1, interactions: 0, gamesPlayed: 0, impressions: 1 };
 saveMetrics();
 }
 
-// --- Admin / User View Separation ---
+// --- Admin / User View Separation & Strict Isolation ---
 function toggleAdminLogin() {
 document.getElementById("adminLoginBox").classList.toggle("hidden");
 document.getElementById("adminPasswordInput").focus();
@@ -566,7 +826,7 @@ document.getElementById("adminLoginBox").classList.add("hidden");
 document.getElementById("adminView").classList.remove("hidden");
 document.getElementById("adminToggleBtn").classList.add("hidden");
 document.getElementById("backToUserBtn").classList.remove("hidden");
-document.getElementById("modeSubtitle").textContent = "Admin Dashboard — Developer AI & Analytics";
+document.getElementById("modeSubtitle").textContent = "Admin Dashboard — Developer AI & Analytics (Strictly Isolated)";
 document.getElementById("adminPasswordInput").value = "";
 err.textContent = "";
 recordInteraction(false);
@@ -581,7 +841,7 @@ document.getElementById("adminView").classList.add("hidden");
 document.getElementById("userView").classList.remove("hidden");
 document.getElementById("adminToggleBtn").classList.remove("hidden");
 document.getElementById("backToUserBtn").classList.add("hidden");
-document.getElementById("modeSubtitle").textContent = "User View — Search, Games & AI Assistant";
+document.getElementById("modeSubtitle").textContent = "User View — Games, Retro Windows, AI Assistant & Science/Math Diagrams";
 }
 
 document.getElementById("adminPasswordInput").addEventListener("keydown", function (e) {
@@ -659,8 +919,8 @@ loadGame("memory");
 out.textContent = "Opened Memory Card Match mini-game.";
 } else {
 const reply = getBasicAiReply(q);
-appendLog("userAiLog", "You", q, "user");
-appendLog("userAiLog", "AI", reply, "bot");
+appendLog("publicAiLog", "You", q, "user");
+appendLog("publicAiLog", "AI Assistant", reply, "bot");
 out.textContent = reply;
 }
 }
@@ -736,7 +996,6 @@ sel.innerHTML = '<option value="">Default System Voice</option>';
 availableVoices.forEach(function (v, i) {
 const opt = document.createElement("option");
 opt.value = String(i);
-// Use bracket notation so email clients never auto-link property names
 opt.textContent = v["name"] + " (" + v["lang"] + ")";
 sel.appendChild(opt);
 });
@@ -808,15 +1067,15 @@ if (e.key === "Enter") submitDevAi();
 });
 
 function startVoiceInput(target) {
-const logId = target === "dev" ? "devAiLog" : "userAiLog";
+const logId = target === "dev" ? "devAiLog" : (target === "public" ? "publicAiLog" : "userAiLog");
 const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
 if (!SpeechRecognition) {
 appendLog(logId, "System", "Voice input is not supported in this browser. Please type instead.", "bot");
 return;
 }
 const recognition = new SpeechRecognition();
-const aiLangSel = document.getElementById("aiLangSelect");
-recognition.lang = (target === "user" && aiLangSel && aiLangSel.value !== "auto")
+const aiLangSel = target === "public" ? document.getElementById("publicAiLangSelect") : document.getElementById("aiLangSelect");
+recognition.lang = (aiLangSel && aiLangSel.value && aiLangSel.value !== "auto")
 ? aiLangSel.value
 : (navigator.language || "en-US");
 recognition.interimResults = false;
@@ -826,6 +1085,9 @@ const transcript = event.results[0][0].transcript;
 if (target === "dev") {
 document.getElementById("devAiInput").value = transcript;
 submitDevAi();
+} else if (target === "public") {
+document.getElementById("publicAiInput").value = transcript;
+submitPublicAi();
 } else {
 document.getElementById("userAiInput").value = transcript;
 submitUserAi();
@@ -1051,39 +1313,45 @@ window.removeEventListener("keydown", onKeyDown);
 renderMetrics();
 renderCustomRules();
 
-// --- Iron Man Suit AI Persona, Multilingual Mode & Speech Facial Animation ---
+// --- Multilingual Voice AI Assistant & Broad Knowledge Interaction ---
 const AUTHORIZED_USER_NAME = "R Ehsaant (Mohammad Mohsin)";
-let _imSpeakFallbackTimer = null;
+let _voiceAiFallbackTimer = null;
 
 function detectInputLanguage(text) {
 const sel = document.getElementById("aiLangSelect");
 if (sel && sel.value && sel.value !== "auto") return sel.value;
 const s = String(text || "");
-if (/[\u0900-\u097F]/.test(s)) return "hi-IN";
-if (/[\u0600-\u06FF]/.test(s)) return "ur-PK";
-if (/[\u4E00-\u9FFF]/.test(s)) return "zh-CN";
-if (/[\u3040-\u30FF]/.test(s)) return "ja-JP";
-if (/[\u0400-\u04FF]/.test(s)) return "ru-RU";
+if (/[ऀ-ॿ]/.test(s)) return "hi-IN";
+if (/[-ۿ]/.test(s)) return "ur-PK";
+if (/[ঀ-]/.test(s)) return "bn-IN";
+if (/[-]/.test(s)) return "ta-IN";
+if (/[ఀ-౿]/.test(s)) return "te-IN";
+if (/[-૿]/.test(s)) return "gu-IN";
+if (/[-]/.test(s)) return "pa-IN";
+if (/[一-鿿]/.test(s)) return "zh-CN";
+if (/[-ヿ]/.test(s)) return "ja-JP";
+if (/[가-]/.test(s)) return "ko-KR";
+if (/[Ѐ-ӿ]/.test(s)) return "ru-RU";
 return navigator.language || "en-US";
 }
 
-function setIronManSpeaking(isSpeaking, label) {
-const avatar = document.getElementById("ironManAvatar");
+function setVoiceAiSpeaking(isSpeaking, label) {
+const orb = document.getElementById("voiceAiOrb");
 const status = document.getElementById("aiSpeechStatus");
-if (avatar) avatar.classList.toggle("speaking", !!isSpeaking);
+if (orb) orb.classList.toggle("speaking", !!isSpeaking);
 if (status) {
 status.textContent = label || (isSpeaking
 ? "Speaking to " + AUTHORIZED_USER_NAME + "..."
-: "Standby • Ready to communicate in any language.");
+: "Standby • Ready to understand and speak in any language.");
 }
 }
 
-function speakIronMan(text, lang) {
+function speakVoiceAi(text, lang) {
 const fullText = String(text || "").trim();
 if (!fullText) return;
 const targetLang = lang || detectInputLanguage(fullText);
-if (_imSpeakFallbackTimer) { clearTimeout(_imSpeakFallbackTimer); _imSpeakFallbackTimer = null; }
-setIronManSpeaking(true, "Speaking to " + AUTHORIZED_USER_NAME + " (" + targetLang + ")...");
+if (_voiceAiFallbackTimer) { clearTimeout(_voiceAiFallbackTimer); _voiceAiFallbackTimer = null; }
+setVoiceAiSpeaking(true, "Speaking to " + AUTHORIZED_USER_NAME + " (" + targetLang + ")...");
 if ("speechSynthesis" in window) {
 try {
 window.speechSynthesis.cancel();
@@ -1094,17 +1362,16 @@ const voices = window.speechSynthesis.getVoices() || [];
 const matchVoice = voices.find(v => (v.lang || "").toLowerCase() === targetLang.toLowerCase()) ||
 voices.find(v => (v.lang || "").toLowerCase().startsWith(prefix));
 if (matchVoice) utter.voice = matchVoice;
-utter.onend = () => setIronManSpeaking(false);
-utter.onerror = () => setIronManSpeaking(false);
+utter.onend = () => setVoiceAiSpeaking(false);
+utter.onerror = () => setVoiceAiSpeaking(false);
 window.speechSynthesis.speak(utter);
-_imSpeakFallbackTimer = setTimeout(() => setIronManSpeaking(false), Math.max(2000, fullText.length * 75));
+_voiceAiFallbackTimer = setTimeout(() => setVoiceAiSpeaking(false), Math.max(2000, fullText.length * 75));
 return;
 } catch (e) {}
 }
-_imSpeakFallbackTimer = setTimeout(() => setIronManSpeaking(false), Math.max(1800, fullText.length * 60));
+_voiceAiFallbackTimer = setTimeout(() => setVoiceAiSpeaking(false), Math.max(1800, fullText.length * 60));
 }
 
-// Wrap user AI submission so responses support any language, address the user, and animate the Iron Man faceplate
 if (typeof submitUserAi === "function") {
 const _origSubmitUserAi = submitUserAi;
 window.submitUserAi = function () {
@@ -1114,12 +1381,12 @@ const detectedLang = detectInputLanguage(q);
 const res = _origSubmitUserAi.apply(this, arguments);
 const log = document.getElementById("userAiLog");
 if (log && log.lastElementChild && log.lastElementChild.classList.contains("bot")) {
-const baseMsg = log.lastElementChild.textContent.replace(/^AI\s*(\[[^\]]+\])?:\s*/i, "");
+const baseMsg = log.lastElementChild.textContent.replace(/^AI\s*(\([^)]*\)|\[[^\]]+\])?:\s*/i, "");
 const msg = AUTHORIZED_USER_NAME + ", " + baseMsg;
-log.lastElementChild.innerHTML = "<strong>AI (Multilingual Mode &bull; " + detectedLang + "):</strong> " + msg;
-speakIronMan(msg, detectedLang);
+log.lastElementChild.innerHTML = "<strong>AI (Multilingual Mode &bull; Admin Isolated &bull; " + detectedLang + "):</strong> " + msg;
+speakVoiceAi(msg, detectedLang);
 } else if (q) {
-speakIronMan("Acknowledged, " + AUTHORIZED_USER_NAME + ". Processing your request.", detectedLang);
+speakVoiceAi("Acknowledged, " + AUTHORIZED_USER_NAME + ". Processing your request.", detectedLang);
 }
 return res;
 };
@@ -1137,6 +1404,8 @@ const langEl = document.getElementById("noteLangSelect");
 const voiceBtn = document.getElementById("noteVoiceBtn");
 const saveBtn = document.getElementById("noteSaveBtn");
 const cancelEditBtn = document.getElementById("noteCancelEditBtn");
+const exportAllTxtBtn = document.getElementById("noteExportAllTxtBtn");
+const exportAllPdfBtn = document.getElementById("noteExportAllPdfBtn");
 const clearAllBtn = document.getElementById("noteClearAllBtn");
 const statusEl = document.getElementById("noteStatus");
 const searchEl = document.getElementById("noteSearchInput");
@@ -1172,6 +1441,166 @@ return true;
 setStatus("Could not save to localStorage (storage may be full or blocked).");
 return false;
 }
+}
+
+function sanitizeFilename(name, ext) {
+const base = String(name || "note")
+.replace(/[\/:*?"<>|]+/g, "_")
+.trim()
+.replace(/\s+/g, "_")
+.slice(0, 60) || "note";
+return base + "." + ext;
+}
+
+function triggerDownload(blob, filename) {
+const url = URL.createObjectURL(blob);
+const a = document.createElement("a");
+a.href = url;
+a.download = filename;
+document.body.appendChild(a);
+a.click();
+document.body.removeChild(a);
+setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+function formatNoteText(note) {
+const title = (note.title || "Untitled Note").trim();
+const when = new Date(note.updatedAt || note.createdAt || Date.now()).toLocaleString();
+return title + "\nDate: " + when + "\n" + "-".repeat(40) + "\n" + (note.body || "");
+}
+
+function downloadNotesAsTxt(items, filename) {
+const content = items.map(formatNoteText).join("\n\n" + "=".repeat(40) + "\n\n");
+const blob = new Blob([content], { type: "text/plain;charset=utf-8" });
+triggerDownload(blob, filename);
+}
+
+function buildPdfFromJpegPages(jpegPages) {
+const encoder = new TextEncoder();
+const parts = [];
+const offsets = [0];
+let byteLen = 0;
+
+function pushStr(s) {
+const b = encoder.encode(s);
+parts.push(b);
+byteLen += b.length;
+}
+function pushBytes(b) {
+parts.push(b);
+byteLen += b.length;
+}
+function startObj(id) {
+offsets[id] = byteLen;
+pushStr(id + " 0 obj\n");
+}
+
+pushStr("%PDF-1.4\n%\xFF\xFF\xFF\xFF\n");
+const pageCount = jpegPages.length;
+const pageIds = [];
+for (let i = 0; i < pageCount; i++) {
+pageIds.push(3 + i * 3);
+}
+
+startObj(1);
+pushStr("<< /Type /Catalog /Pages 2 0 R >>\nendobj\n");
+
+startObj(2);
+pushStr("<< /Type /Pages /Kids [" + pageIds.map(id => id + " 0 R").join(" ") + "] /Count " + pageCount + " >>\nendobj\n");
+
+for (let i = 0; i < pageCount; i++) {
+const pg = jpegPages[i];
+const pageObjId = 3 + i * 3;
+const imgObjId = pageObjId + 1;
+const contentObjId = pageObjId + 2;
+
+startObj(pageObjId);
+pushStr("<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /XObject << /Im" + i + " " + imgObjId + " 0 R >> >> /Contents " + contentObjId + " 0 R >>\nendobj\n");
+
+startObj(imgObjId);
+pushStr("<< /Type /XObject /Subtype /Image /Width " + pg.width + " /Height " + pg.height + " /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length " + pg.bytes.length + " >>\nstream\n");
+pushBytes(pg.bytes);
+pushStr("\nendstream\nendobj\n");
+
+const drawCmd = "q\n595 0 0 842 0 0 cm\n/Im" + i + " Do\nQ\n";
+startObj(contentObjId);
+pushStr("<< /Length " + drawCmd.length + " >>\nstream\n" + drawCmd + "endstream\nendobj\n");
+}
+
+const totalObjs = 2 + pageCount * 3;
+const xrefOffset = byteLen;
+pushStr("xref\n0 " + (totalObjs + 1) + "\n");
+pushStr("0000000000 65535 f \n");
+for (let i = 1; i <= totalObjs; i++) {
+const off = String(offsets[i] || 0).padStart(10, "0");
+pushStr(off + " 00000 n \n");
+}
+pushStr("trailer\n<< /Size " + (totalObjs + 1) + " /Root 1 0 R >>\nstartxref\n" + xrefOffset + "\n%%EOF");
+return new Blob(parts, { type: "application/pdf" });
+}
+
+function dataUrlToBytes(dataUrl) {
+const b64 = dataUrl.split(",")[1] || "";
+const bin = atob(b64);
+const bytes = new Uint8Array(bin.length);
+for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+return bytes;
+}
+
+function downloadNotesAsPdf(items, filename) {
+const text = items.map(formatNoteText).join("\n\n" + "=".repeat(40) + "\n\n");
+const pageW = 1190;
+const pageH = 1684;
+const margin = 90;
+const maxW = pageW - margin * 2;
+const lineH = 42;
+const font = "28px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Noto Sans Devanagari', 'Noto Nastaliq Urdu', sans-serif";
+
+const measureCanvas = document.createElement("canvas");
+const mCtx = measureCanvas.getContext("2d");
+mCtx.font = font;
+
+const lines = [];
+text.split(/\r?\n/).forEach(rawLine => {
+if (!rawLine) { lines.push(""); return; }
+const words = rawLine.split(" ");
+let current = "";
+for (let i = 0; i < words.length; i++) {
+const candidate = current ? current + " " + words[i] : words[i];
+if (mCtx.measureText(candidate).width <= maxW) {
+current = candidate;
+} else {
+if (current) lines.push(current);
+current = words[i];
+}
+}
+if (current) lines.push(current);
+});
+
+const linesPerPage = Math.max(1, Math.floor((pageH - margin * 2) / lineH));
+const jpegPages = [];
+for (let start = 0; start < lines.length; start += linesPerPage) {
+const canvas = document.createElement("canvas");
+canvas.width = pageW;
+canvas.height = pageH;
+const ctx = canvas.getContext("2d");
+ctx.fillStyle = "#ffffff";
+ctx.fillRect(0, 0, pageW, pageH);
+ctx.fillStyle = "#0f172a";
+ctx.font = font;
+ctx.textBaseline = "top";
+
+const slice = lines.slice(start, start + linesPerPage);
+slice.forEach((line, idx) => {
+ctx.fillText(line, margin, margin + idx * lineH);
+});
+
+const dataUrl = canvas.toDataURL("image/jpeg", 0.9);
+jpegPages.push({ width: pageW, height: pageH, bytes: dataUrlToBytes(dataUrl) });
+}
+
+const blob = buildPdfFromJpegPages(jpegPages);
+triggerDownload(blob, filename);
 }
 
 function escapeHtml(str) {
@@ -1211,7 +1640,7 @@ listEl.innerHTML = filtered.map(note => {
 const title = note.title ? escapeHtml(note.title) : "Untitled Note";
 const when = new Date(note.updatedAt || note.createdAt || Date.now()).toLocaleString();
 return (
-'<article class="notes-item" data-id="' + escapeHtml(https://www.google.com/url?q=http://note.id&source=gmail&ust=1797756212271000&sa=E) + '">' +
+'<article class="notes-item" data-id="' + escapeHtml(https://www.google.com/url?q=http://note.id&source=gmail&ust=1797756986286000&sa=E) + '">' +
 '<div class="notes-item-header">' +
 '<span class="notes-item-title">' + title + "</span>" +
 '<span class="notes-item-meta">' + escapeHtml(when) + "</span>" +
@@ -1220,6 +1649,8 @@ return (
 '<div class="notes-item-actions">' +
 '<button type="button" class="notes-btn-secondary" data-action="edit">Edit</button>' +
 '<button type="button" class="notes-btn-secondary" data-action="copy">Copy</button>' +
+'<button type="button" class="notes-btn-secondary" data-action="download-txt">Download TXT</button>' +
+'<button type="button" class="notes-btn-secondary" data-action="download-pdf">Download PDF</button>' +
 '<button type="button" class="notes-btn-danger" data-action="delete">Delete</button>' +
 "</div>" +
 "</article>"
@@ -1239,7 +1670,7 @@ return;
 const now = Date.now();
 if (editingId) {
 notes = notes.map(n =>
-https://www.google.com/url?q=http://n.id&source=gmail&ust=1797756212271000&sa=E === editingId ? { ...n, title, body, updatedAt: now } : n
+https://www.google.com/url?q=http://n.id&source=gmail&ust=1797756986286000&sa=E === editingId ? { ...n, title, body, updatedAt: now } : n
 );
 if (persistNotes()) setStatus("Note updated and saved locally.");
 } else {
@@ -1326,6 +1757,30 @@ resetForm();
 setStatus("Edit cancelled.");
 });
 }
+if (exportAllTxtBtn) {
+exportAllTxtBtn.addEventListener("click", () => {
+if (!notes.length) {
+setStatus("No saved notes to export.");
+return;
+}
+downloadNotesAsTxt(notes, "all_notes.txt");
+setStatus("Exported " + notes.length + " note(s) as TXT to your Downloads folder.");
+});
+}
+if (exportAllPdfBtn) {
+exportAllPdfBtn.addEventListener("click", () => {
+if (!notes.length) {
+setStatus("No saved notes to export.");
+return;
+}
+try {
+downloadNotesAsPdf(notes, "all_notes.pdf");
+setStatus("Exported " + notes.length + " note(s) as PDF to your Downloads folder.");
+} catch (err) {
+setStatus("Could not generate PDF: " + (err && err.message ? err.message : "unknown error"));
+}
+});
+}
 if (clearAllBtn) {
 clearAllBtn.addEventListener("click", () => {
 if (!notes.length) return;
@@ -1351,12 +1806,12 @@ if (!btn) return;
 const item = btn.closest(".notes-item");
 if (!item) return;
 const id = item.getAttribute("data-id");
-const note = notes.find(n => https://www.google.com/url?q=http://n.id&source=gmail&ust=1797756212271000&sa=E === id);
+const note = notes.find(n => https://www.google.com/url?q=http://n.id&source=gmail&ust=1797756986286000&sa=E === id);
 if (!note) return;
 
 const action = btn.getAttribute("data-action");
 if (action === "edit") {
-editingId = https://www.google.com/url?q=http://note.id&source=gmail&ust=1797756212271000&sa=E;
+editingId = https://www.google.com/url?q=http://note.id&source=gmail&ust=1797756986286000&sa=E;
 if (titleEl) titleEl.value = note.title || "";
 contentEl.value = note.body || "";
 saveBtn.textContent = "Update Note";
@@ -1373,8 +1828,20 @@ navigator.clipboard.writeText(text).then(
 } else {
 setStatus("Clipboard API not available in this browser.");
 }
+} else if (action === "download-txt") {
+const fname = sanitizeFilename(note.title || "note", "txt");
+downloadNotesAsTxt([note], fname);
+setStatus("Downloaded " + fname + " to your Downloads folder.");
+} else if (action === "download-pdf") {
+try {
+const fname = sanitizeFilename(note.title || "note", "pdf");
+downloadNotesAsPdf([note], fname);
+setStatus("Downloaded " + fname + " to your Downloads folder.");
+} catch (err) {
+setStatus("Could not generate PDF: " + (err && err.message ? err.message : "unknown error"));
+}
 } else if (action === "delete") {
-notes = notes.filter(n => https://www.google.com/url?q=http://n.id&source=gmail&ust=1797756212271000&sa=E !== id);
+notes = notes.filter(n => https://www.google.com/url?q=http://n.id&source=gmail&ust=1797756986286000&sa=E !== id);
 persistNotes();
 if (editingId === id) resetForm();
 renderNotes();
@@ -1384,6 +1851,425 @@ setStatus("Note deleted.");
 
 renderNotes();
 })();
+</script>
+
+<script>
+// ===== Section Navigation Tabs =====
+function switchUserSection(targetId, btn) {
+document.querySelectorAll(".section-tab").forEach(function (b) { b.classList.remove("active"); });
+if (btn) btn.classList.add("active");
+document.querySelectorAll(".user-section").forEach(function (sec) {
+if (targetId === "all" || https://www.google.com/url?q=http://sec.id&source=gmail&ust=1797756986287000&sa=E === targetId) {
+sec.classList.remove("hidden");
+} else {
+sec.classList.add("hidden");
+}
+});
+}
+
+// ===== Public AI Assistant (No Iron Man visuals) =====
+function submitPublicAi() {
+var input = document.getElementById("publicAiInput");
+var text = (input.value || "").trim();
+if (!text) return;
+input.value = "";
+appendLog("publicAiLog", "You", text, "user");
+var langSel = document.getElementById("publicAiLangSelect");
+var lang = langSel ? langSel.value : "auto";
+var statusEl = document.getElementById("publicAiSpeechStatus");
+var reply = typeof getBasicAiReply === "function" ? getBasicAiReply(text) : "I received: " + text;
+appendLog("publicAiLog", "AI Assistant", reply, "bot");
+if (statusEl) statusEl.textContent = "Replied (" + (lang === "auto" ? "auto" : lang) + ")";
+if (typeof voiceAiSpeak === "function" || typeof speakVoiceAi === "function") {
+(speakVoiceAi || voiceAiSpeak)(reply, lang === "auto" ? "en-US" : lang);
+}
+if (typeof recordInteraction === "function") recordInteraction(false);
+}
+var pubAiIn = document.getElementById("publicAiInput");
+if (pubAiIn) {
+pubAiIn.addEventListener("keydown", function (e) {
+if (e.key === "Enter") submitPublicAi();
+});
+}
+
+// ===== Retro Windows Games: Minesweeper & 15-Puzzle =====
+function loadRetroGame(type) {
+var c = document.getElementById("retroGameContainer");
+if (!c) return;
+if (typeof recordInteraction === "function") recordInteraction(true);
+if (type === "minesweeper") initMinesweeper(c);
+else if (type === "puzzle15") initPuzzle15(c);
+}
+
+function initMinesweeper(container) {
+var size = 8, minesCount = 10, flagMode = false, gameOver = false;
+var board = [];
+for (var r = 0; r < size; r++) {
+board[r] = [];
+for (var col = 0; col < size; col++) {
+board[r][col] = { mine: false, revealed: false, flagged: false, count: 0 };
+}
+}
+var placed = 0;
+while (placed < minesCount) {
+var rr = Math.floor(Math.random() * size);
+var cc = Math.floor(Math.random() * size);
+if (!board[rr][cc].mine) { board[rr][cc].mine = true; placed++; }
+}
+for (var r2 = 0; r2 < size; r2++) {
+for (var c2 = 0; c2 < size; c2++) {
+if (board[r2][c2].mine) continue;
+var cnt = 0;
+for (var dr = -1; dr <= 1; dr++) {
+for (var dc = -1; dc <= 1; dc++) {
+var nr = r2 + dr, nc = c2 + dc;
+if (nr >= 0 && nr < size && nc >= 0 && nc < size && board[nr][nc].mine) cnt++;
+}
+}
+board[r2][c2].count = cnt;
+}
+}
+
+container.innerHTML =
+'<div class="win-window">' +
+'<div class="win-titlebar"><span>Minesweeper</span><span id="msStatus">Mines: ' + minesCount + '</span></div>' +
+'<div style="display:flex; gap:6px; align-items:center;">' +
+'<button type="button" class="win-btn" id="msRestart">New Game</button>' +
+'<button type="button" class="win-btn" id="msFlagToggle">Mode: Reveal</button>' +
+'</div>' +
+'<div class="ms-grid" id="msGrid"></div>' +
+'</div>';
+
+var gridEl = document.getElementById("msGrid");
+var statusEl = document.getElementById("msStatus");
+var flagBtn = document.getElementById("msFlagToggle");
+document.getElementById("msRestart").onclick = function () { initMinesweeper(container); };
+flagBtn.onclick = function () {
+flagMode = !flagMode;
+flagBtn.textContent = flagMode ? "Mode: Flag" : "Mode: Reveal";
+};
+
+function reveal(r, c) {
+var cell = board[r][c];
+if (cell.revealed || cell.flagged || gameOver) return;
+cell.revealed = true;
+if (cell.mine) {
+gameOver = true;
+statusEl.textContent = "Boom! Game Over";
+for (var i = 0; i < size; i++) for (var j = 0; j < size; j++) if (board[i][j].mine) board[i][j].revealed = true;
+return;
+}
+if (cell.count === 0) {
+for (var dr = -1; dr <= 1; dr++) {
+for (var dc = -1; dc <= 1; dc++) {
+var nr = r + dr, nc = c + dc;
+if (nr >= 0 && nr < size && nc >= 0 && nc < size) reveal(nr, nc);
+}
+}
+}
+checkWin();
+}
+
+function checkWin() {
+var hiddenSafe = 0;
+for (var i = 0; i < size; i++) for (var j = 0; j < size; j++) if (!board[i][j].mine && !board[i][j].revealed) hiddenSafe++;
+if (hiddenSafe === 0) {
+gameOver = true;
+statusEl.textContent = "You Win!";
+}
+}
+
+function render() {
+gridEl.innerHTML = "";
+for (var r = 0; r < size; r++) {
+for (var c = 0; c < size; c++) {
+(function (rr, cc) {
+var cell = board[rr][cc];
+var btn = document.createElement("button");
+btn.type = "button";
+btn.className = "ms-cell" + (cell.revealed ? " revealed" : "") + (cell.revealed && cell.mine ? " mine" : "");
+if (cell.revealed) {
+btn.textContent = cell.mine ? "*" : (cell.count > 0 ? String(cell.count) : "");
+} else if (cell.flagged) {
+btn.textContent = "F";
+}
+btn.onclick = function () {
+if (gameOver) return;
+if (flagMode) {
+if (!cell.revealed) cell.flagged = !cell.flagged;
+} else {
+reveal(rr, cc);
+}
+render();
+};
+btn.oncontextmenu = function (e) {
+e.preventDefault();
+if (!gameOver && !cell.revealed) { cell.flagged = !cell.flagged; render(); }
+};
+gridEl.appendChild(btn);
+})(r, c);
+}
+}
+}
+render();
+}
+
+function initPuzzle15(container) {
+var tiles = [1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,0];
+var moves = 0;
+for (var i = 0; i < 120; i++) {
+var emptyIdx = tiles.indexOf(0);
+var er = Math.floor(emptyIdx / 4), ec = emptyIdx % 4;
+var neighbors = [];
+if (er > 0) neighbors.push(emptyIdx - 4);
+if (er < 3) neighbors.push(emptyIdx + 4);
+if (ec > 0) neighbors.push(emptyIdx - 1);
+if (ec < 3) neighbors.push(emptyIdx + 1);
+var pick = neighbors[Math.floor(Math.random() * neighbors.length)];
+tiles[emptyIdx] = tiles[pick];
+tiles[pick] = 0;
+}
+
+container.innerHTML =
+'<div class="win-window">' +
+'<div class="win-titlebar"><span>15-Tile Puzzle</span><span id="puzMoves">Moves: 0</span></div>' +
+'<button type="button" class="win-btn" id="puzRestart">Shuffle</button>' +
+'<div class="puz-grid" id="puzGrid"></div>' +
+'</div>';
+
+var gridEl = document.getElementById("puzGrid");
+var movesEl = document.getElementById("puzMoves");
+document.getElementById("puzRestart").onclick = function () { initPuzzle15(container); };
+
+function isSolved() {
+for (var k = 0; k < 15; k++) if (tiles[k] !== k + 1) return false;
+return tiles[15] === 0;
+}
+
+function render() {
+gridEl.innerHTML = "";
+tiles.forEach(function (val, idx) {
+var div = document.createElement("button");
+div.type = "button";
+div.className = "puz-tile" + (val === 0 ? " empty" : "");
+div.textContent = val === 0 ? "" : String(val);
+if (val !== 0) {
+div.onclick = function () {
+var ei = tiles.indexOf(0);
+var r1 = Math.floor(idx / 4), c1 = idx % 4;
+var r2 = Math.floor(ei / 4), c2 = ei % 4;
+if (Math.abs(r1 - r2) + Math.abs(c1 - c2) === 1) {
+tiles[ei] = tiles[idx];
+tiles[idx] = 0;
+moves++;
+movesEl.textContent = isSolved() ? "Solved in " + moves + "!" : "Moves: " + moves;
+render();
+}
+};
+}
+gridEl.appendChild(div);
+});
+}
+render();
+}
+
+// ===== Science & Math AI Image / Diagram Generator (SVG + PNG) =====
+var lastDiagramSummary = "";
+var lastDiagramTitle = "";
+
+function setDiagramPreset(type, label) {
+document.getElementById("diagramTypeSelect").value = type;
+document.getElementById("diagramPromptInput").value = label;
+generateDiagram();
+}
+
+function detectDiagramType(promptText, selected) {
+if (selected && selected !== "auto") return selected;
+var p = (promptText || "").toLowerCase();
+if (/atom|electron|proton|neutron|orbit|bohr/.test(p)) return "atom";
+if (/pythag|triangle|hypotenuse|right angle|a^2/.test(p)) return "triangle";
+if (/sine|cosine|sin(|cos(|wave|trigon/.test(p)) return "wave";
+if (/water cycle|evap|condens|precip/.test(p)) return "water_cycle";
+if (/photosyn|chloroph|sunlight|glucose/.test(p)) return "photosynthesis";
+if (/unit circle|radian|pi/.test(p)) return "unit_circle";
+return "custom";
+}
+
+function buildDiagramSvg(type, title) {
+var safeTitle = (title || "Concept Diagram").replace(/[<>&"]/g, "");
+if (type === "atom") {
+lastDiagramSummary = safeTitle + ": Nucleus (protons + neutrons) at center with electrons orbiting in concentric shells.";
+return '<svg xmlns="https://www.google.com/url?q=http://www.w3.org/2000/svg&source=gmail&ust=1797756986287000&sa=E" width="520" height="300" viewBox="0 0 520 300">' +
+'<rect width="520" height="300" fill="#0b1220" rx="10"/>' +
+'<text x="260" y="30" fill="#e2e8f0" font-size="16" font-weight="bold" text-anchor="middle" font-family="sans-serif">' + safeTitle + '</text>' +
+'<ellipse cx="260" cy="160" rx="120" ry="52" fill="none" stroke="#38bdf8" stroke-width="2" transform="rotate(0 260 160)"/>' +
+'<ellipse cx="260" cy="160" rx="120" ry="52" fill="none" stroke="#38bdf8" stroke-width="2" transform="rotate(60 260 160)"/>' +
+'<ellipse cx="260" cy="160" rx="120" ry="52" fill="none" stroke="#38bdf8" stroke-width="2" transform="rotate(-60 260 160)"/>' +
+'<circle cx="260" cy="160" r="22" fill="#f59e0b" stroke="#fde68a" stroke-width="2"/>' +
+'<text x="260" y="164" fill="#0f172a" font-size="11" font-weight="bold" text-anchor="middle" font-family="sans-serif">p+ / n0</text>' +
+'<circle cx="380" cy="160" r="7" fill="#22c55e"/><circle cx="140" cy="160" r="7" fill="#22c55e"/>' +
+'<circle cx="320" cy="56" r="7" fill="#22c55e"/><circle cx="200" cy="264" r="7" fill="#22c55e"/>' +
+'<text x="415" y="164" fill="#86efac" font-size="12" font-family="sans-serif">Electron (e-)</text>' +
+'<text x="260" y="286" fill="#94a3b8" font-size="11" text-anchor="middle" font-family="sans-serif">Central Nucleus + Electron Orbitals</text>' +
+'</svg>';
+}
+if (type === "triangle") {
+lastDiagramSummary = safeTitle + ": Right triangle with legs a and b, hypotenuse c, satisfying a^2 + b^2 = c^2.";
+return '<svg xmlns="https://www.google.com/url?q=http://www.w3.org/2000/svg&source=gmail&ust=1797756986287000&sa=E" width="520" height="300" viewBox="0 0 520 300">' +
+'<rect width="520" height="300" fill="#0b1220" rx="10"/>' +
+'<text x="260" y="32" fill="#e2e8f0" font-size="16" font-weight="bold" text-anchor="middle" font-family="sans-serif">' + safeTitle + ' (a&#178; + b&#178; = c&#178;)</text>' +
+'<polygon points="140,240 360,240 140,90" fill="rgba(56,189,248,0.18)" stroke="#38bdf8" stroke-width="3"/>' +
+'<polyline points="140,220 160,220 160,240" fill="none" stroke="#facc15" stroke-width="2"/>' +
+'<text x="115" y="170" fill="#f8fafc" font-size="16" font-family="sans-serif">a</text>' +
+'<text x="248" y="264" fill="#f8fafc" font-size="16" font-family="sans-serif">b</text>' +
+'<text x="266" y="152" fill="#38bdf8" font-size="16" font-weight="bold" font-family="sans-serif">c (hypotenuse)</text>' +
+'<text x="172" y="228" fill="#facc15" font-size="12" font-family="sans-serif">90&#176;</text>' +
+'</svg>';
+}
+if (type === "wave") {
+var ptsSin = [], ptsCos = [];
+for (var x = 0; x <= 360; x += 10) {
+var rad = x * Math.PI / 180;
+ptsSin.push((80 + x) + "," + (165 - Math.sin(rad) * 75).toFixed(1));
+ptsCos.push((80 + x) + "," + (165 - Math.cos(rad) * 75).toFixed(1));
+}
+lastDiagramSummary = safeTitle + ": y = sin(x) (blue) and y = cos(x) (green) over 0 to 2*pi radians.";
+return '<svg xmlns="https://www.google.com/url?q=http://www.w3.org/2000/svg&source=gmail&ust=1797756986287000&sa=E" width="520" height="300" viewBox="0 0 520 300">' +
+'<rect width="520" height="300" fill="#0b1220" rx="10"/>' +
+'<text x="260" y="30" fill="#e2e8f0" font-size="16" font-weight="bold" text-anchor="middle" font-family="sans-serif">' + safeTitle + '</text>' +
+'<line x1="60" y1="165" x2="465" y2="165" stroke="#64748b" stroke-width="1.5"/>' +
+'<line x1="80" y1="70" x2="80" y2="260" stroke="#64748b" stroke-width="1.5"/>' +
+'<polyline fill="none" stroke="#38bdf8" stroke-width="3" points="' + ptsSin.join(" ") + '"/>' +
+'<polyline fill="none" stroke="#22c55e" stroke-width="2.5" stroke-dasharray="6,4" points="' + ptsCos.join(" ") + '"/>' +
+'<text x="410" y="65" fill="#38bdf8" font-size="12" font-family="sans-serif">&#8212; sin(x)</text>' +
+'<text x="410" y="83" fill="#22c55e" font-size="12" font-family="sans-serif">-- cos(x)</text>' +
+'<text x="260" y="280" fill="#94a3b8" font-size="11" text-anchor="middle" font-family="sans-serif">x: 0 to 360&#176; (2&#960; rad) &bull; Amplitude: 1</text>' +
+'</svg>';
+}
+if (type === "water_cycle") {
+lastDiagramSummary = safeTitle + ": Evaporation -> Condensation (clouds) -> Precipitation (rain) -> Collection (runoff).";
+return '<svg xmlns="https://www.google.com/url?q=http://www.w3.org/2000/svg&source=gmail&ust=1797756986287000&sa=E" width="520" height="300" viewBox="0 0 520 300">' +
+'<rect width="520" height="300" fill="#0b1220" rx="10"/>' +
+'<text x="260" y="30" fill="#e2e8f0" font-size="16" font-weight="bold" text-anchor="middle" font-family="sans-serif">' + safeTitle + '</text>' +
+'<rect x="40" y="80" width="170" height="58" rx="10" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>' +
+'<text x="125" y="114" fill="#e2e8f0" font-size="13" text-anchor="middle" font-family="sans-serif">1. Evaporation</text>' +
+'<rect x="310" y="80" width="170" height="58" rx="10" fill="#1e293b" stroke="#93c5fd" stroke-width="2"/>' +
+'<text x="395" y="114" fill="#e2e8f0" font-size="13" text-anchor="middle" font-family="sans-serif">2. Condensation</text>' +
+'<rect x="310" y="190" width="170" height="58" rx="10" fill="#1e293b" stroke="#22c55e" stroke-width="2"/>' +
+'<text x="395" y="224" fill="#e2e8f0" font-size="13" text-anchor="middle" font-family="sans-serif">3. Precipitation</text>' +
+'<rect x="40" y="190" width="170" height="58" rx="10" fill="#1e293b" stroke="#f59e0b" stroke-width="2"/>' +
+'<text x="125" y="224" fill="#e2e8f0" font-size="13" text-anchor="middle" font-family="sans-serif">4. Collection</text>' +
+'<line x1="210" y1="109" x2="310" y2="109" stroke="#38bdf8" stroke-width="2.5"/>' +
+'<line x1="395" y1="138" x2="395" y2="190" stroke="#93c5fd" stroke-width="2.5"/>' +
+'<line x1="310" y1="219" x2="210" y2="219" stroke="#22c55e" stroke-width="2.5"/>' +
+'<line x1="125" y1="190" x2="125" y2="138" stroke="#f59e0b" stroke-width="2.5"/>' +
+'</svg>';
+}
+if (type === "photosynthesis") {
+lastDiagramSummary = safeTitle + ": 6CO2 + 6H2O + Sunlight -> C6H12O6 (Glucose) + 6O2 (Oxygen).";
+return '<svg xmlns="https://www.google.com/url?q=http://www.w3.org/2000/svg&source=gmail&ust=1797756986287000&sa=E" width="520" height="300" viewBox="0 0 520 300">' +
+'<rect width="520" height="300" fill="#0b1220" rx="10"/>' +
+'<text x="260" y="30" fill="#e2e8f0" font-size="16" font-weight="bold" text-anchor="middle" font-family="sans-serif">' + safeTitle + '</text>' +
+'<rect x="30" y="110" width="130" height="75" rx="10" fill="#1e293b" stroke="#facc15" stroke-width="2"/>' +
+'<text x="95" y="138" fill="#fef08a" font-size="12" text-anchor="middle" font-family="sans-serif">Sunlight + CO&#8322;</text>' +
+'<text x="95" y="160" fill="#93c5fd" font-size="12" text-anchor="middle" font-family="sans-serif">+ Water (H&#8322;O)</text>' +
+'<rect x="195" y="100" width="130" height="95" rx="14" fill="#14532d" stroke="#22c55e" stroke-width="2.5"/>' +
+'<text x="260" y="142" fill="#bbf7d0" font-size="13" font-weight="bold" text-anchor="middle" font-family="sans-serif">Chloroplast</text>' +
+'<text x="260" y="164" fill="#86efac" font-size="11" text-anchor="middle" font-family="sans-serif">(Leaf Cells)</text>' +
+'<rect x="360" y="110" width="130" height="75" rx="10" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>' +
+'<text x="425" y="138" fill="#e2e8f0" font-size="12" text-anchor="middle" font-family="sans-serif">Glucose (C&#8326;H&#8321;&#8322;O&#8326;)</text>' +
+'<text x="425" y="160" fill="#7dd3fc" font-size="12" text-anchor="middle" font-family="sans-serif">+ Oxygen (O&#8322;)</text>' +
+'<line x1="160" y1="147" x2="195" y2="147" stroke="#facc15" stroke-width="3"/>' +
+'<line x1="325" y1="147" x2="360" y2="147" stroke="#22c55e" stroke-width="3"/>' +
+'<text x="260" y="250" fill="#94a3b8" font-size="12" text-anchor="middle" font-family="sans-serif">6CO&#8322; + 6H&#8322;O + Light &#8594; C&#8326;H&#8321;&#8322;O&#8326; + 6O&#8322;</text>' +
+'</svg>';
+}
+if (type === "unit_circle") {
+lastDiagramSummary = safeTitle + ": Circle of radius 1 centered at (0,0) with key angles (0, pi/2, pi, 3pi/2).";
+return '<svg xmlns="https://www.google.com/url?q=http://www.w3.org/2000/svg&source=gmail&ust=1797756986287000&sa=E" width="520" height="300" viewBox="0 0 520 300">' +
+'<rect width="520" height="300" fill="#0b1220" rx="10"/>' +
+'<text x="260" y="28" fill="#e2e8f0" font-size="16" font-weight="bold" text-anchor="middle" font-family="sans-serif">' + safeTitle + ' (r = 1)</text>' +
+'<line x1="130" y1="160" x2="390" y2="160" stroke="#64748b" stroke-width="1.5"/>' +
+'<line x1="260" y1="50" x2="260" y2="270" stroke="#64748b" stroke-width="1.5"/>' +
+'<circle cx="260" cy="160" r="85" fill="none" stroke="#38bdf8" stroke-width="2.5"/>' +
+'<line x1="260" y1="160" x2="320" y2="100" stroke="#facc15" stroke-width="2.5"/>' +
+'<circle cx="320" cy="100" r="5" fill="#facc15"/>' +
+'<text x="352" y="156" fill="#e2e8f0" font-size="11" font-family="sans-serif">(1, 0)</text>' +
+'<text x="266" y="68" fill="#e2e8f0" font-size="11" font-family="sans-serif">(0, 1)</text>' +
+'<text x="136" y="156" fill="#e2e8f0" font-size="11" font-family="sans-serif">(-1, 0)</text>' +
+'<text x="266" y="262" fill="#e2e8f0" font-size="11" font-family="sans-serif">(0, -1)</text>' +
+'<text x="328" y="96" fill="#facc15" font-size="11" font-family="sans-serif">(cos &#952;, sin &#952;)</text>' +
+'</svg>';
+}
+lastDiagramSummary = safeTitle + ": Custom concept card diagram generated for study notes.";
+return '<svg xmlns="https://www.google.com/url?q=http://www.w3.org/2000/svg&source=gmail&ust=1797756986287000&sa=E" width="520" height="300" viewBox="0 0 520 300">' +
+'<rect width="520" height="300" fill="#0b1220" rx="10"/>' +
+'<rect x="30" y="30" width="460" height="240" rx="12" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>' +
+'<text x="260" y="90" fill="#f8fafc" font-size="20" font-weight="bold" text-anchor="middle" font-family="sans-serif">' + safeTitle + '</text>' +
+'<text x="260" y="135" fill="#94a3b8" font-size="13" text-anchor="middle" font-family="sans-serif">Science &amp; Math Study Visual</text>' +
+'<line x1="110" y1="165" x2="410" y2="165" stroke="#334155" stroke-width="2"/>' +
+'<text x="260" y="205" fill="#cbd5e1" font-size="12" text-anchor="middle" font-family="sans-serif">Tip: Try Atom, Triangle, Sine Wave, Water Cycle, Photosynthesis, or Unit Circle</text>' +
+'</svg>';
+}
+
+function generateDiagram() {
+var promptEl = document.getElementById("diagramPromptInput");
+var selEl = document.getElementById("diagramTypeSelect");
+var preview = document.getElementById("diagramPreview");
+var statusEl = document.getElementById("diagramStatus");
+var rawPrompt = (promptEl.value || "").trim() || "Science & Math Diagram";
+var type = detectDiagramType(rawPrompt, selEl.value);
+lastDiagramTitle = rawPrompt;
+preview.innerHTML = buildDiagramSvg(type, rawPrompt);
+if (statusEl) statusEl.textContent = "Generated " + type.replace("_", " ") + " diagram for "" + rawPrompt + "".";
+if (typeof recordInteraction === "function") recordInteraction(false);
+}
+
+function downloadDiagramSvg() {
+var svg = document.querySelector("#diagramPreview svg");
+if (!svg) return;
+var blob = new Blob([svg.outerHTML], { type: "image/svg+xml;charset=utf-8" });
+var url = URL.createObjectURL(blob);
+var a = document.createElement("a");
+a.href = url;
+a.download = "diagram.svg";
+a.click();
+URL.revokeObjectURL(url);
+}
+
+function downloadDiagramPng() {
+var svg = document.querySelector("#diagramPreview svg");
+if (!svg) return;
+var svgData = new XMLSerializer().serializeToString(svg);
+var img = new Image();
+var blob = new Blob([svgData], { type: "image/svg+xml;charset=utf-8" });
+var url = URL.createObjectURL(blob);
+img.onload = function () {
+var canvas = document.createElement("canvas");
+canvas.width = 520; canvas.height = 300;
+var ctx = canvas.getContext("2d");
+ctx.drawImage(img, 0, 0);
+URL.revokeObjectURL(url);
+var a = document.createElement("a");
+a.href = canvas.toDataURL("image/png");
+a.download = "diagram.png";
+a.click();
+};
+img.src = url;
+}
+
+function insertDiagramIntoNotes() {
+if (!lastDiagramSummary) return;
+var titleEl = document.getElementById("noteTitleInput");
+var bodyEl = document.getElementById("noteContentInput");
+if (titleEl && !titleEl.value.trim()) titleEl.value = lastDiagramTitle;
+if (bodyEl) {
+bodyEl.value = (bodyEl.value ? bodyEl.value + "\n\n" : "") + "[Diagram] " + lastDiagramSummary;
+bodyEl.focus();
+}
+var statusEl = document.getElementById("diagramStatus");
+if (statusEl) statusEl.textContent = "Diagram summary inserted into Voice-to-Text Notes.";
+}
 </script>
 </body>
 </html>
