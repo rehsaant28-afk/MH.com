@@ -4,6 +4,13 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Web App - Search, Games &amp; AI</title>
+<!-- ================= MONETIZATION: GOOGLE ADSENSE PLACEHOLDER ================= -->
+<!-- Replace ca-pub-XXXXXXXXXXXXXXXX with your approved Google AdSense Publisher ID
+and uncomment the script tag below once your site is ready for live ads. -->
+<!--
+<script async src="https://www.google.com/url?q=https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client%3Dca-pub-XXXXXXXXXXXXXXXX&source=gmail&ust=1797759481963000&sa=E"
+crossorigin="anonymous"></script>
+-->
 <style>
 :root {
 --bg: #0f172a;
@@ -431,6 +438,33 @@ font-size: 0.78rem;
 cursor: pointer;
 }
 .chip-btn:hover { border-color: var(--accent); color: #f8fafc; }
+
+/* ===== Monetization / Ad Placeholder Slots ===== */
+.ad-slot {
+background: rgba(15, 23, 42, 0.72);
+border: 1px dashed var(--border);
+border-radius: 12px;
+padding: 12px 16px;
+text-align: center;
+color: var(--muted);
+display: flex;
+flex-direction: column;
+align-items: center;
+justify-content: center;
+gap: 6px;
+min-height: 90px;
+}
+.ad-slot-label {
+font-size: 0.72rem;
+letter-spacing: 0.08em;
+text-transform: uppercase;
+color: var(--muted);
+opacity: 0.85;
+}
+.ad-slot-note {
+font-size: 0.84rem;
+color: var(--muted);
+}
 </style>
 </head>
 <body>
@@ -467,6 +501,21 @@ cursor: pointer;
 <button type="button" class="section-tab" data-target="sectionDiagrams" onclick="switchUserSection('sectionDiagrams', this)">Science &amp; Math Diagrams + Notes</button>
 </nav>
 </section>
+
+<!-- Ad Slot 1: Header / Top Banner (Google AdSense Placeholder) -->
+<aside class="ad-slot" id="adSlotTop" aria-label="Advertisement placeholder">
+<span class="ad-slot-label">Advertisement &bull; Top Banner</span>
+<span class="ad-slot-note">AdSense responsive banner placeholder &mdash; replace <code>ca-pub-XXXXXXXXXXXXXXXX</code> &amp; <code>data-ad-slot</code> to activate.</span>
+<!--
+<ins class="adsbygoogle"
+style="display:block; width:100%;"
+data-ad-client="ca-pub-XXXXXXXXXXXXXXXX"
+data-ad-slot="1111111111"
+data-ad-format="auto"
+data-full-width-responsive="true"></ins>
+<script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+-->
+</aside>
 
 <!-- 1. General Games -->
 <section class="card user-section" id="sectionGeneralGames">
@@ -770,6 +819,21 @@ Configure assistant name, voice rate, pitch, system voice, and custom keyword ru
 </section>
 </div>
 
+<!-- Ad Slot 2: Footer Banner (Google AdSense Placeholder) -->
+<aside class="ad-slot" id="adSlotFooter" aria-label="Advertisement placeholder" style="max-width:960px; width:100%; margin:20px auto 0;">
+<span class="ad-slot-label">Advertisement &bull; Footer Banner</span>
+<span class="ad-slot-note">AdSense responsive footer placeholder &mdash; replace <code>ca-pub-XXXXXXXXXXXXXXXX</code> &amp; <code>data-ad-slot</code> to activate.</span>
+<!--
+<ins class="adsbygoogle"
+style="display:block; width:100%;"
+data-ad-client="ca-pub-XXXXXXXXXXXXXXXX"
+data-ad-slot="2222222222"
+data-ad-format="auto"
+data-full-width-responsive="true"></ins>
+<script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+-->
+</aside>
+
 <footer>
 <span>Developed by Mohammad Mohsin</span>
 <span class="muted">All-in-One Web App</span>
@@ -829,7 +893,7 @@ saveMetrics();
 // --- QR Code Share Feature ---
 function getDefaultShareUrl() {
 const href = window.location.href;
-return href && !href.startsWith("about:") ? href : "https://www.google.com/url?q=https://example.com&source=gmail&ust=1797758043658000&sa=E";
+return href && !href.startsWith("about:") ? href : "https://www.google.com/url?q=https://example.com&source=gmail&ust=1797759481965000&sa=E";
 }
 function toggleQrShareBox() {
 const box = document.getElementById("qrShareBox");
@@ -851,7 +915,7 @@ const img = document.getElementById("qrShareImg");
 const status = document.getElementById("qrShareStatus");
 const value = (input.value || "").trim() || getDefaultShareUrl();
 input.value = value;
-const qrUrl = "https://www.google.com/url?q=https://api.qrserver.com/v1/create-qr-code/?size%3D220x220%26margin%3D4%26data%3D&source=gmail&ust=1797758043658000&sa=E" + encodeURIComponent(value);
+const qrUrl = "https://www.google.com/url?q=https://api.qrserver.com/v1/create-qr-code/?size%3D220x220%26margin%3D4%26data%3D&source=gmail&ust=1797759481965000&sa=E" + encodeURIComponent(value);
 img.onerror = function () {
 status.textContent = "Could not load QR image (check internet connection).";
 };
@@ -1064,6 +1128,7 @@ sel.innerHTML = '<option value="">Default System Voice</option>';
 availableVoices.forEach(function (v, i) {
 const opt = document.createElement("option");
 opt.value = String(i);
+// Use bracket notation so email clients never auto-link property names
 opt.textContent = v["name"] + " (" + v["lang"] + ")";
 sel.appendChild(opt);
 });
@@ -1386,17 +1451,17 @@ function detectInputLanguage(text) {
 const sel = document.getElementById("aiLangSelect");
 if (sel && sel.value && sel.value !== "auto") return sel.value;
 const s = String(text || "");
-if (/[ऀ-ॿ]/.test(s)) return "hi-IN";
-if (/[-ۿ]/.test(s)) return "ur-PK";
-if (/[ঀ-]/.test(s)) return "bn-IN";
-if (/[-]/.test(s)) return "ta-IN";
-if (/[ఀ-౿]/.test(s)) return "te-IN";
-if (/[-૿]/.test(s)) return "gu-IN";
-if (/[-]/.test(s)) return "pa-IN";
-if (/[一-鿿]/.test(s)) return "zh-CN";
-if (/[-ヿ]/.test(s)) return "ja-JP";
-if (/[가-]/.test(s)) return "ko-KR";
-if (/[Ѐ-ӿ]/.test(s)) return "ru-RU";
+if (/[\u0900-\u097F]/.test(s)) return "hi-IN";
+if (/[\u0600-\u06FF]/.test(s)) return "ur-PK";
+if (/[\u0980-\u09FF]/.test(s)) return "bn-IN";
+if (/[\u0B80-\u0BFF]/.test(s)) return "ta-IN";
+if (/[\u0C00-\u0C7F]/.test(s)) return "te-IN";
+if (/[\u0A80-\u0AFF]/.test(s)) return "gu-IN";
+if (/[\u0A00-\u0A7F]/.test(s)) return "pa-IN";
+if (/[\u4E00-\u9FFF]/.test(s)) return "zh-CN";
+if (/[\u3040-\u30FF]/.test(s)) return "ja-JP";
+if (/[\uAC00-\uD7AF]/.test(s)) return "ko-KR";
+if (/[\u0400-\u04FF]/.test(s)) return "ru-RU";
 return navigator.language || "en-US";
 }
 
@@ -1447,7 +1512,7 @@ const detectedLang = detectInputLanguage(q);
 const res = _origSubmitUserAi.apply(this, arguments);
 const log = document.getElementById("userAiLog");
 if (log && log.lastElementChild && log.lastElementChild.classList.contains("bot")) {
-const baseMsg = log.lastElementChild.textContent.replace(/^AIs*(([^)]*)|[[^]]+])?:s*/i, "");
+const baseMsg = log.lastElementChild.textContent.replace(/^AI\s*(\([^)]*\)|\[[^\]]+\])?:\s*/i, "");
 const msg = AUTHORIZED_USER_NAME + ", " + baseMsg;
 log.lastElementChild.innerHTML = "<strong>AI (Multilingual Mode &bull; " + detectedLang + "):</strong> " + msg;
 speakVoiceAi(msg, detectedLang);
@@ -1511,9 +1576,9 @@ return false;
 
 function sanitizeFilename(name, ext) {
 const base = String(name || "note")
-.replace(/[\/:*?"<>|]+/g, "_")
+.replace(/[\\/:*?"<>|]+/g, "_")
 .trim()
-.replace(/s+/g, "_")
+.replace(/\s+/g, "_")
 .slice(0, 60) || "note";
 return base + "." + ext;
 }
@@ -1532,23 +1597,17 @@ setTimeout(() => URL.revokeObjectURL(url), 1000);
 function formatNoteText(note) {
 const title = (note.title || "Untitled Note").trim();
 const when = new Date(note.updatedAt || note.createdAt || Date.now()).toLocaleString();
-return title + "
-Date: " + when + "
-" + "-".repeat(40) + "
-" + (note.body || "");
+return title + "\nDate: " + when + "\n" + "-".repeat(40) + "\n" + (note.body || "");
 }
 
 function downloadNotesAsTxt(items, filename) {
-const content = items.map(formatNoteText).join("
-
-" + "=".repeat(40) + "
-
-");
+const content = items.map(formatNoteText).join("\n\n" + "=".repeat(40) + "\n\n");
 const blob = new Blob([content], { type: "text/plain;charset=utf-8" });
 triggerDownload(blob, filename);
 }
 
 function buildPdfFromJpegPages(jpegPages) {
+// Minimal valid PDF 1.4 writer wrapping JPEG canvas pages (supports all Unicode scripts)
 const encoder = new TextEncoder();
 const parts = [];
 const offsets = [0];
@@ -1565,13 +1624,10 @@ byteLen += b.length;
 }
 function startObj(id) {
 offsets[id] = byteLen;
-pushStr(id + " 0 obj
-");
+pushStr(id + " 0 obj\n");
 }
 
-pushStr("%PDF-1.4
-%ÿÿÿÿ
-");
+pushStr("%PDF-1.4\n%\xFF\xFF\xFF\xFF\n");
 const pageCount = jpegPages.length;
 const pageIds = [];
 for (let i = 0; i < pageCount; i++) {
@@ -1579,14 +1635,10 @@ pageIds.push(3 + i * 3);
 }
 
 startObj(1);
-pushStr("<< /Type /Catalog /Pages 2 0 R >>
-endobj
-");
+pushStr("<< /Type /Catalog /Pages 2 0 R >>\nendobj\n");
 
 startObj(2);
-pushStr("<< /Type /Pages /Kids [" + pageIds.map(id => id + " 0 R").join(" ") + "] /Count " + pageCount + " >>
-endobj
-");
+pushStr("<< /Type /Pages /Kids [" + pageIds.map(id => id + " 0 R").join(" ") + "] /Count " + pageCount + " >>\nendobj\n");
 
 for (let i = 0; i < pageCount; i++) {
 const pg = jpegPages[i];
@@ -1595,50 +1647,27 @@ const imgObjId = pageObjId + 1;
 const contentObjId = pageObjId + 2;
 
 startObj(pageObjId);
-pushStr("<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /XObject << /Im" + i + " " + imgObjId + " 0 R >> >> /Contents " + contentObjId + " 0 R >>
-endobj
-");
+pushStr("<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /XObject << /Im" + i + " " + imgObjId + " 0 R >> >> /Contents " + contentObjId + " 0 R >>\nendobj\n");
 
 startObj(imgObjId);
-pushStr("<< /Type /XObject /Subtype /Image /Width " + pg.width + " /Height " + pg.height + " /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length " + pg.bytes.length + " >>
-stream
-");
+pushStr("<< /Type /XObject /Subtype /Image /Width " + pg.width + " /Height " + pg.height + " /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length " + pg.bytes.length + " >>\nstream\n");
 pushBytes(pg.bytes);
-pushStr("
-endstream
-endobj
-");
+pushStr("\nendstream\nendobj\n");
 
-const drawCmd = "q
-595 0 0 842 0 0 cm
-/Im" + i + " Do
-Q
-";
+const drawCmd = "q\n595 0 0 842 0 0 cm\n/Im" + i + " Do\nQ\n";
 startObj(contentObjId);
-pushStr("<< /Length " + drawCmd.length + " >>
-stream
-" + drawCmd + "endstream
-endobj
-");
+pushStr("<< /Length " + drawCmd.length + " >>\nstream\n" + drawCmd + "endstream\nendobj\n");
 }
 
 const totalObjs = 2 + pageCount * 3;
 const xrefOffset = byteLen;
-pushStr("xref
-0 " + (totalObjs + 1) + "
-");
-pushStr("0000000000 65535 f
-");
+pushStr("xref\n0 " + (totalObjs + 1) + "\n");
+pushStr("0000000000 65535 f \n");
 for (let i = 1; i <= totalObjs; i++) {
 const off = String(offsets[i] || 0).padStart(10, "0");
-pushStr(off + " 00000 n
-");
+pushStr(off + " 00000 n \n");
 }
-pushStr("trailer
-<< /Size " + (totalObjs + 1) + " /Root 1 0 R >>
-startxref
-" + xrefOffset + "
-%%EOF");
+pushStr("trailer\n<< /Size " + (totalObjs + 1) + " /Root 1 0 R >>\nstartxref\n" + xrefOffset + "\n%%EOF");
 return new Blob(parts, { type: "application/pdf" });
 }
 
@@ -1651,13 +1680,9 @@ return bytes;
 }
 
 function downloadNotesAsPdf(items, filename) {
-const text = items.map(formatNoteText).join("
-
-" + "=".repeat(40) + "
-
-");
-const pageW = 1190;
-const pageH = 1684;
+const text = items.map(formatNoteText).join("\n\n" + "=".repeat(40) + "\n\n");
+const pageW = 1190; // 2x A4 width (595pt)
+const pageH = 1684; // 2x A4 height (842pt)
 const margin = 90;
 const maxW = pageW - margin * 2;
 const lineH = 42;
@@ -1668,8 +1693,7 @@ const mCtx = measureCanvas.getContext("2d");
 mCtx.font = font;
 
 const lines = [];
-text.split(/ ?
-/).forEach(rawLine => {
+text.split(/\r?\n/).forEach(rawLine => {
 if (!rawLine) { lines.push(""); return; }
 const words = rawLine.split(" ");
 let current = "";
@@ -1748,7 +1772,7 @@ listEl.innerHTML = filtered.map(note => {
 const title = note.title ? escapeHtml(note.title) : "Untitled Note";
 const when = new Date(note.updatedAt || note.createdAt || Date.now()).toLocaleString();
 return (
-'<article class="notes-item" data-id="' + escapeHtml(https://www.google.com/url?q=http://note.id&source=gmail&ust=1797758043660000&sa=E) + '">' +
+'<article class="notes-item" data-id="' + escapeHtml(https://www.google.com/url?q=http://note.id&source=gmail&ust=1797759481967000&sa=E) + '">' +
 '<div class="notes-item-header">' +
 '<span class="notes-item-title">' + title + "</span>" +
 '<span class="notes-item-meta">' + escapeHtml(when) + "</span>" +
@@ -1778,7 +1802,7 @@ return;
 const now = Date.now();
 if (editingId) {
 notes = notes.map(n =>
-https://www.google.com/url?q=http://n.id&source=gmail&ust=1797758043661000&sa=E === editingId ? { ...n, title, body, updatedAt: now } : n
+https://www.google.com/url?q=http://n.id&source=gmail&ust=1797759481967000&sa=E === editingId ? { ...n, title, body, updatedAt: now } : n
 );
 if (persistNotes()) setStatus("Note updated and saved locally.");
 } else {
@@ -1914,12 +1938,12 @@ if (!btn) return;
 const item = btn.closest(".notes-item");
 if (!item) return;
 const id = item.getAttribute("data-id");
-const note = notes.find(n => https://www.google.com/url?q=http://n.id&source=gmail&ust=1797758043661000&sa=E === id);
+const note = notes.find(n => https://www.google.com/url?q=http://n.id&source=gmail&ust=1797759481967000&sa=E === id);
 if (!note) return;
 
 const action = btn.getAttribute("data-action");
 if (action === "edit") {
-editingId = https://www.google.com/url?q=http://note.id&source=gmail&ust=1797758043660000&sa=E;
+editingId = https://www.google.com/url?q=http://note.id&source=gmail&ust=1797759481967000&sa=E;
 if (titleEl) titleEl.value = note.title || "";
 contentEl.value = note.body || "";
 saveBtn.textContent = "Update Note";
@@ -1927,8 +1951,7 @@ if (cancelEditBtn) cancelEditBtn.classList.remove("hidden");
 contentEl.focus();
 setStatus("Editing note. Click Update Note to save changes.");
 } else if (action === "copy") {
-const text = (note.title ? note.title + "
-" : "") + note.body;
+const text = (note.title ? note.title + "\n" : "") + note.body;
 if (navigator.clipboard && navigator.clipboard.writeText) {
 navigator.clipboard.writeText(text).then(
 () => setStatus("Note copied to clipboard."),
@@ -1950,7 +1973,7 @@ setStatus("Downloaded " + fname + " to your Downloads folder.");
 setStatus("Could not generate PDF: " + (err && err.message ? err.message : "unknown error"));
 }
 } else if (action === "delete") {
-notes = notes.filter(n => https://www.google.com/url?q=http://n.id&source=gmail&ust=1797758043661000&sa=E !== id);
+notes = notes.filter(n => https://www.google.com/url?q=http://n.id&source=gmail&ust=1797759481967000&sa=E !== id);
 persistNotes();
 if (editingId === id) resetForm();
 renderNotes();
@@ -1968,7 +1991,7 @@ function switchUserSection(targetId, btn) {
 document.querySelectorAll(".section-tab").forEach(function (b) { b.classList.remove("active"); });
 if (btn) btn.classList.add("active");
 document.querySelectorAll(".user-section").forEach(function (sec) {
-if (targetId === "all" || https://www.google.com/url?q=http://sec.id&source=gmail&ust=1797758043661000&sa=E === targetId) {
+if (targetId === "all" || https://www.google.com/url?q=http://sec.id&source=gmail&ust=1797759481967000&sa=E === targetId) {
 sec.classList.remove("hidden");
 } else {
 sec.classList.add("hidden");
@@ -2197,7 +2220,7 @@ if (selected && selected !== "auto") return selected;
 var p = (promptText || "").toLowerCase();
 if (/atom|electron|proton|neutron|orbit|bohr/.test(p)) return "atom";
 if (/pythag|triangle|hypotenuse|right angle|a^2/.test(p)) return "triangle";
-if (/sine|cosine|sin(|cos(|wave|trigon/.test(p)) return "wave";
+if (/sine|cosine|sin\(|cos\(|wave|trigon/.test(p)) return "wave";
 if (/water cycle|evap|condens|precip/.test(p)) return "water_cycle";
 if (/photosyn|chloroph|sunlight|glucose/.test(p)) return "photosynthesis";
 if (/unit circle|radian|pi/.test(p)) return "unit_circle";
@@ -2208,7 +2231,7 @@ function buildDiagramSvg(type, title) {
 var safeTitle = (title || "Concept Diagram").replace(/[<>&"]/g, "");
 if (type === "atom") {
 lastDiagramSummary = safeTitle + ": Nucleus (protons + neutrons) at center with electrons orbiting in concentric shells.";
-return '<svg xmlns="https://www.google.com/url?q=http://www.w3.org/2000/svg&source=gmail&ust=1797758043662000&sa=E" width="520" height="300" viewBox="0 0 520 300">' +
+return '<svg xmlns="https://www.google.com/url?q=http://www.w3.org/2000/svg&source=gmail&ust=1797759481968000&sa=E" width="520" height="300" viewBox="0 0 520 300">' +
 '<rect width="520" height="300" fill="#0b1220" rx="10"/>' +
 '<text x="260" y="30" fill="#e2e8f0" font-size="16" font-weight="bold" text-anchor="middle" font-family="sans-serif">' + safeTitle + '</text>' +
 '<ellipse cx="260" cy="160" rx="120" ry="52" fill="none" stroke="#38bdf8" stroke-width="2" transform="rotate(0 260 160)"/>' +
@@ -2224,7 +2247,7 @@ return '<svg xmlns="https://www.google.com/url?q=http://www.w3.org/2000/svg&sour
 }
 if (type === "triangle") {
 lastDiagramSummary = safeTitle + ": Right triangle with legs a and b, hypotenuse c, satisfying a^2 + b^2 = c^2.";
-return '<svg xmlns="https://www.google.com/url?q=http://www.w3.org/2000/svg&source=gmail&ust=1797758043662000&sa=E" width="520" height="300" viewBox="0 0 520 300">' +
+return '<svg xmlns="https://www.google.com/url?q=http://www.w3.org/2000/svg&source=gmail&ust=1797759481968000&sa=E" width="520" height="300" viewBox="0 0 520 300">' +
 '<rect width="520" height="300" fill="#0b1220" rx="10"/>' +
 '<text x="260" y="32" fill="#e2e8f0" font-size="16" font-weight="bold" text-anchor="middle" font-family="sans-serif">' + safeTitle + ' (a&#178; + b&#178; = c&#178;)</text>' +
 '<polygon points="140,240 360,240 140,90" fill="rgba(56,189,248,0.18)" stroke="#38bdf8" stroke-width="3"/>' +
@@ -2243,7 +2266,7 @@ ptsSin.push((80 + x) + "," + (165 - Math.sin(rad) * 75).toFixed(1));
 ptsCos.push((80 + x) + "," + (165 - Math.cos(rad) * 75).toFixed(1));
 }
 lastDiagramSummary = safeTitle + ": y = sin(x) (blue) and y = cos(x) (green) over 0 to 2*pi radians.";
-return '<svg xmlns="https://www.google.com/url?q=http://www.w3.org/2000/svg&source=gmail&ust=1797758043662000&sa=E" width="520" height="300" viewBox="0 0 520 300">' +
+return '<svg xmlns="https://www.google.com/url?q=http://www.w3.org/2000/svg&source=gmail&ust=1797759481968000&sa=E" width="520" height="300" viewBox="0 0 520 300">' +
 '<rect width="520" height="300" fill="#0b1220" rx="10"/>' +
 '<text x="260" y="30" fill="#e2e8f0" font-size="16" font-weight="bold" text-anchor="middle" font-family="sans-serif">' + safeTitle + '</text>' +
 '<line x1="60" y1="165" x2="465" y2="165" stroke="#64748b" stroke-width="1.5"/>' +
@@ -2257,7 +2280,7 @@ return '<svg xmlns="https://www.google.com/url?q=http://www.w3.org/2000/svg&sour
 }
 if (type === "water_cycle") {
 lastDiagramSummary = safeTitle + ": Evaporation -> Condensation (clouds) -> Precipitation (rain) -> Collection (runoff).";
-return '<svg xmlns="https://www.google.com/url?q=http://www.w3.org/2000/svg&source=gmail&ust=1797758043662000&sa=E" width="520" height="300" viewBox="0 0 520 300">' +
+return '<svg xmlns="https://www.google.com/url?q=http://www.w3.org/2000/svg&source=gmail&ust=1797759481968000&sa=E" width="520" height="300" viewBox="0 0 520 300">' +
 '<rect width="520" height="300" fill="#0b1220" rx="10"/>' +
 '<text x="260" y="30" fill="#e2e8f0" font-size="16" font-weight="bold" text-anchor="middle" font-family="sans-serif">' + safeTitle + '</text>' +
 '<rect x="40" y="80" width="170" height="58" rx="10" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>' +
@@ -2276,7 +2299,7 @@ return '<svg xmlns="https://www.google.com/url?q=http://www.w3.org/2000/svg&sour
 }
 if (type === "photosynthesis") {
 lastDiagramSummary = safeTitle + ": 6CO2 + 6H2O + Sunlight -> C6H12O6 (Glucose) + 6O2 (Oxygen).";
-return '<svg xmlns="https://www.google.com/url?q=http://www.w3.org/2000/svg&source=gmail&ust=1797758043662000&sa=E" width="520" height="300" viewBox="0 0 520 300">' +
+return '<svg xmlns="https://www.google.com/url?q=http://www.w3.org/2000/svg&source=gmail&ust=1797759481968000&sa=E" width="520" height="300" viewBox="0 0 520 300">' +
 '<rect width="520" height="300" fill="#0b1220" rx="10"/>' +
 '<text x="260" y="30" fill="#e2e8f0" font-size="16" font-weight="bold" text-anchor="middle" font-family="sans-serif">' + safeTitle + '</text>' +
 '<rect x="30" y="110" width="130" height="75" rx="10" fill="#1e293b" stroke="#facc15" stroke-width="2"/>' +
@@ -2295,7 +2318,7 @@ return '<svg xmlns="https://www.google.com/url?q=http://www.w3.org/2000/svg&sour
 }
 if (type === "unit_circle") {
 lastDiagramSummary = safeTitle + ": Circle of radius 1 centered at (0,0) with key angles (0, pi/2, pi, 3pi/2).";
-return '<svg xmlns="https://www.google.com/url?q=http://www.w3.org/2000/svg&source=gmail&ust=1797758043662000&sa=E" width="520" height="300" viewBox="0 0 520 300">' +
+return '<svg xmlns="https://www.google.com/url?q=http://www.w3.org/2000/svg&source=gmail&ust=1797759481968000&sa=E" width="520" height="300" viewBox="0 0 520 300">' +
 '<rect width="520" height="300" fill="#0b1220" rx="10"/>' +
 '<text x="260" y="28" fill="#e2e8f0" font-size="16" font-weight="bold" text-anchor="middle" font-family="sans-serif">' + safeTitle + ' (r = 1)</text>' +
 '<line x1="130" y1="160" x2="390" y2="160" stroke="#64748b" stroke-width="1.5"/>' +
@@ -2311,7 +2334,7 @@ return '<svg xmlns="https://www.google.com/url?q=http://www.w3.org/2000/svg&sour
 '</svg>';
 }
 lastDiagramSummary = safeTitle + ": Custom concept card diagram generated for study notes.";
-return '<svg xmlns="https://www.google.com/url?q=http://www.w3.org/2000/svg&source=gmail&ust=1797758043662000&sa=E" width="520" height="300" viewBox="0 0 520 300">' +
+return '<svg xmlns="https://www.google.com/url?q=http://www.w3.org/2000/svg&source=gmail&ust=1797759481968000&sa=E" width="520" height="300" viewBox="0 0 520 300">' +
 '<rect width="520" height="300" fill="#0b1220" rx="10"/>' +
 '<rect x="30" y="30" width="460" height="240" rx="12" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>' +
 '<text x="260" y="90" fill="#f8fafc" font-size="20" font-weight="bold" text-anchor="middle" font-family="sans-serif">' + safeTitle + '</text>' +
@@ -2373,9 +2396,7 @@ var titleEl = document.getElementById("noteTitleInput");
 var bodyEl = document.getElementById("noteContentInput");
 if (titleEl && !titleEl.value.trim()) titleEl.value = lastDiagramTitle;
 if (bodyEl) {
-bodyEl.value = (bodyEl.value ? bodyEl.value + "
-
-" : "") + "[Diagram] " + lastDiagramSummary;
+bodyEl.value = (bodyEl.value ? bodyEl.value + "\n\n" : "") + "[Diagram] " + lastDiagramSummary;
 bodyEl.focus();
 }
 var statusEl = document.getElementById("diagramStatus");
