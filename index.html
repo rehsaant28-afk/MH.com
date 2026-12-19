@@ -122,6 +122,148 @@ text-align: center; color: var(--muted); font-size: 0.85rem;
 border-top: 1px solid var(--border);
 display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
 }
+
+/* Iron Man AI Avatar & Speech Facial Animation */
+.ironman-hud {
+display: flex;
+align-items: center;
+gap: 18px;
+padding: 16px;
+margin-bottom: 14px;
+border-radius: 14px;
+background: radial-gradient(circle at 20% 50%, rgba(220, 38, 38, 0.22), rgba(15, 23, 42, 0.95) 70%);
+border: 1px solid rgba(251, 191, 36, 0.45);
+box-shadow: 0 0 24px rgba(220, 38, 38, 0.18), inset 0 0 18px rgba(56, 189, 248, 0.12);
+}
+.ironman-avatar {
+width: 112px;
+height: 112px;
+flex-shrink: 0;
+position: relative;
+display: flex;
+align-items: center;
+justify-content: center;
+}
+.ironman-avatar svg {
+width: 100%;
+height: 100%;
+filter: drop-shadow(0 0 10px rgba(251, 191, 36, 0.35));
+transition: transform 0.2s ease, filter 0.2s ease;
+}
+.ironman-avatar.speaking svg {
+transform: scale(1.04);
+filter: drop-shadow(0 0 18px rgba(56, 189, 248, 0.75));
+}
+.im-eye {
+fill: #bae6fd;
+transition: fill 0.2s ease, filter 0.2s ease;
+}
+.ironman-avatar.speaking .im-eye {
+fill: #ffffff;
+animation: imEyePulse 0.45s infinite alternate;
+}
+.im-mouth-grid rect {
+fill: #38bdf8;
+opacity: 0.45;
+transform-origin: center;
+}
+.ironman-avatar.speaking .im-mouth-grid rect {
+opacity: 1;
+fill: #e0f2fe;
+animation: imMouthTalk 0.22s infinite alternate;
+}
+.ironman-avatar.speaking .im-mouth-grid rect:nth-child(2) { animation-delay: 0.06s; }
+.ironman-avatar.speaking .im-mouth-grid rect:nth-child(3) { animation-delay: 0.12s; }
+.ironman-avatar.speaking .im-mouth-grid rect:nth-child(4) { animation-delay: 0.04s; }
+.ironman-avatar.speaking .im-mouth-grid rect:nth-child(5) { animation-delay: 0.1s; }
+.ironman-avatar.speaking .im-jaw {
+animation: imJawMove 0.24s infinite alternate;
+transform-origin: 60px 80px;
+}
+.ironman-status {
+display: flex;
+flex-direction: column;
+gap: 4px;
+}
+.ironman-badge {
+display: inline-block;
+font-size: 0.72rem;
+font-weight: 700;
+letter-spacing: 0.08em;
+text-transform: uppercase;
+color: #fbbf24;
+background: rgba(220, 38, 38, 0.28);
+border: 1px solid rgba(251, 191, 36, 0.4);
+padding: 2px 8px;
+border-radius: 999px;
+width: fit-content;
+}
+.ironman-access-note {
+font-size: 0.82rem;
+color: #94a3b8;
+}
+@keyframes imEyePulse {
+from { opacity: 0.8; }
+to { opacity: 1; }
+}
+@keyframes imMouthTalk {
+0% { transform: scaleY(0.35); }
+50% { transform: scaleY(1.85); }
+100% { transform: scaleY(0.6); }
+}
+@keyframes imJawMove {
+from { transform: translateY(0px); }
+to { transform: translateY(2.2px); }
+}
+
+/* Voice-to-Text Notes */
+.notes-toolbar {
+display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 10px;
+}
+.notes-input, .notes-textarea, .notes-select, .notes-search {
+width: 100%; background: var(--bg); color: var(--text);
+border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px;
+font-family: inherit; font-size: 0.95rem;
+}
+.notes-select { width: auto; min-width: 130px; padding: 8px 10px; }
+.notes-textarea { min-height: 92px; resize: vertical; margin-bottom: 10px; }
+.notes-btn-secondary {
+background: transparent; color: var(--text); border: 1px solid var(--border);
+}
+.notes-btn-secondary:hover { background: rgba(148, 163, 184, 0.12); }
+.notes-btn-danger { background: var(--danger); color: #0f172a; }
+.notes-btn-recording {
+background: var(--danger); color: #fff;
+animation: notesPulse 1.2s ease-in-out infinite;
+}
+@keyframes notesPulse {
+0%, 100% { opacity: 1; }
+50% { opacity: 0.72; }
+}
+.notes-status {
+font-size: 0.85rem; color: var(--muted); min-height: 1.2em; margin-bottom: 10px;
+}
+.notes-list {
+display: grid; gap: 10px; margin-top: 12px;
+}
+.notes-item {
+background: var(--bg); border: 1px solid var(--border); border-radius: 10px;
+padding: 12px 14px; display: grid; gap: 6px;
+}
+.notes-item-header {
+display: flex; justify-content: space-between; align-items: baseline; gap: 8px; flex-wrap: wrap;
+}
+.notes-item-title { font-weight: 600; color: var(--text); font-size: 0.98rem; }
+.notes-item-meta { font-size: 0.78rem; color: var(--muted); }
+.notes-item-body {
+color: var(--text); white-space: pre-wrap; word-break: break-word; font-size: 0.93rem;
+}
+.notes-item-actions {
+display: flex; gap: 8px; flex-wrap: wrap; margin-top: 4px;
+}
+.notes-empty {
+color: var(--muted); font-size: 0.9rem; padding: 10px 0;
+}
 </style>
 </head>
 <body>
@@ -153,21 +295,91 @@ display: flex; justify-content: space-between; align-items: center; flex-wrap: w
 
 <!-- Basic AI Interaction (NO configuration controls for regular users) -->
 <section class="card">
-<h2>AI Assistant</h2>
+<h2>AI Assistant &mdash; Iron Man Suit Interface (Multilingual Mode)</h2>
+<div class="ironman-hud">
+<div id="ironManAvatar" class="ironman-avatar" aria-label="Iron Man AI Suit Avatar">
+<svg viewBox="0 0 120 120" xmlns="https://www.google.com/url?q=http://www.w3.org/2000/svg&source=gmail&ust=1797756212269000&sa=E">
+<!-- Helmet Shell -->
+<path d="M60 8 L92 22 L98 58 L88 94 L60 112 L32 94 L22 58 L28 22 Z" fill="#b91c1c" stroke="#fbbf24" stroke-width="2.5"/>
+<!-- Gold Faceplate -->
+<path d="M60 16 L82 28 L86 58 L78 86 L60 98 L42 86 L34 58 L38 28 Z" fill="#d97706" stroke="#fde68a" stroke-width="1.5"/>
+<!-- Forehead Trim -->
+<path d="M46 16 L74 16 L68 28 L52 28 Z" fill="#991b1b" stroke="#fbbf24" stroke-width="1"/>
+<!-- Glowing Eyes -->
+<polygon class="im-eye" points="39,46 54,50 51,55 39,51"/>
+<polygon class="im-eye" points="81,46 66,50 69,55 81,51"/>
+<!-- Nose / Cheek Contours -->
+<path d="M55 56 L65 56 L63 72 L57 72 Z" fill="#b45309" opacity="0.7"/>
+<!-- Animated Jaw & Mouth Plate -->
+<g class="im-jaw">
+<path d="M44 74 L76 74 L72 91 L60 96 L48 91 Z" fill="#991b1b" stroke="#fbbf24" stroke-width="1.2"/>
+<g class="im-mouth-grid">
+<rect x="49" y="81" width="3.5" height="6" rx="1"/>
+<rect x="54.5" y="81" width="3.5" height="6" rx="1"/>
+<rect x="60" y="81" width="3.5" height="6" rx="1"/>
+<rect x="65.5" y="81" width="3.5" height="6" rx="1"/>
+<rect x="71" y="81" width="2.5" height="6" rx="1"/>
+</g>
+</g>
+</svg>
+</div>
+<div class="ironman-status">
+<span class="ironman-badge">Mark LXXXV &bull; Multilingual AI Mode</span>
+<div style="font-weight:600; color:#f8fafc;">Welcome, R Ehsaant (Mohammad Mohsin)</div>
+<div id="aiSpeechStatus" class="ironman-access-note">Standby &bull; Ready to communicate in any language.</div>
+<div class="ironman-access-note">Restricted Access: Standard user mode active. Admin &amp; developer controls are locked.</div>
+</div>
+</div>
 <p class="muted" style="margin-bottom:12px;">
 Type a question or use your microphone. Try asking for a game, the time, or general help.
 </p>
 <div class="row">
 <input id="userAiInput" type="text" style="flex:1; min-width:220px;" placeholder="Ask anything..." />
 <button type="button" onclick="submitUserAi()">Ask AI</button>
+<select id="aiLangSelect" class="notes-select" aria-label="AI Language">
+<option value="auto">Auto-detect (Any Language)</option>
+<option value="en-US">English</option>
+<option value="hi-IN">Hindi (हिन्दी)</option>
+<option value="ur-PK">Urdu (اردو)</option>
+<option value="ar-SA">Arabic (العربية)</option>
+<option value="es-ES">Spanish (Español)</option>
+<option value="fr-FR">French (Français)</option>
+<option value="de-DE">German (Deutsch)</option>
+<option value="zh-CN">Chinese (中文)</option>
+<option value="ja-JP">Japanese (日本語)</option>
+<option value="ru-RU">Russian (Русский)</option>
+</select>
 <button type="button" class="secondary" onclick="startVoiceInput('user')">Voice Input</button>
 </div>
 <div id="userAiLog" class="ai-log">
-<div class="ai-entry bot"><strong>AI:</strong> Hello! I can help you search or launch Memory Match and Snake.</div>
+<div class="ai-entry bot"><strong>AI (Multilingual Mode):</strong> Greetings, R Ehsaant (Mohammad Mohsin). I am your Iron Man suit AI assistant, configured to communicate in any language. Restricted user access is active. I can help you search or launch Memory Match and Snake.</div>
 </div>
 </section>
 
 <!-- Mini-Games -->
+
+<section class="card" id="voiceNotesCard">
+<h2>Voice-to-Text Notes</h2>
+<div class="notes-toolbar">
+<input id="noteTitleInput" class="notes-input" type="text" placeholder="Note title (optional)" style="flex: 1; min-width: 180px;" />
+<select id="noteLangSelect" class="notes-select" aria-label="Voice language">
+<option value="en-US">English (US)</option>
+<option value="hi-IN">Hindi (IN)</option>
+<option value="ur-PK">Urdu</option>
+</select>
+</div>
+<textarea id="noteContentInput" class="notes-textarea" placeholder="Type a note or tap the microphone to dictate... (Ctrl+Enter to save)"></textarea>
+<div class="notes-toolbar">
+<button id="noteVoiceBtn" type="button" class="notes-btn-secondary">Start Voice Input</button>
+<button id="noteSaveBtn" type="button">Save Note</button>
+<button id="noteCancelEditBtn" type="button" class="notes-btn-secondary hidden">Cancel Edit</button>
+<button id="noteClearAllBtn" type="button" class="notes-btn-secondary" style="margin-left:auto;">Clear All</button>
+</div>
+<div id="noteStatus" class="notes-status" role="status" aria-live="polite">Saved automatically in your browser (localStorage).</div>
+<input id="noteSearchInput" class="notes-search" type="search" placeholder="Search saved notes..." />
+<div id="notesList" class="notes-list"></div>
+</section>
+
 <section class="card">
 <h2>Mini-Games</h2>
 <div class="row">
@@ -184,7 +396,7 @@ Type a question or use your microphone. Try asking for a game, the time, or gene
 <section id="adminLoginBox" class="card hidden">
 <h2>Admin Access Required</h2>
 <p class="muted" style="margin-bottom:10px;">
-Enter the administrator password to open the Admin Dashboard.
+Enter the administrator password to open the Admin Dashboard. (Demo password: <code>MOHSIN - 3238</code>)
 </p>
 <div class="row">
 <input id="adminPasswordInput" type="password" placeholder="Enter admin password" />
@@ -285,7 +497,7 @@ Configure assistant name, voice rate, pitch, system voice, and custom keyword ru
 </footer>
 
 <script>
-const ADMIN_PASSWORD_DEMO = "3238";
+const ADMIN_PASSWORD_DEMO = "MOHSIN - 3238";
 const ESTIMATED_RPM = 2.50;
 let activeCleanup = null;
 let availableVoices = [];
@@ -603,7 +815,10 @@ appendLog(logId, "System", "Voice input is not supported in this browser. Please
 return;
 }
 const recognition = new SpeechRecognition();
-recognition.lang = "en-US";
+const aiLangSel = document.getElementById("aiLangSelect");
+recognition.lang = (target === "user" && aiLangSel && aiLangSel.value !== "auto")
+? aiLangSel.value
+: (navigator.language || "en-US");
 recognition.interimResults = false;
 appendLog(logId, "System", "Listening...", "bot");
 recognition.onresult = function (event) {
@@ -835,6 +1050,340 @@ window.removeEventListener("keydown", onKeyDown);
 
 renderMetrics();
 renderCustomRules();
+
+// --- Iron Man Suit AI Persona, Multilingual Mode & Speech Facial Animation ---
+const AUTHORIZED_USER_NAME = "R Ehsaant (Mohammad Mohsin)";
+let _imSpeakFallbackTimer = null;
+
+function detectInputLanguage(text) {
+const sel = document.getElementById("aiLangSelect");
+if (sel && sel.value && sel.value !== "auto") return sel.value;
+const s = String(text || "");
+if (/[\u0900-\u097F]/.test(s)) return "hi-IN";
+if (/[\u0600-\u06FF]/.test(s)) return "ur-PK";
+if (/[\u4E00-\u9FFF]/.test(s)) return "zh-CN";
+if (/[\u3040-\u30FF]/.test(s)) return "ja-JP";
+if (/[\u0400-\u04FF]/.test(s)) return "ru-RU";
+return navigator.language || "en-US";
+}
+
+function setIronManSpeaking(isSpeaking, label) {
+const avatar = document.getElementById("ironManAvatar");
+const status = document.getElementById("aiSpeechStatus");
+if (avatar) avatar.classList.toggle("speaking", !!isSpeaking);
+if (status) {
+status.textContent = label || (isSpeaking
+? "Speaking to " + AUTHORIZED_USER_NAME + "..."
+: "Standby • Ready to communicate in any language.");
+}
+}
+
+function speakIronMan(text, lang) {
+const fullText = String(text || "").trim();
+if (!fullText) return;
+const targetLang = lang || detectInputLanguage(fullText);
+if (_imSpeakFallbackTimer) { clearTimeout(_imSpeakFallbackTimer); _imSpeakFallbackTimer = null; }
+setIronManSpeaking(true, "Speaking to " + AUTHORIZED_USER_NAME + " (" + targetLang + ")...");
+if ("speechSynthesis" in window) {
+try {
+window.speechSynthesis.cancel();
+const utter = new SpeechSynthesisUtterance(fullText);
+utter.lang = targetLang;
+const prefix = targetLang.split(/[-_]/)[0].toLowerCase();
+const voices = window.speechSynthesis.getVoices() || [];
+const matchVoice = voices.find(v => (v.lang || "").toLowerCase() === targetLang.toLowerCase()) ||
+voices.find(v => (v.lang || "").toLowerCase().startsWith(prefix));
+if (matchVoice) utter.voice = matchVoice;
+utter.onend = () => setIronManSpeaking(false);
+utter.onerror = () => setIronManSpeaking(false);
+window.speechSynthesis.speak(utter);
+_imSpeakFallbackTimer = setTimeout(() => setIronManSpeaking(false), Math.max(2000, fullText.length * 75));
+return;
+} catch (e) {}
+}
+_imSpeakFallbackTimer = setTimeout(() => setIronManSpeaking(false), Math.max(1800, fullText.length * 60));
+}
+
+// Wrap user AI submission so responses support any language, address the user, and animate the Iron Man faceplate
+if (typeof submitUserAi === "function") {
+const _origSubmitUserAi = submitUserAi;
+window.submitUserAi = function () {
+const inputEl = document.getElementById("userAiInput");
+const q = inputEl ? inputEl.value.trim() : "";
+const detectedLang = detectInputLanguage(q);
+const res = _origSubmitUserAi.apply(this, arguments);
+const log = document.getElementById("userAiLog");
+if (log && log.lastElementChild && log.lastElementChild.classList.contains("bot")) {
+const baseMsg = log.lastElementChild.textContent.replace(/^AI\s*(\[[^\]]+\])?:\s*/i, "");
+const msg = AUTHORIZED_USER_NAME + ", " + baseMsg;
+log.lastElementChild.innerHTML = "<strong>AI (Multilingual Mode &bull; " + detectedLang + "):</strong> " + msg;
+speakIronMan(msg, detectedLang);
+} else if (q) {
+speakIronMan("Acknowledged, " + AUTHORIZED_USER_NAME + ". Processing your request.", detectedLang);
+}
+return res;
+};
+}
+</script>
+
+<script>
+(function initVoiceNotes() {
+const STORAGE_KEY = "webapp_voice_notes_v1";
+const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+const titleEl = document.getElementById("noteTitleInput");
+const contentEl = document.getElementById("noteContentInput");
+const langEl = document.getElementById("noteLangSelect");
+const voiceBtn = document.getElementById("noteVoiceBtn");
+const saveBtn = document.getElementById("noteSaveBtn");
+const cancelEditBtn = document.getElementById("noteCancelEditBtn");
+const clearAllBtn = document.getElementById("noteClearAllBtn");
+const statusEl = document.getElementById("noteStatus");
+const searchEl = document.getElementById("noteSearchInput");
+const listEl = document.getElementById("notesList");
+
+if (!contentEl || !saveBtn || !listEl) return;
+
+let notes = loadNotes();
+let editingId = null;
+let recognition = null;
+let isRecording = false;
+let baseTextBeforeVoice = "";
+
+function setStatus(msg) {
+if (statusEl) statusEl.textContent = msg;
+}
+
+function loadNotes() {
+try {
+const raw = localStorage.getItem(STORAGE_KEY);
+const parsed = raw ? JSON.parse(raw) : [];
+return Array.isArray(parsed) ? parsed : [];
+} catch (err) {
+return [];
+}
+}
+
+function persistNotes() {
+try {
+localStorage.setItem(STORAGE_KEY, JSON.stringify(notes));
+return true;
+} catch (err) {
+setStatus("Could not save to localStorage (storage may be full or blocked).");
+return false;
+}
+}
+
+function escapeHtml(str) {
+return String(str || "")
+.replace(/&/g, "&amp;")
+.replace(/</g, "&lt;")
+.replace(/>/g, "&gt;")
+.replace(/"/g, "&quot;")
+.replace(/'/g, "&#39;");
+}
+
+function resetForm() {
+editingId = null;
+if (titleEl) titleEl.value = "";
+contentEl.value = "";
+saveBtn.textContent = "Save Note";
+if (cancelEditBtn) cancelEditBtn.classList.add("hidden");
+}
+
+function renderNotes() {
+const query = (searchEl ? searchEl.value : "").trim().toLowerCase();
+const filtered = query
+? notes.filter(n =>
+(n.title || "").toLowerCase().includes(query) ||
+(n.body || "").toLowerCase().includes(query)
+)
+: notes;
+
+if (!filtered.length) {
+listEl.innerHTML = '<div class="notes-empty">' +
+(notes.length ? "No notes match your search." : "No notes yet. Type or dictate one above.") +
+"</div>";
+return;
+}
+
+listEl.innerHTML = filtered.map(note => {
+const title = note.title ? escapeHtml(note.title) : "Untitled Note";
+const when = new Date(note.updatedAt || note.createdAt || Date.now()).toLocaleString();
+return (
+'<article class="notes-item" data-id="' + escapeHtml(https://www.google.com/url?q=http://note.id&source=gmail&ust=1797756212271000&sa=E) + '">' +
+'<div class="notes-item-header">' +
+'<span class="notes-item-title">' + title + "</span>" +
+'<span class="notes-item-meta">' + escapeHtml(when) + "</span>" +
+"</div>" +
+'<div class="notes-item-body">' + escapeHtml(note.body) + "</div>" +
+'<div class="notes-item-actions">' +
+'<button type="button" class="notes-btn-secondary" data-action="edit">Edit</button>' +
+'<button type="button" class="notes-btn-secondary" data-action="copy">Copy</button>' +
+'<button type="button" class="notes-btn-danger" data-action="delete">Delete</button>' +
+"</div>" +
+"</article>"
+);
+}).join("");
+}
+
+function saveNote() {
+const body = contentEl.value.trim();
+const title = titleEl ? titleEl.value.trim() : "";
+if (!body) {
+setStatus("Please enter or dictate some note text first.");
+contentEl.focus();
+return;
+}
+
+const now = Date.now();
+if (editingId) {
+notes = notes.map(n =>
+https://www.google.com/url?q=http://n.id&source=gmail&ust=1797756212271000&sa=E === editingId ? { ...n, title, body, updatedAt: now } : n
+);
+if (persistNotes()) setStatus("Note updated and saved locally.");
+} else {
+notes.unshift({
+id: "note_" + now + "_" + Math.random().toString(36).slice(2, 7),
+title,
+body,
+createdAt: now,
+updatedAt: now,
+});
+if (persistNotes()) setStatus("Note saved locally (" + notes.length + " total).");
+}
+resetForm();
+renderNotes();
+}
+
+function stopVoice() {
+if (recognition && isRecording) {
+try { recognition.stop(); } catch (err) {}
+}
+isRecording = false;
+if (voiceBtn) {
+voiceBtn.textContent = "Start Voice Input";
+voiceBtn.classList.remove("notes-btn-recording");
+}
+}
+
+function toggleVoice() {
+if (!SpeechRecognition) {
+setStatus("Voice-to-text is not supported in this browser. Try Chrome or Edge.");
+return;
+}
+if (isRecording) {
+stopVoice();
+setStatus("Voice input stopped.");
+return;
+}
+
+recognition = new SpeechRecognition();
+recognition.lang = langEl ? langEl.value : "en-US";
+recognition.continuous = true;
+recognition.interimResults = true;
+baseTextBeforeVoice = contentEl.value ? contentEl.value.trimEnd() + " " : "";
+
+recognition.onstart = () => {
+isRecording = true;
+if (voiceBtn) {
+voiceBtn.textContent = "Stop Voice Input";
+voiceBtn.classList.add("notes-btn-recording");
+}
+setStatus("Listening (" + recognition.lang + ")...");
+};
+
+recognition.onresult = (event) => {
+let transcript = "";
+for (let i = 0; i < event.results.length; i++) {
+transcript += event.results[i][0].transcript;
+}
+contentEl.value = baseTextBeforeVoice + transcript.trim();
+};
+
+recognition.onerror = (event) => {
+setStatus("Voice input error: " + (event.error || "unknown"));
+stopVoice();
+};
+
+recognition.onend = () => {
+stopVoice();
+};
+
+try {
+recognition.start();
+} catch (err) {
+setStatus("Could not start microphone. Check browser permissions.");
+stopVoice();
+}
+}
+
+saveBtn.addEventListener("click", saveNote);
+if (voiceBtn) voiceBtn.addEventListener("click", toggleVoice);
+if (cancelEditBtn) {
+cancelEditBtn.addEventListener("click", () => {
+resetForm();
+setStatus("Edit cancelled.");
+});
+}
+if (clearAllBtn) {
+clearAllBtn.addEventListener("click", () => {
+if (!notes.length) return;
+if (!window.confirm("Delete all saved notes?")) return;
+notes = [];
+persistNotes();
+resetForm();
+renderNotes();
+setStatus("All notes cleared.");
+});
+}
+if (searchEl) searchEl.addEventListener("input", renderNotes);
+contentEl.addEventListener("keydown", (e) => {
+if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
+e.preventDefault();
+saveNote();
+}
+});
+
+listEl.addEventListener("click", (e) => {
+const btn = e.target.closest("button[data-action]");
+if (!btn) return;
+const item = btn.closest(".notes-item");
+if (!item) return;
+const id = item.getAttribute("data-id");
+const note = notes.find(n => https://www.google.com/url?q=http://n.id&source=gmail&ust=1797756212271000&sa=E === id);
+if (!note) return;
+
+const action = btn.getAttribute("data-action");
+if (action === "edit") {
+editingId = https://www.google.com/url?q=http://note.id&source=gmail&ust=1797756212271000&sa=E;
+if (titleEl) titleEl.value = note.title || "";
+contentEl.value = note.body || "";
+saveBtn.textContent = "Update Note";
+if (cancelEditBtn) cancelEditBtn.classList.remove("hidden");
+contentEl.focus();
+setStatus("Editing note. Click Update Note to save changes.");
+} else if (action === "copy") {
+const text = (note.title ? note.title + "\n" : "") + note.body;
+if (navigator.clipboard && navigator.clipboard.writeText) {
+navigator.clipboard.writeText(text).then(
+() => setStatus("Note copied to clipboard."),
+() => setStatus("Could not copy note.")
+);
+} else {
+setStatus("Clipboard API not available in this browser.");
+}
+} else if (action === "delete") {
+notes = notes.filter(n => https://www.google.com/url?q=http://n.id&source=gmail&ust=1797756212271000&sa=E !== id);
+persistNotes();
+if (editingId === id) resetForm();
+renderNotes();
+setStatus("Note deleted.");
+}
+});
+
+renderNotes();
+})();
 </script>
 </body>
 </html>
