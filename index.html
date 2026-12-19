@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Web App - Admin Dashboard, Voice AI & Mini-Games</title>
+<title>Web App - Admin Dashboard, Voice AI, Search & Mini-Games</title>
 <style>
 :root {
 --bg: #0f172a;
@@ -13,6 +13,7 @@
 --accent: #38bdf8;
 --accent-hover: #0ea5e9;
 --success: #22c55e;
+--danger: #f87171;
 --border: #334155;
 }
 * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -30,36 +31,82 @@ padding: 16px 20px; background: var(--card); border: 1px solid var(--border); bo
 }
 h1 { font-size: 1.4rem; }
 h2 { font-size: 1.15rem; margin-bottom: 12px; color: var(--accent); }
+h3 { font-size: 1.05rem; margin-bottom: 6px; }
 .card {
 background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 20px;
 }
 button {
 background: var(--accent); color: #0f172a; border: none; border-radius: 8px;
-padding: 10px 16px; font-weight: 600; cursor: pointer; transition: background 0.2s;
+padding: 10px 16px; font-weight: 600; cursor: pointer; transition: background 0.2s, transform 0.1s;
 }
 button:hover { background: var(--accent-hover); }
+button:active { transform: scale(0.98); }
 button.secondary { background: #334155; color: var(--text); }
 button.secondary:hover { background: #475569; }
-input[type="password"], input[type="number"] {
+button.active-tab { background: var(--success); color: #0f172a; }
+input[type="password"], input[type="text"], input[type="search"], select {
 background: #0f172a; color: var(--text); border: 1px solid var(--border);
 border-radius: 8px; padding: 10px 12px; font-size: 0.95rem;
 }
+.search-bar-wrap { display: flex; flex-direction: column; gap: 6px; }
+.search-row { display: flex; gap: 10px; flex-wrap: wrap; }
+.search-row input[type="search"] { flex: 1; min-width: 220px; }
+.search-label { color: var(--muted); font-size: 0.85rem; }
 .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
 .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-top: 12px; }
 .stat-box { background: #0f172a; border: 1px solid var(--border); border-radius: 10px; padding: 14px; }
 .stat-label { color: var(--muted); font-size: 0.85rem; }
 .stat-value { font-size: 1.6rem; font-weight: 700; margin-top: 4px; color: var(--success); }
-/* Hidden from regular users by default */
 #adminDashboard { display: none; }
 #adminLoginBox { display: none; margin-top: 12px; }
-#voiceLog { margin-top: 10px; color: var(--muted); font-size: 0.9rem; }
-#gameContainer { margin-top: 16px; padding: 16px; background: #0f172a; border: 1px solid var(--border); border-radius: 10px; min-height: 120px; }
-.ttt-grid { display: grid; grid-template-columns: repeat(3, 72px); gap: 8px; margin-top: 10px; }
-.ttt-cell {
-width: 72px; height: 72px; font-size: 1.8rem; font-weight: bold;
-background: #1e293b; color: var(--text); border: 1px solid var(--border); border-radius: 8px;
+.ai-log {
+margin-top: 12px; padding: 12px; background: #0f172a; border: 1px solid var(--border);
+border-radius: 8px; max-height: 200px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px;
+font-size: 0.9rem;
+}
+.ai-entry { padding: 6px 10px; border-radius: 6px; background: #1e293b; }
+.ai-entry.user { border-left: 3px solid var(--accent); }
+.ai-entry.bot { border-left: 3px solid var(--success); }
+.ai-controls {
+display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px;
+margin-top: 12px; padding: 12px; background: #0f172a; border: 1px solid var(--border); border-radius: 8px;
+}
+.ai-controls label { display: flex; flex-direction: column; gap: 4px; font-size: 0.82rem; color: var(--muted); }
+.custom-rules { margin-top: 12px; display: grid; gap: 8px; }
+.rule-item {
+display: flex; justify-content: space-between; align-items: center; gap: 8px;
+padding: 6px 10px; background: #0f172a; border: 1px solid var(--border); border-radius: 6px; font-size: 0.85rem;
+}
+#gameContainer {
+margin-top: 16px; padding: 16px; background: #0f172a; border: 1px solid var(--border);
+border-radius: 10px; min-height: 160px;
 }
 .muted { color: var(--muted); font-size: 0.85rem; }
+.game-hud {
+display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-between;
+margin: 10px 0 14px; padding: 10px 14px; background: #1e293b; border-radius: 8px; font-size: 0.9rem;
+}
+.memory-grid {
+display: grid; grid-template-columns: repeat(4, minmax(60px, 84px)); gap: 10px;
+justify-content: center; margin: 12px 0;
+}
+.memory-card {
+aspect-ratio: 1 / 1; font-size: 1.9rem; background: #1e293b; color: var(--text);
+border: 2px solid var(--border); border-radius: 10px; display: flex; align-items: center;
+justify-content: center; cursor: pointer; user-select: none; transition: background 0.2s, border-color 0.2s;
+}
+.memory-card:hover:not(.flipped):not(.matched) { border-color: var(--accent); }
+.memory-card.flipped { background: #0284c7; border-color: var(--accent); }
+.memory-card.matched { background: #166534; border-color: var(--success); cursor: default; }
+.snake-wrap { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+#snakeCanvas {
+background: #020617; border: 2px solid var(--border); border-radius: 10px;
+max-width: 100%; height: auto;
+}
+.dpad {
+display: grid; grid-template-columns: repeat(3, 52px); gap: 6px; justify-content: center; margin-top: 4px;
+}
+.dpad button { padding: 10px 0; font-size: 1.1rem; }
 </style>
 </head>
 <body>
@@ -74,6 +121,18 @@ background: #1e293b; color: var(--text); border: 1px solid var(--border); border
 </div>
 </header>
 
+<!-- Search Bar -->
+<section class="card">
+<div class="search-bar-wrap">
+<div class="search-row">
+<input id="globalSearchInput" type="search" placeholder="Type a query or command (e.g., snake, memory, revenue, users, help)..." />
+<button onclick="runGlobalSearch()">Search</button>
+</div>
+<label for="globalSearchInput" class="search-label">Search whatever you want</label>
+<p id="searchResultText" class="muted"></p>
+</div>
+</section>
+
 <!-- Admin Password Gate (Hidden by default) -->
 <section id="adminLoginBox" class="card">
 <h2>Admin Login</h2>
@@ -84,7 +143,7 @@ Demo password: <code>admin123</code> (Note: Always verify passwords on a backend
 <input id="adminPasswordInput" type="password" placeholder="Enter admin password" />
 <button onclick="unlockAdmin()">Unlock Dashboard</button>
 </div>
-<p id="adminError" style="color:#f87171; margin-top:8px; font-size:0.9rem;"></p>
+<p id="adminError" style="color:var(--danger); margin-top:8px; font-size:0.9rem;"></p>
 </section>
 
 <!-- Password-Protected Admin Dashboard (Hidden from regular users) -->
@@ -109,26 +168,58 @@ Demo password: <code>admin123</code> (Note: Always verify passwords on a backend
 </div>
 </section>
 
-<!-- Voice-Interactive AI Assistant -->
+<!-- Enhanced Developer AI Support & Voice Assistant -->
 <section class="card">
-<h2>Voice-Interactive AI Assistant</h2>
+<h2>Enhanced Developer AI Support &amp; Voice Assistant</h2>
 <p class="muted" style="margin-bottom:12px;">
-Uses the browser Web Speech API (SpeechRecognition &amp; SpeechSynthesis). Try saying "users", "revenue", or "hello".
+Speak or type below. Supports analytics, games ("open snake", "open memory"), developer help ("api", "storage", "admin"), date/time, and your own custom rules.
 </p>
 <div class="row">
+<input id="aiTextInput" type="text" style="flex:1; min-width:220px;" placeholder="Ask Developer AI anything (works without mic)..." />
+<button onclick="submitAiText()">Ask AI</button>
 <button onclick="startVoiceAssistant()">Start Listening</button>
 <button class="secondary" onclick="speakAnalytics()">Speak Analytics</button>
+<button class="secondary" onclick="clearAiLog()">Clear Log</button>
 </div>
-<div id="voiceLog">Status: Ready</div>
+
+<!-- Voice & Interaction Customization -->
+<div class="ai-controls">
+<label>Assistant Name
+<input id="assistantNameInput" type="text" value="DevAI" />
+</label>
+<label>Voice Rate (<span id="rateVal">1.0</span>x)
+<input id="voiceRate" type="range" min="0.6" max="1.6" step="0.1" value="1.0" oninput="document.getElementById('rateVal').textContent=this.value" />
+</label>
+<label>Voice Pitch (<span id="pitchVal">1.0</span>)
+<input id="voicePitch" type="range" min="0.6" max="1.5" step="0.1" value="1.0" oninput="document.getElementById('pitchVal').textContent=this.value" />
+</label>
+<label>Voice
+<select id="voiceSelect"><option value="">Default System Voice</option></select>
+</label>
+</div>
+
+<!-- Custom Keyword -> Response Logic -->
+<div class="custom-rules">
+<p class="muted"><strong>Custom Interaction Logic</strong> (saved in browser localStorage):</p>
+<div class="row">
+<input id="ruleKeyword" type="text" placeholder="Keyword (e.g., deploy)" />
+<input id="ruleReply" type="text" style="flex:1; min-width:200px;" placeholder="Custom AI reply..." />
+<button class="secondary" onclick="addCustomRule()">Add Rule</button>
+</div>
+<div id="customRulesList"></div>
+</div>
+
+<div id="aiLog" class="ai-log">
+<div class="ai-entry bot"><strong>DevAI:</strong> Status: Ready. Ask about users, revenue, games, developer tips, or add custom rules above.</div>
+</div>
 </section>
 
 <!-- Functional Mini-Games -->
 <section class="card">
 <h2>Mini-Games</h2>
 <div class="row">
-<button onclick="loadGame('ttt')">Tic-Tac-Toe</button>
-<button onclick="loadGame('guess')">Number Guessing</button>
-<button onclick="loadGame('clicker')">Clicker Game</button>
+<button id="btnMemory" onclick="loadGame('memory')">Memory Card Match</button>
+<button id="btnSnake" onclick="loadGame('snake')">Snake</button>
 </div>
 <div id="gameContainer">
 <p class="muted">Select a mini-game button above to start playing.</p>
@@ -140,12 +231,90 @@ Uses the browser Web Speech API (SpeechRecognition &amp; SpeechSynthesis). Try s
 let interactions = 0;
 const totalUsers = 1248;
 const monthlyAdRevenue = 3420.50;
+let activeCleanup = null;
+let availableVoices = [];
+
+const DEFAULT_RULES = [
+{ keyword: "deploy", reply: "You can host this single index.html file on Netlify, Vercel, or GitHub Pages in seconds." },
+{ keyword: "backend", reply: "For real analytics and ad revenue, connect a backend API (Node/Firebase/Supabase) and authenticate admin passwords server-side." }
+];
+
+function loadCustomRules() {
+try {
+const raw = localStorage.getItem("devAiCustomRules");
+return raw ? JSON.parse(raw) : DEFAULT_RULES;
+} catch {
+return DEFAULT_RULES;
+}
+}
+let customRules = loadCustomRules();
+
+function saveCustomRules() {
+localStorage.setItem("devAiCustomRules", JSON.stringify(customRules));
+renderCustomRules();
+}
+
+function renderCustomRules() {
+const list = document.getElementById("customRulesList");
+list.innerHTML = "";
+customRules.forEach((rule, idx) => {
+const div = document.createElement("div");
+div.className = "rule-item";
+div.innerHTML = '<span><code>' + rule.keyword + '</code> &rarr; ' + rule.reply + '</span>';
+const del = document.createElement("button");
+del.className = "secondary";
+del.style.padding = "4px 10px";
+del.textContent = "Remove";
+del.onclick = () => { customRules.splice(idx, 1); saveCustomRules(); };
+div.appendChild(del);
+list.appendChild(div);
+});
+}
+
+function addCustomRule() {
+const kw = document.getElementById("ruleKeyword").value.trim().toLowerCase();
+const rep = document.getElementById("ruleReply").value.trim();
+if (!kw || !rep) return;
+customRules.push({ keyword: kw, reply: rep });
+document.getElementById("ruleKeyword").value = "";
+document.getElementById("ruleReply").value = "";
+saveCustomRules();
+recordInteraction();
+}
 
 function recordInteraction() {
 interactions++;
 const el = document.getElementById("interactionCount");
 if (el) el.textContent = interactions;
 }
+
+// --- Search Bar ---
+function runGlobalSearch() {
+const q = document.getElementById("globalSearchInput").value.trim();
+const out = document.getElementById("searchResultText");
+if (!q) {
+out.textContent = "Type a keyword to search games, analytics, or AI help.";
+return;
+}
+recordInteraction();
+const lower = q.toLowerCase();
+if (lower.includes("snake")) {
+loadGame("snake");
+out.textContent = "Opened Snake mini-game.";
+} else if (lower.includes("memory") || lower.includes("card")) {
+loadGame("memory");
+out.textContent = "Opened Memory Card Match mini-game.";
+} else if (lower.includes("admin")) {
+document.getElementById("adminLoginBox").style.display = "block";
+out.textContent = "Opened Admin Login panel.";
+} else {
+const reply = processAiQuery(q);
+out.textContent = "AI Search: " + reply;
+}
+}
+document.getElementById("globalSearchInput").addEventListener("keydown", (e) => {
+if (e.key === "Enter") runGlobalSearch();
+});
 
 // --- Admin Dashboard Logic ---
 function toggleAdminLogin() {
@@ -156,7 +325,6 @@ box.style.display = box.style.display === "block" ? "none" : "block";
 function unlockAdmin() {
 const pwd = document.getElementById("adminPasswordInput").value;
 const err = document.getElementById("adminError");
-// Demo only: in production, validate on your backend server!
 if (pwd === "admin123") {
 document.getElementById("adminDashboard").style.display = "block";
 document.getElementById("adminLoginBox").style.display = "none";
@@ -172,51 +340,133 @@ function lockAdmin() {
 document.getElementById("adminDashboard").style.display = "none";
 }
 
-// --- Voice AI Assistant (Web Speech API) ---
+// --- Enhanced Developer AI & Voice Assistant ---
+function loadVoices() {
+if (!("speechSynthesis" in window)) return;
+availableVoices = window.speechSynthesis.getVoices();
+const sel = document.getElementById("voiceSelect");
+if (!sel) return;
+sel.innerHTML = '<option value="">Default System Voice</option>';
+availableVoices.forEach((v, i) => {
+const opt = document.createElement("option");
+opt.value = String(i);
+opt.textContent = https://www.google.com/url?q=http://v.name&source=gmail&ust=1797749426464000&sa=E + " (" + v.lang + ")";
+sel.appendChild(opt);
+});
+}
+if ("speechSynthesis" in window) {
+loadVoices();
+window.speechSynthesis.onvoiceschanged = loadVoices;
+}
+
+function appendLog(sender, text, cls) {
+const log = document.getElementById("aiLog");
+const entry = document.createElement("div");
+entry.className = "ai-entry " + cls;
+const time = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+entry.innerHTML = "<strong>" + sender + "</strong> <span class="muted">[" + time + "]</span>: " + text;
+log.appendChild(entry);
+log.scrollTop = log.scrollHeight;
+}
+
+function clearAiLog() {
+const name = document.getElementById("assistantNameInput").value.trim() || "DevAI";
+document.getElementById("aiLog").innerHTML =
+'<div class="ai-entry bot"><strong>' + name + ':</strong> Log cleared. Ready for new commands.</div>';
+}
+
 function speakText(text) {
+const name = document.getElementById("assistantNameInput").value.trim() || "DevAI";
+appendLog(name, text, "bot");
 if ("speechSynthesis" in window) {
 const utterance = new SpeechSynthesisUtterance(text);
+utterance.rate = parseFloat(document.getElementById("voiceRate").value) || 1.0;
+utterance.pitch = parseFloat(document.getElementById("voicePitch").value) || 1.0;
+const idx = document.getElementById("voiceSelect").value;
+if (idx !== "" && availableVoices[Number(idx)]) {
+utterance.voice = availableVoices[Number(idx)];
+}
 window.speechSynthesis.cancel();
 window.speechSynthesis.speak(utterance);
 }
-document.getElementById("voiceLog").textContent = "Assistant: " + text;
 }
+
+function processAiQuery(raw) {
+const q = raw.toLowerCase();
+appendLog("You", raw, "user");
+
+// Check user-defined custom rules first
+for (const rule of customRules) {
+if (q.includes(rule.keyword)) {
+speakText(rule.reply);
+return rule.reply;
+}
+}
+
+let reply = "";
+if (q.includes("user") || q.includes("revenue") || q.includes("analytic") || q.includes("stat")) {
+reply = "Hello R Ehsaant. You currently have " + totalUsers + " users, monthly ad revenue of $" +
+monthlyAdRevenue.toFixed(2) + ", and " + interactions + " interactions this session.";
+} else if (q.includes("open snake") || q.includes("play snake") || q.includes("snake")) {
+loadGame("snake");
+reply = "Opening the Snake game. Use Arrow keys, WASD, or the on-screen buttons to play.";
+} else if (q.includes("open memory") || q.includes("play memory") || q.includes("memory") || q.includes("match")) {
+loadGame("memory");
+reply = "Opening Memory Card Match. Match all 8 pairs in the fewest moves and fastest time.";
+} else if (q.includes("admin") || q.includes("dashboard") || q.includes("password")) {
+reply = "Click Admin Access at the top right. Demo password is admin123. In production, always verify passwords on a backend server.";
+} else if (q.includes("time") || q.includes("date")) {
+reply = "Current local time is " + new Date().toLocaleString() + ".";
+} else if (q.includes("storage") || q.includes("save") || q.includes("localstorage")) {
+reply = "Your Snake high score and custom AI rules are saved automatically in browser localStorage.";
+} else if (q.includes("api") || q.includes("code") || q.includes("developer") || q.includes("help")) {
+reply = "Developer tip: You can customize my voice rate, pitch, assistant name, and add custom keyword rules right above. Ask about users, revenue, snake, memory, deploy, or backend.";
+} else if (q.includes("hello") || q.includes("hi") || q.includes("hey")) {
+reply = "Hello R Ehsaant! I am your enhanced Developer AI. Ask for analytics, games, developer tips, or add custom rules.";
+} else {
+reply = "I heard: '" + raw + "'. Try asking about users, revenue, snake, memory, admin, deploy, or add a custom rule for that keyword.";
+}
+speakText(reply);
+return reply;
+}
+
+function submitAiText() {
+const input = document.getElementById("aiTextInput");
+const val = input.value.trim();
+if (!val) return;
+input.value = "";
+recordInteraction();
+processAiQuery(val);
+}
+document.getElementById("aiTextInput").addEventListener("keydown", (e) => {
+if (e.key === "Enter") submitAiText();
+});
 
 function speakAnalytics() {
 recordInteraction();
 speakText(
-"Hello R Ehsaant. You currently have " +
-totalUsers + " users, monthly ad revenue of $" +
-monthlyAdRevenue.toFixed(2) + ", and " +
-interactions + " interactions this session."
+"Hello R Ehsaant. You currently have " + totalUsers + " users, monthly ad revenue of $" +
+monthlyAdRevenue.toFixed(2) + ", and " + interactions + " interactions this session."
 );
 }
 
 function startVoiceAssistant() {
 recordInteraction();
 const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-const log = document.getElementById("voiceLog");
 if (!SpeechRecognition) {
-log.textContent = "SpeechRecognition is not supported in this browser. Try Chrome or Edge.";
+appendLog("System", "SpeechRecognition is not supported in this browser. Use the text box above or try Chrome/Edge.", "bot");
 return;
 }
 const recognition = new SpeechRecognition();
 recognition.lang = "en-US";
 recognition.interimResults = false;
-log.textContent = "Listening...";
+appendLog("System", "Listening...", "bot");
 recognition.onresult = (event) => {
-const transcript = event.results[0][0].transcript.toLowerCase();
-log.textContent = "You said: " + transcript;
-if (transcript.includes("user") || transcript.includes("revenue") || transcript.includes("analytic")) {
-speakAnalytics();
-} else if (transcript.includes("hello") || transcript.includes("hi")) {
-speakText("Hello R Ehsaant! How can I help you with your web app today?");
-} else {
-speakText("R Ehsaant, I heard: " + transcript + ". Try asking for users or revenue.");
-}
+const transcript = event.results[0][0].transcript;
+processAiQuery(transcript);
 };
 recognition.onerror = (e) => {
-log.textContent = "Voice error: " + e.error;
+appendLog("System", "Voice error: " + e.error, "bot");
 };
 recognition.start();
 }
@@ -224,62 +474,231 @@ recognition.start();
 // --- Mini-Games Loader ---
 function loadGame(type) {
 recordInteraction();
+if (typeof activeCleanup === "function") {
+activeCleanup();
+activeCleanup = null;
+}
+document.getElementById("btnMemory").classList.toggle("active-tab", type === "memory");
+document.getElementById("btnSnake").classList.toggle("active-tab", type === "snake");
+
 const container = document.getElementById("gameContainer");
-if (type === "ttt") {
-let turn = "X";
-const board = Array(9).fill("");
-container.innerHTML = '<h3>Tic-Tac-Toe</h3><p id="tttStatus" class="muted">Turn: X</p><div class="ttt-grid" id="tttGrid"></div>';
-const grid = document.getElementById("tttGrid");
-const status = document.getElementById("tttStatus");
-const wins = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
-board.forEach((_, idx) => {
-const btn = document.createElement("button");
-btn.className = "ttt-cell";
-btn.onclick = () => {
-if (board[idx] || status.textContent.includes("wins") || status.textContent.includes("Draw")) return;
-board[idx] = turn;
-btn.textContent = turn;
-const won = wins.some(w => w.every(i => board[i] === turn));
-if (won) {
-status.textContent = turn + " wins!";
-} else if (board.every(Boolean)) {
-status.textContent = "Draw!";
+if (type === "memory") initMemoryGame(container);
+else if (type === "snake") initSnakeGame(container);
+}
+
+// --- Game 1: Memory Card Match ---
+function initMemoryGame(container) {
+const symbols = ["🚀", "🎮", "🔥", "⚡", "🎯", "💎", "🌙", "🍀"];
+let deck = [], flipped = [], matched = 0, moves = 0, seconds = 0, timerId = null, locked = false;
+
+container.innerHTML =
+'<h3>Memory Card Match</h3>' +
+'<p class="muted">Match all 8 pairs in the fewest moves and fastest time.</p>' +
+'<div class="game-hud">' +
+'<span>Moves: <strong id="memMoves">0</strong></span>' +
+'<span>Pairs: <strong id="memPairs">0</strong>/8</span>' +
+'<span>Time: <strong id="memTime">0s</strong></span>' +
+'<button class="secondary" id="memRestart">Restart</button>' +
+'</div>' +
+'<div class="memory-grid" id="memoryGrid"></div>' +
+'<p id="memStatus" class="muted" style="text-align:center;"></p>';
+
+const grid = document.getElementById("memoryGrid");
+const movesEl = document.getElementById("memMoves");
+const pairsEl = document.getElementById("memPairs");
+const timeEl = document.getElementById("memTime");
+const statusEl = document.getElementById("memStatus");
+
+function startTimer() {
+if (timerId) return;
+timerId = setInterval(() => { seconds++; timeEl.textContent = seconds + "s"; }, 1000);
+}
+function stopTimer() {
+if (timerId) { clearInterval(timerId); timerId = null; }
+}
+
+function setup() {
+stopTimer();
+deck = [...symbols, ...symbols].sort(() => Math.random() - 0.5);
+flipped = []; matched = 0; moves = 0; seconds = 0; locked = false;
+movesEl.textContent = "0"; pairsEl.textContent = "0"; timeEl.textContent = "0s";
+statusEl.textContent = "Click any card to begin.";
+grid.innerHTML = "";
+deck.forEach((sym) => {
+const card = document.createElement("button");
+card.className = "memory-card";
+card.textContent = "?";
+card.onclick = () => {
+if (locked || card.classList.contains("flipped") || card.classList.contains("matched")) return;
+startTimer();
+card.textContent = sym;
+card.classList.add("flipped");
+flipped.push({ card, sym });
+if (flipped.length === 2) {
+moves++;
+movesEl.textContent = moves;
+const [a, b] = flipped;
+if (a.sym === b.sym) {
+a.card.classList.remove("flipped"); b.card.classList.remove("flipped");
+a.card.classList.add("matched"); b.card.classList.add("matched");
+matched++; pairsEl.textContent = matched; flipped = [];
+if (matched === symbols.length) {
+stopTimer();
+statusEl.textContent = "You won in " + moves + " moves and " + seconds + "s!";
+}
 } else {
-turn = turn === "X" ? "O" : "X";
-status.textContent = "Turn: " + turn;
+locked = true;
+setTimeout(() => {
+a.card.textContent = "?"; b.card.textContent = "?";
+a.card.classList.remove("flipped"); b.card.classList.remove("flipped");
+flipped = []; locked = false;
+}, 650);
+}
 }
 };
-grid.appendChild(btn);
+grid.appendChild(card);
 });
-} else if (type === "guess") {
-const secret = Math.floor(Math.random() * 20) + 1;
-let tries = 0;
+}
+
+document.getElementById("memRestart").onclick = () => { recordInteraction(); setup(); };
+setup();
+activeCleanup = stopTimer;
+}
+
+// --- Game 2: Snake ---
+function initSnakeGame(container) {
+const gridSize = 20, tileCount = 18, canvasSize = gridSize * tileCount;
+let highScore = parseInt(localStorage.getItem("snakeHighScore") || "0", 10);
+
 container.innerHTML =
-'<h3>Number Guessing (1–20)</h3>' +
-'<div class="row" style="margin-top:8px;">' +
-'<input id="guessInput" type="number" min="1" max="20" placeholder="1-20" />' +
-'<button id="guessBtn">Guess</button></div>' +
-'<p id="guessResult" class="muted" style="margin-top:8px;"></p>';
-document.getElementById("guessBtn").onclick = () => {
-const val = parseInt(document.getElementById("guessInput").value, 10);
-const res = document.getElementById("guessResult");
-tries++;
-if (val === secret) res.textContent = "Correct in " + tries + " tries!";
-else if (val < secret) res.textContent = "Too low! Try higher.";
-else res.textContent = "Too high! Try lower.";
-};
-} else if (type === "clicker") {
-let score = 0;
-container.innerHTML =
-'<h3>Clicker Game</h3>' +
-'<p style="margin:8px 0;">Score: <strong id="clickScore">0</strong></p>' +
-'<button id="clickBtn">Click Me!</button>';
-document.getElementById("clickBtn").onclick = () => {
-score++;
-document.getElementById("clickScore").textContent = score;
+'<h3>Snake</h3>' +
+'<p class="muted">Use Arrow Keys, WASD, or the on-screen buttons to steer.</p>' +
+'<div class="game-hud">' +
+'<span>Score: <strong id="snakeScore">0</strong></span>' +
+'<span>High Score: <strong id="snakeHigh">' + highScore + '</strong></span>' +
+'<div class="row">' +
+'<button class="secondary" id="snakePause">Pause</button>' +
+'<button class="secondary" id="snakeRestart">Restart</button>' +
+'</div>' +
+'</div>' +
+'<div class="snake-wrap">' +
+'<canvas id="snakeCanvas" width="' + canvasSize + '" height="' + canvasSize + '"></canvas>' +
+'<p id="snakeStatus" class="muted">Playing...</p>' +
+'<div class="dpad">' +
+'<div></div><button class="secondary" id="dirUp">▲</button><div></div>' +
+'<button class="secondary" id="dirLeft">◀</button>' +
+'<button class="secondary" id="dirDown">▼</button>' +
+'<button class="secondary" id="dirRight">▶</button>' +
+'</div>' +
+'</div>';
+
+const canvas = document.getElementById("snakeCanvas");
+const ctx = canvas.getContext("2d");
+const scoreEl = document.getElementById("snakeScore");
+const highEl = document.getElementById("snakeHigh");
+const statusEl = document.getElementById("snakeStatus");
+const pauseBtn = document.getElementById("snakePause");
+
+let snake = [], food = { x: 10, y: 10 }, dx = 1, dy = 0, nextDx = 1, nextDy = 0;
+let score = 0, paused = false, gameOver = false, loopId = null;
+
+function placeFood() {
+let candidate;
+do {
+candidate = { x: Math.floor(Math.random() * tileCount), y: Math.floor(Math.random() * tileCount) };
+} while (snake.some((s) => s.x === candidate.x && s.y === candidate.y));
+food = candidate;
+}
+
+function draw() {
+ctx.fillStyle = "#020617";
+ctx.fillRect(0, 0, canvasSize, canvasSize);
+ctx.fillStyle = "#f87171";
+ctx.beginPath();
+ctx.arc(food.x * gridSize + gridSize / 2, food.y * gridSize + gridSize / 2, gridSize / 2 - 2, 0, Math.PI * 2);
+ctx.fill();
+snake.forEach((part, idx) => {
+ctx.fillStyle = idx === 0 ? "#38bdf8" : "#22c55e";
+ctx.fillRect(part.x * gridSize + 1, part.y * gridSize + 1, gridSize - 2, gridSize - 2);
+});
+}
+
+function step() {
+if (paused || gameOver) return;
+dx = nextDx; dy = nextDy;
+const head = { x: snake[0].x + dx, y: snake[0].y + dy };
+if (
+head.x < 0 || head.x >= tileCount || head.y < 0 || head.y >= tileCount ||
+snake.some((s) => s.x === head.x && s.y === head.y)
+) {
+gameOver = true;
+statusEl.textContent = "Game Over! Score: " + score + ". Click Restart to play again.";
+return;
+}
+snake.unshift(head);
+if (head.x === food.x && head.y === food.y) {
+score += 10;
+scoreEl.textContent = score;
+if (score > highScore) {
+highScore = score;
+highEl.textContent = highScore;
+localStorage.setItem("snakeHighScore", String(highScore));
+}
+placeFood();
+} else {
+snake.pop();
+}
+draw();
+}
+
+function setDirection(ndx, ndy) {
+if (ndx === -dx && ndy === -dy) return;
+nextDx = ndx; nextDy = ndy;
+}
+
+function onKeyDown(e) {
+const key = e.key.toLowerCase();
+if (["arrowup", "arrowdown", "arrowleft", "arrowright", " "].includes(key)) e.preventDefault();
+if (key === "arrowup" || key === "w") setDirection(0, -1);
+else if (key === "arrowdown" || key === "s") setDirection(0, 1);
+else if (key === "arrowleft" || key === "a") setDirection(-1, 0);
+else if (key === "arrowright" || key === "d") setDirection(1, 0);
+else if (key === " ") togglePause();
+}
+
+function togglePause() {
+if (gameOver) return;
+paused = !paused;
+pauseBtn.textContent = paused ? "Resume" : "Pause";
+statusEl.textContent = paused ? "Paused" : "Playing...";
+}
+
+function reset() {
+if (loopId) clearInterval(loopId);
+snake = [{ x: 9, y: 9 }, { x: 8, y: 9 }, { x: 7, y: 9 }];
+dx = 1; dy = 0; nextDx = 1; nextDy = 0; score = 0; paused = false; gameOver = false;
+scoreEl.textContent = "0"; pauseBtn.textContent = "Pause"; statusEl.textContent = "Playing...";
+placeFood(); draw();
+loopId = setInterval(step, 130);
+}
+
+window.addEventListener("keydown", onKeyDown);
+pauseBtn.onclick = togglePause;
+document.getElementById("snakeRestart").onclick = () => { recordInteraction(); reset(); };
+document.getElementById("dirUp").onclick = () => setDirection(0, -1);
+document.getElementById("dirDown").onclick = () => setDirection(0, 1);
+document.getElementById("dirLeft").onclick = () => setDirection(-1, 0);
+document.getElementById("dirRight").onclick = () => setDirection(1, 0);
+
+reset();
+activeCleanup = () => {
+if (loopId) clearInterval(loopId);
+window.removeEventListener("keydown", onKeyDown);
 };
 }
-}
+
+// Initialize saved custom AI rules on page load
+renderCustomRules();
 </script>
 </body>
 </html>
