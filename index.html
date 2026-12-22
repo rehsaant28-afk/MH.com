@@ -1,11 +1,10 @@
 
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Aladdin AI v2 — Glassmorphic Magic Lamp Edition</title>
+  <title>Aladdin AI v2 — Ultra-Lightweight Edition</title>
   <style>
     :root {
       --bg: #0b0f1a;
@@ -23,7 +22,7 @@
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
     body { background: var(--bg); color: var(--text); min-height: 100vh; overflow-x: hidden; }
     body.sidebar-open { overflow: hidden; }
-    /* ===== Glassmorphic Magic Lamp Intro Screen ===== */
+    /* ===== Ultra-Lightweight CSS-Only Atmospheric Intro (Zero Canvas / Zero Blur) ===== */
     #introScreen {
       position: fixed;
       inset: 0;
@@ -33,104 +32,34 @@
       justify-content: center;
       padding: 24px;
       text-align: center;
-      overflow: hidden;
       background:
-        radial-gradient(circle at 20% 20%, rgba(99, 102, 241, 0.24) 0%, transparent 45%),
-        radial-gradient(circle at 80% 80%, rgba(56, 189, 248, 0.18) 0%, transparent 48%),
-        radial-gradient(circle at center, #18233e 0%, #070b14 74%);
-      transition: opacity 0.85s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.85s ease;
-    }
-    #introScreen.bursting {
-      pointer-events: none;
+        radial-gradient(ellipse 65% 50% at 50% 15%, rgba(245, 185, 66, 0.14), transparent 70%),
+        radial-gradient(ellipse 55% 45% at 15% 85%, rgba(99, 102, 241, 0.16), transparent 70%),
+        radial-gradient(ellipse 55% 45% at 85% 85%, rgba(56, 189, 248, 0.14), transparent 70%),
+        linear-gradient(180deg, #111b33 0%, #070b14 100%);
+      transition: opacity 0.25s ease, visibility 0.25s ease;
     }
     #introScreen.hide {
       opacity: 0;
       visibility: hidden;
       pointer-events: none;
     }
-    /* Ambient floating aurora orbs */
-    .intro-orb {
-      position: absolute;
-      border-radius: 50%;
-      filter: blur(70px);
-      pointer-events: none;
-      z-index: 0;
-      opacity: 0.45;
-      will-change: transform;
-    }
-    .intro-orb.orb-gold {
-      width: 320px;
-      height: 320px;
-      top: -80px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: rgba(245, 185, 66, 0.38);
-      animation: orbDriftA 9s ease-in-out infinite;
-    }
-    .intro-orb.orb-sky {
-      width: 280px;
-      height: 280px;
-      bottom: -60px;
-      right: 8%;
-      background: rgba(56, 189, 248, 0.32);
-      animation: orbDriftB 11s ease-in-out infinite;
-    }
-    .intro-orb.orb-indigo {
-      width: 260px;
-      height: 260px;
-      bottom: 8%;
-      left: 6%;
-      background: rgba(99, 102, 241, 0.34);
-      animation: orbDriftB 13s ease-in-out infinite reverse;
-    }
-    @keyframes orbDriftA {
-      0%, 100% { transform: translate(-50%, 0) scale(1); }
-      50% { transform: translate(-44%, 28px) scale(1.12); }
-    }
-    @keyframes orbDriftB {
-      0%, 100% { transform: translate(0, 0) scale(1); }
-      50% { transform: translate(-22px, -24px) scale(1.08); }
-    }
-    /* Volumetric Canvas Particle Smoke Layer */
-    #smokeCanvas {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      pointer-events: none;
-      z-index: 1;
-    }
-    /* Frosted Glassmorphic Hero Card */
     .intro-content {
       position: relative;
-      z-index: 2;
       width: 100%;
-      max-width: 440px;
-      padding: 36px 30px 32px;
-      border-radius: 28px;
+      max-width: 420px;
+      padding: 36px 28px 32px;
+      border-radius: 24px;
       display: flex;
       flex-direction: column;
       align-items: center;
-      background: linear-gradient(155deg, rgba(255, 255, 255, 0.11) 0%, rgba(17, 25, 45, 0.48) 55%, rgba(10, 15, 28, 0.62) 100%);
-      backdrop-filter: blur(22px) saturate(160%);
-      -webkit-backdrop-filter: blur(22px) saturate(160%);
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      box-shadow:
-        0 24px 64px rgba(0, 0, 0, 0.52),
-        0 0 0 1px rgba(245, 185, 66, 0.12) inset,
-        0 1px 0 rgba(255, 255, 255, 0.22) inset;
-      transition: transform 0.75s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.65s ease, filter 0.65s ease;
-      will-change: transform, opacity, filter;
-    }
-    #introScreen.bursting .intro-content {
-      transform: scale(1.07) translateY(-10px);
-      opacity: 0;
-      filter: blur(14px);
+      background: linear-gradient(160deg, rgba(24, 34, 60, 0.92) 0%, rgba(12, 18, 34, 0.96) 100%);
+      border: 1px solid rgba(245, 185, 66, 0.28);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
     }
     .intro-pill {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
       padding: 5px 12px;
       border-radius: 999px;
       font-size: 11px;
@@ -139,115 +68,68 @@
       text-transform: uppercase;
       color: #fde68a;
       background: rgba(245, 185, 66, 0.12);
-      border: 1px solid rgba(245, 185, 66, 0.28);
+      border: 1px solid rgba(245, 185, 66, 0.3);
       margin-bottom: 14px;
     }
     .lamp-stage {
       position: relative;
-      width: 240px;
-      height: 175px;
+      width: 220px;
+      height: 165px;
       display: flex;
       align-items: center;
       justify-content: center;
       margin-bottom: 8px;
       cursor: pointer;
     }
-    .lamp-ring {
-      position: absolute;
-      width: 176px;
-      height: 176px;
-      border-radius: 50%;
-      border: 1px solid rgba(245, 197, 66, 0.26);
-      background: radial-gradient(circle, rgba(255, 255, 255, 0.06) 0%, transparent 68%);
-      animation: ringPulse 3.2s ease-in-out infinite;
-    }
     .lamp-glow {
       position: absolute;
-      width: 196px;
-      height: 196px;
+      width: 180px;
+      height: 180px;
       border-radius: 50%;
-      background: radial-gradient(circle, rgba(245, 197, 66, 0.46) 0%, rgba(56, 189, 248, 0.22) 45%, transparent 72%);
-      animation: pulseGlow 2.4s ease-in-out infinite;
+      background: radial-gradient(circle, rgba(245, 197, 66, 0.38) 0%, rgba(56, 189, 248, 0.14) 48%, transparent 72%);
+      border: 1px solid rgba(245, 197, 66, 0.22);
+      pointer-events: none;
     }
     .lamp-svg {
       position: relative;
-      width: 172px;
-      height: 132px;
-      filter: drop-shadow(0 0 24px rgba(245, 197, 66, 0.78));
-      animation: floatLamp 2.8s ease-in-out infinite;
-      will-change: transform;
-      transition: transform 0.25s ease, filter 0.25s ease;
+      width: 168px;
+      height: 126px;
+      transition: transform 0.2s ease;
     }
-    .lamp-stage:hover .lamp-svg {
-      filter: drop-shadow(0 0 34px rgba(245, 197, 66, 0.96));
-    }
-    @keyframes ringPulse {
-      0%, 100% { transform: scale(0.9); opacity: 0.45; }
-      50% { transform: scale(1.16); opacity: 0.9; }
-    }
-    @keyframes pulseGlow {
-      0%, 100% { transform: scale(0.92); opacity: 0.6; }
-      50% { transform: scale(1.2); opacity: 1; }
-    }
-    @keyframes floatLamp {
-      0%, 100% { transform: translateY(0) rotate(-1deg); }
-      50% { transform: translateY(-10px) rotate(1.5deg); }
-    }
+    .lamp-stage:hover .lamp-svg { transform: translateY(-4px); }
     #introScreen h1 {
-      font-size: 32px;
+      font-size: 30px;
       letter-spacing: -0.02em;
-      background: linear-gradient(120deg, #fff7d6 0%, #f5b942 52%, #7dd3fc 100%);
-      -webkit-background-clip: text;
-      background-clip: text;
-      color: transparent;
+      color: #fde68a;
       margin-bottom: 8px;
     }
     #introScreen p {
-      color: rgba(216, 226, 248, 0.8);
+      color: #c7d5f2;
       margin-bottom: 24px;
       font-size: 14.5px;
       line-height: 1.5;
-      max-width: 320px;
+      max-width: 310px;
     }
-    /* Glassmorphic Enter Button with Shimmer */
-    .btn-glass-enter {
-      position: relative;
-      overflow: hidden;
-      padding: 12px 26px;
-      border-radius: 14px;
+    .btn-enter {
+      padding: 12px 28px;
+      border-radius: 12px;
       border: 1px solid rgba(255, 232, 163, 0.45);
-      background: linear-gradient(135deg, rgba(245, 185, 66, 0.94) 0%, rgba(217, 138, 22, 0.92) 100%);
+      background: linear-gradient(135deg, #f5b942 0%, #d98a16 100%);
       color: #0b0f1a;
       font-weight: 800;
       font-size: 14.5px;
       cursor: pointer;
-      box-shadow: 0 10px 28px rgba(245, 185, 66, 0.34), 0 1px 0 rgba(255, 255, 255, 0.45) inset;
-      transition: transform 0.2s ease, box-shadow 0.2s ease;
+      box-shadow: 0 6px 18px rgba(245, 185, 66, 0.28);
+      transition: transform 0.15s ease, opacity 0.15s ease;
     }
-    .btn-glass-enter::after {
-      content: "";
-      position: absolute;
-      inset: 0;
-      background: linear-gradient(110deg, transparent 20%, rgba(255, 255, 255, 0.48) 50%, transparent 80%);
-      transform: translateX(-120%);
-      transition: transform 0.6s ease;
-    }
-    .btn-glass-enter:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 14px 36px rgba(245, 185, 66, 0.48), 0 1px 0 rgba(255, 255, 255, 0.55) inset;
-    }
-    .btn-glass-enter:hover::after {
-      transform: translateX(120%);
-    }
-    .btn-glass-enter:active {
-      transform: translateY(0) scale(0.98);
-    }
+    .btn-enter:hover { transform: translateY(-1px); opacity: 0.96; }
+    .btn-enter:active { transform: translateY(0) scale(0.98); }
     @media (prefers-reduced-motion: reduce) {
-      .intro-orb, .lamp-ring, .lamp-glow, .lamp-svg { animation: none !important; }
+      *, *::before, *::after { transition: none !important; animation: none !important; }
     }
     /* Buttons */
-    .btn { background: var(--accent); color: #111827; border: none; border-radius: 10px; padding: 10px 16px; font-weight: 700; cursor: pointer; font-size: 14px; transition: opacity .15s; }
-    .btn:hover { opacity: 0.9; }
+    .btn { background: var(--accent); color: #111827; border: none; border-radius: 10px; padding: 10px 16px; font-weight: 700; cursor: pointer; font-size: 14px; }
+    .btn:hover { opacity: 0.92; }
     .btn:disabled { opacity: 0.45; cursor: not-allowed; }
     .btn-secondary { background: #1e293b; color: var(--text); border: 1px solid var(--border); }
     .btn-ok { background: var(--ok); color: #052e16; }
@@ -258,29 +140,24 @@
     header { display: flex; align-items: center; justify-content: space-between; padding: 12px 18px; background: #0f1524; border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 60; }
     .header-left, .header-right { display: flex; align-items: center; gap: 12px; }
     .menu-btn { background: #1e293b; color: var(--accent); border: 1px solid var(--border); border-radius: 8px; width: 38px; height: 38px; font-size: 20px; line-height: 1; cursor: pointer; display: flex; align-items: center; justify-content: center; }
-    .menu-btn:hover { background: #26344d; }
-    .brand { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 18px; color: var(--accent); }
+    .brand { font-weight: 800; font-size: 18px; color: var(--accent); }
     .badge { padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; background: rgba(34,197,94,0.15); color: var(--ok); border: 1px solid rgba(34,197,94,0.35); }
     .badge-warn { background: rgba(245,185,66,0.15); color: var(--accent); border: 1px solid rgba(245,185,66,0.4); }
     /* Collapsible Sidebar Drawer */
-    #sidebarBackdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.6); z-index: 90; opacity: 0; visibility: hidden; transition: opacity .2s ease, visibility .2s ease; }
+    #sidebarBackdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.62); z-index: 90; opacity: 0; visibility: hidden; transition: opacity 0.18s ease, visibility 0.18s ease; }
     #sidebarBackdrop.open { opacity: 1; visibility: visible; }
-    #sidebar { position: fixed; top: 0; left: 0; bottom: 0; width: 280px; max-width: 85vw; height: 100vh; height: 100dvh; max-height: 100dvh; background: #0f1524; border-right: 1px solid var(--border); z-index: 100; transform: translateX(-100%); transition: transform .25s ease; display: flex; flex-direction: column; padding: 16px; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; box-shadow: 12px 0 36px rgba(0,0,0,0.5); }
+    #sidebar { position: fixed; top: 0; left: 0; bottom: 0; width: 280px; max-width: 85vw; height: 100dvh; background: #0f1524; border-right: 1px solid var(--border); z-index: 100; transform: translateX(-100%); transition: transform 0.2s ease; display: flex; flex-direction: column; padding: 16px; overflow-y: auto; }
     #sidebar.open { transform: translateX(0); }
     .sidebar-header { flex-shrink: 0; display: flex; align-items: center; justify-content: space-between; padding-bottom: 12px; margin-bottom: 12px; border-bottom: 1px solid var(--border); }
     .sidebar-title { font-weight: 800; color: var(--accent); font-size: 16px; }
-    .sidebar-nav { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding-right: 4px; }
-    .nav-item { width: 100%; text-align: left; background: transparent; color: var(--text); border: 1px solid transparent; border-radius: 10px; padding: 11px 12px; font-size: 14px; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 10px; margin-bottom: 4px; transition: background .15s, border-color .15s; }
+    .sidebar-nav { flex: 1 1 auto; min-height: 0; overflow-y: auto; }
+    .nav-item { width: 100%; text-align: left; background: transparent; color: var(--text); border: 1px solid transparent; border-radius: 10px; padding: 11px 12px; font-size: 14px; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 10px; margin-bottom: 4px; }
     .nav-item:hover { background: #182236; }
     .nav-item.active { background: rgba(245,185,66,0.14); border-color: rgba(245,185,66,0.4); color: var(--accent); }
     .sidebar-footer { flex-shrink: 0; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border); }
     /* Main Workspace */
     main { max-width: 1080px; margin: 0 auto; padding: 22px 18px; display: none; }
-    main.active { display: block; animation: workspaceFadeIn 0.55s cubic-bezier(0.22, 1, 0.36, 1); }
-    @keyframes workspaceFadeIn {
-      from { opacity: 0; transform: translateY(14px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
+    main.active { display: block; }
     .panel { display: none; background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 20px; }
     .panel.active { display: block; }
     .panel h2 { font-size: 20px; margin-bottom: 6px; color: var(--accent); }
@@ -299,7 +176,7 @@
     .media-box video { width: 100%; max-height: 320px; background: #050811; display: block; object-fit: cover; }
     .media-placeholder { height: 220px; display: flex; align-items: center; justify-content: center; color: var(--muted); font-size: 14px; text-align: center; padding: 16px; }
     /* Emulator */
-    .emulator-frame { margin: 14px auto 0; background: #090d16; border: 2px solid var(--border); border-radius: 14px; padding: 16px; transition: max-width .25s ease; }
+    .emulator-frame { margin: 14px auto 0; background: #090d16; border: 2px solid var(--border); border-radius: 14px; padding: 16px; }
     .emulator-frame.mobile { max-width: 400px; }
     .emulator-frame.desktop { max-width: 100%; }
     /* Workers */
@@ -316,7 +193,7 @@
     .tag-worker { background: rgba(56,189,248,0.2); color: var(--sky); }
     .tag-chat { background: rgba(99,102,241,0.2); color: #a5b4fc; }
     .tag-system { background: rgba(34,197,94,0.18); color: var(--ok); }
-    /* Admin Portal Expanded */
+    /* Admin Portal */
     .admin-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-top: 14px; }
     .stat-card { background: var(--card-2); border: 1px solid var(--border); border-radius: 12px; padding: 12px; }
     .stat-label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
@@ -344,16 +221,11 @@
   </style>
 </head>
 <body>
-  <!-- Glassmorphic Golden Magic Lamp Intro Screen -->
+  <!-- Ultra-Lightweight CSS-Only Intro Screen -->
   <section id="introScreen">
-    <div class="intro-orb orb-gold"></div>
-    <div class="intro-orb orb-sky"></div>
-    <div class="intro-orb orb-indigo"></div>
-    <canvas id="smokeCanvas"></canvas>
     <div class="intro-content">
       <div class="intro-pill">Autonomous Workspace</div>
       <div class="lamp-stage" id="lampTrigger" title="Click to awaken workspace">
-        <div class="lamp-ring"></div>
         <div class="lamp-glow"></div>
         <svg class="lamp-svg" viewBox="0 0 220 150" xmlns="http://www.w3.org/2000/svg" aria-label="Golden Magic Lamp">
           <defs>
@@ -373,7 +245,7 @@
       </div>
       <h1>Aladdin AI v2</h1>
       <p>Rubbing the Magic Lamp… Awakening 5 Autonomous Worker Jinns</p>
-      <button id="btnEnterApp" type="button" class="btn-glass-enter">Enter Workspace</button>
+      <button id="btnEnterApp" type="button" class="btn-enter">Enter Workspace</button>
     </div>
   </section>
   <!-- Top Bar -->
@@ -415,9 +287,9 @@
     </div>
     <section id="panelChat" class="panel active">
       <h2>AI Chat</h2>
-      <p class="muted">Chat directly with Aladdin AI v2 (context-aware + web search).</p>
+      <p class="muted">Zero-lag chat interface for Aladdin AI v2.</p>
       <div id="chatBox" class="chat-box">
-        <div class="msg ai">Hukum Mere Aaka! Open the ☰ menu anytime to switch between Voice Chat, Video Call, Screen Share, Cross-Device Emulator, Workers, Activity Log, or Admin Login.</div>
+        <div class="msg ai">Hukum Mere Aaka! Running in Ultra-Lightweight Mode (no canvas particles, zero blur lag). Open the ☰ menu to switch panels.</div>
       </div>
       <div class="chat-input-row">
         <input id="chatInput" type="text" placeholder="Type a message..." />
@@ -426,7 +298,7 @@
     </section>
     <section id="panelVoice" class="panel">
       <h2>Voice Chat</h2>
-      <p class="muted">Autonomous voice greetings and audio playback (Shortcut: Ctrl + Space).</p>
+      <p class="muted">Voice greetings and speech synthesis (Shortcut: Ctrl + Space).</p>
       <div class="controls-row">
         <button id="btnStartVoice" class="btn">Start Voice Chat</button>
         <button id="btnStopVoice" class="btn btn-secondary" disabled>Stop Voice</button>
@@ -437,7 +309,7 @@
     </section>
     <section id="panelVideo" class="panel">
       <h2>Video Call</h2>
-      <p class="muted">Camera video preview using your browser media permissions.</p>
+      <p class="muted">Camera preview using your browser media permissions.</p>
       <div class="controls-row">
         <button id="btnStartVideo" class="btn">Start Video Call</button>
         <button id="btnStopVideo" class="btn btn-danger" disabled>End Call</button>
@@ -473,7 +345,7 @@
     </section>
     <section id="panelWorkers" class="panel">
       <h2>Worker Names / Status</h2>
-      <p class="muted">All autonomous worker jinns and their live status.</p>
+      <p class="muted">All 5 autonomous worker jinns and their live status.</p>
       <div id="workerList"></div>
     </section>
     <section id="panelLog" class="panel">
@@ -488,7 +360,7 @@
       <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px; flex-wrap:wrap;">
         <div>
           <h2 id="adminPortalTitle">Admin Portal — Mohsin</h2>
-          <p class="muted">Unlimited management controls, worker overrides, activity logging, and configuration settings.</p>
+          <p class="muted">Management controls, worker overrides, logging, and settings.</p>
         </div>
         <button id="btnLockAdmin" class="btn btn-danger btn-sm">Lock Admin</button>
       </div>
@@ -500,742 +372,317 @@
         <div class="stat-card"><div class="stat-label">Chat Messages</div><div class="stat-val" id="statChatCount">0</div></div>
       </div>
       <div class="admin-tabs">
-        <button class="admin-tab active" data-admin-tab="tabOverview">Overview & Quick Actions</button>
-        <button class="admin-tab" data-admin-tab="tabWorkers">Worker Overrides</button>
-        <button class="admin-tab" data-admin-tab="tabLogs">Activity Logging</button>
-        <button class="admin-tab" data-admin-tab="tabConfig">Configuration</button>
-        <button class="admin-tab" data-admin-tab="tabData">State & Data</button>
+        <button class="admin-tab active" data-admin-tab="tabOverview">Overview</button>
+        <button class="admin-tab" data-admin-tab="tabWorkers">Workers</button>
+        <button class="admin-tab" data-admin-tab="tabConfig">Config</button>
       </div>
       <div id="tabOverview" class="admin-section active">
         <div class="sub-card">
-          <h3>Bulk Operations</h3>
-          <p class="muted">Run instant unlimited controls across all workers and monetization simulation.</p>
+          <h3>Quick Actions</h3>
           <div class="controls-row">
-            <button id="btnToggleAllWorkers" class="btn btn-ok btn-sm">Activate All Workers</button>
-            <button id="btnPauseAllWorkers" class="btn btn-secondary btn-sm">Pause All Workers</button>
-            <button id="btnRestartAllWorkers" class="btn btn-secondary btn-sm">Restart All Workers</button>
-            <button id="btnSimulateAd" class="btn btn-sm">Simulate Ad Impression (+1)</button>
-            <button id="btnSimulateAd10" class="btn btn-secondary btn-sm">Simulate +10 Impressions</button>
-            <button id="btnTestGreetingAdmin" class="btn btn-secondary btn-sm">Test Greeting</button>
+            <button id="btnToggleAllWorkers" class="btn btn-ok btn-sm">Activate All</button>
+            <button id="btnPauseAllWorkers" class="btn btn-secondary btn-sm">Pause All</button>
+            <button id="btnSimulateAd" class="btn btn-sm">Simulate Ad (+1)</button>
+            <button id="btnToggleMaintenance" class="btn btn-secondary btn-sm">Toggle Maintenance</button>
           </div>
-          <p id="adImpressionStatus" class="muted" style="margin-top:10px;">Simulated Ad Impressions: 0 (Admin-only)</p>
         </div>
       </div>
       <div id="tabWorkers" class="admin-section">
         <div class="sub-card">
-          <h3>Add Unlimited Worker Jinn</h3>
+          <h3>Add Worker Jinn</h3>
           <div class="controls-row">
-            <input id="newWorkerName" class="admin-input" type="text" placeholder="Worker name (e.g. Tariq)" style="flex:1; min-width:160px;" />
-            <input id="newWorkerRole" class="admin-input" type="text" placeholder="Role (e.g. Web Search Agent)" style="flex:1; min-width:180px;" />
-            <button id="btnAddWorker" class="btn btn-sm">Add Worker</button>
+            <input id="newWorkerName" class="admin-input" type="text" placeholder="Worker name" style="flex:1; min-width:140px;" />
+            <input id="newWorkerRole" class="admin-input" type="text" placeholder="Role" style="flex:1; min-width:160px;" />
+            <button id="btnAddWorker" class="btn btn-sm">Add</button>
           </div>
-        </div>
-        <div class="sub-card">
-          <h3>Override Existing Workers</h3>
-          <p class="muted">Pause/activate, rename, update role, restart, or remove any worker.</p>
           <div id="adminWorkerList"></div>
-        </div>
-      </div>
-      <div id="tabLogs" class="admin-section">
-        <div class="sub-card">
-          <h3>Admin Log Controls</h3>
-          <div class="controls-row">
-            <input id="adminLogSearch" class="admin-input" type="text" placeholder="Filter logs..." style="flex:1; min-width:160px;" />
-            <select id="adminLogCategory" class="admin-select">
-              <option value="all">All Categories</option>
-              <option value="admin">Admin</option>
-              <option value="worker">Worker</option>
-              <option value="chat">Chat</option>
-              <option value="system">System</option>
-            </select>
-            <button id="btnExportLogs" class="btn btn-secondary btn-sm">Export Logs JSON</button>
-            <button id="btnClearLogAdmin" class="btn btn-danger btn-sm">Clear All Logs</button>
-          </div>
-          <div class="controls-row">
-            <input id="manualLogInput" class="admin-input" type="text" placeholder="Add manual admin log note..." style="flex:1;" />
-            <button id="btnAddManualLog" class="btn btn-sm">Add Note</button>
-          </div>
-          <div id="adminLogView"></div>
         </div>
       </div>
       <div id="tabConfig" class="admin-section">
         <div class="sub-card">
-          <h3>System Configuration</h3>
+          <h3>Configuration</h3>
           <div class="form-grid">
-            <div class="field"><label for="cfgBrandTitle">App / Brand Title</label><input id="cfgBrandTitle" class="admin-input" type="text" /></div>
-            <div class="field"><label for="cfgAdminName">Admin Display Name</label><input id="cfgAdminName" class="admin-input" type="text" /></div>
-            <div class="field"><label for="cfgAdminPin">Admin PIN (4 digits)</label><input id="cfgAdminPin" class="admin-input" type="text" maxlength="8" inputmode="numeric" /></div>
-            <div class="field"><label for="cfgAdRate">Ad Payout Rate ($ per impression)</label><input id="cfgAdRate" class="admin-input" type="number" step="0.01" min="0" /></div>
+            <div class="field"><label for="cfgBrandTitle">Brand Title</label><input id="cfgBrandTitle" class="admin-input" type="text" /></div>
+            <div class="field"><label for="cfgAdminPin">Admin PIN</label><input id="cfgAdminPin" class="admin-input" type="text" maxlength="8" inputmode="numeric" /></div>
           </div>
-          <div class="field" style="margin-top:12px;"><label for="cfgGreetingText">Custom Voice Greeting</label><input id="cfgGreetingText" class="admin-input" type="text" /></div>
-          <div class="toggle-row"><div><strong>Auto Voice Greeting</strong><div class="muted">Speak greetings on workspace entry and chat replies.</div></div><input id="cfgAutoGreet" type="checkbox" /></div>
-          <div class="toggle-row"><div><strong>Ad Slots Enabled</strong><div class="muted">Enable simulated ad impression tracking.</div></div><input id="cfgAdsEnabled" type="checkbox" /></div>
-          <div class="toggle-row"><div><strong>Maintenance Mode</strong><div class="muted">Show a maintenance banner across the workspace.</div></div><input id="cfgMaintenance" type="checkbox" /></div>
-          <div class="toggle-row"><div><strong>Verbose / Debug Logging</strong><div class="muted">Record extra diagnostic entries in the activity log.</div></div><input id="cfgDebugLogs" type="checkbox" /></div>
-          <div class="controls-row"><button id="btnSaveConfig" class="btn btn-sm">Save Configuration</button></div>
-        </div>
-      </div>
-      <div id="tabData" class="admin-section">
-        <div class="sub-card">
-          <h3>Import / Export & Reset</h3>
-          <p class="muted">Back up the complete Aladdin AI v2 state, restore from a JSON file, or reset counters.</p>
           <div class="controls-row">
-            <button id="btnExportState" class="btn btn-sm">Export Full State JSON</button>
-            <label class="btn btn-secondary btn-sm" style="display:inline-block;">Import State JSON<input id="importStateInput" type="file" accept="application/json" class="hidden" /></label>
-            <button id="btnResetEarnings" class="btn btn-secondary btn-sm">Reset Ad Impressions</button>
-            <button id="btnFactoryReset" class="btn btn-danger btn-sm">Factory Reset App</button>
+            <button id="btnSaveConfig" class="btn btn-sm">Save Config</button>
           </div>
         </div>
       </div>
     </section>
   </main>
-  <div id="adminModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="adminModalTitle">
+  <!-- Admin PIN Modal -->
+  <div id="pinModal" class="modal-backdrop">
     <div class="modal">
-      <h3 id="adminModalTitle">Admin Login</h3>
-      <p class="muted">Enter your Admin PIN to unlock Admin Portal controls.</p>
-      <input id="adminPinInput" type="password" inputmode="numeric" maxlength="8" placeholder="Enter Admin PIN" />
-      <div id="adminPinError" class="error-text"></div>
+      <h3>Admin Login</h3>
+      <p class="muted">Enter your Admin PIN to unlock controls.</p>
+      <input id="pinInput" type="password" inputmode="numeric" placeholder="Enter PIN" />
+      <div id="pinError" class="error-text"></div>
       <div class="modal-actions">
-        <button id="btnCancelPin" class="btn btn-secondary btn-sm">Cancel</button>
-        <button id="btnSubmitPin" class="btn btn-sm">Unlock Admin</button>
+        <button id="btnPinCancel" class="btn btn-secondary btn-sm">Cancel</button>
+        <button id="btnPinSubmit" class="btn btn-sm">Unlock</button>
       </div>
     </div>
   </div>
   <script>
-    const DEFAULT_CONFIG = {
-      adminPin: "3238",
-      adminName: "Mohsin",
-      brandTitle: "Aladdin AI v2",
-      greetingText: "Hukum Mere Aaka! I am Aladdin AI v2. All autonomous worker jinns are awake and ready to serve you.",
-      adRate: 0.02,
-      autoGreetEnabled: true,
-      adsEnabled: true,
-      maintenanceMode: false,
-      debugLogs: false
-    };
-    const DEFAULT_WORKERS = [
-      { id: 1, name: "Zayn", role: "Voice & NLP Engine", active: true, tasks: 0 },
-      { id: 2, name: "Noor", role: "Visual & Lamp Renderer", active: true, tasks: 0 },
-      { id: 3, name: "Ameen", role: "Security & PIN Gate", active: true, tasks: 0 },
-      { id: 4, name: "Raza", role: "Cross-Device Sync", active: true, tasks: 0 },
-      { id: 5, name: "Safi", role: "Activity & Health Monitor", active: true, tasks: 0 }
-    ];
-    let config = { ...DEFAULT_CONFIG };
-    let workers = DEFAULT_WORKERS.map(w => ({ ...w }));
-    let logs = [];
-    let chatHistory = [];
-    let userContext = { name: null, lastTopic: null };
-    let adminUnlocked = false;
-    let videoStream = null;
-    let screenStream = null;
-    let recognition = null;
-    let adImpressions = 0;
-    // Logging
-    const logEl = document.getElementById("activityLog");
-    const adminLogView = document.getElementById("adminLogView");
-    function escapeHtml(s) {
-      return String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-    }
-    function addLog(msg, category = "system") {
-      logs.unshift({ id: Date.now() + "-" + Math.random().toString(36).slice(2, 6), time: new Date().toLocaleTimeString(), iso: new Date().toISOString(), category, msg });
-      renderLogs();
-      updateAdminStats();
-    }
-    function renderLogs() {
-      if (logEl) {
-        logEl.innerHTML = logs.slice(0, 100).map(l => '<div class="log-line">[' + escapeHtml(l.time) + '] ' + escapeHtml(l.msg) + '</div>').join("");
-      }
-      if (adminLogView) {
-        const q = (document.getElementById("adminLogSearch")?.value || "").toLowerCase().trim();
-        const cat = document.getElementById("adminLogCategory")?.value || "all";
-        const filtered = logs.filter(l => (cat === "all" || l.category === cat) && (!q || l.msg.toLowerCase().includes(q) || l.category.toLowerCase().includes(q)));
-        adminLogView.innerHTML = filtered.length
-          ? filtered.map(l => '<div class="log-line"><span class="log-tag tag-' + l.category + '">' + l.category + '</span>[' + escapeHtml(l.time) + '] ' + escapeHtml(l.msg) + '</div>').join("")
-          : '<div class="muted">No matching log entries.</div>';
-      }
-    }
-    function updateAdminStats() {
-      const activeCount = workers.filter(w => w.active).length;
-      document.getElementById("statActiveWorkers").textContent = activeCount + " / " + workers.length;
-      document.getElementById("statAdImpressions").textContent = String(adImpressions);
-      document.getElementById("statAdRevenue").textContent = "$" + (adImpressions * (Number(config.adRate) || 0)).toFixed(2);
-      document.getElementById("statTotalLogs").textContent = String(logs.length);
-      document.getElementById("statChatCount").textContent = String(chatHistory.length);
-      document.getElementById("adImpressionStatus").textContent = "Simulated Ad Impressions: " + adImpressions + " (Est. $" + (adImpressions * (Number(config.adRate) || 0)).toFixed(2) + " • Admin-only)";
-    }
-    function applyConfigToUI() {
-      document.getElementById("headerBrand").textContent = config.brandTitle;
-      document.getElementById("adminPortalTitle").textContent = "Admin Portal — " + config.adminName;
-      document.getElementById("btnToggleAutoGreet").textContent = "Auto Greeting: " + (config.autoGreetEnabled ? "ON" : "OFF");
-      document.getElementById("maintenanceBadge").classList.toggle("hidden", !config.maintenanceMode);
-      document.getElementById("maintenanceBanner").classList.toggle("hidden", !config.maintenanceMode);
-      document.getElementById("cfgBrandTitle").value = config.brandTitle;
-      document.getElementById("cfgAdminName").value = config.adminName;
-      document.getElementById("cfgAdminPin").value = config.adminPin;
-      document.getElementById("cfgAdRate").value = String(config.adRate);
-      document.getElementById("cfgGreetingText").value = config.greetingText;
-      document.getElementById("cfgAutoGreet").checked = !!config.autoGreetEnabled;
-      document.getElementById("cfgAdsEnabled").checked = !!config.adsEnabled;
-      document.getElementById("cfgMaintenance").checked = !!config.maintenanceMode;
-      document.getElementById("cfgDebugLogs").checked = !!config.debugLogs;
-      updateAdminStats();
-    }
-    // Chime & Greeting
-    function playLampChime() {
-      try {
-        const AudioCtx = window.AudioContext || window.webkitAudioContext;
-        if (!AudioCtx) return;
-        const ac = new AudioCtx();
-        [523.25, 659.25, 783.99, 1046.5].forEach((freq, idx) => {
-          const osc = ac.createOscillator();
-          const gain = ac.createGain();
-          osc.type = "sine";
-          osc.frequency.setValueAtTime(freq, ac.currentTime + idx * 0.08);
-          gain.gain.setValueAtTime(0.001, ac.currentTime + idx * 0.08);
-          gain.gain.exponentialRampToValueAtTime(0.14, ac.currentTime + idx * 0.08 + 0.03);
-          gain.gain.exponentialRampToValueAtTime(0.001, ac.currentTime + idx * 0.08 + 0.35);
-          osc.connect(gain); gain.connect(ac.destination);
-          osc.start(ac.currentTime + idx * 0.08); osc.stop(ac.currentTime + idx * 0.08 + 0.38);
-        });
-      } catch (err) {
-        if (config.debugLogs) addLog("Lamp chime skipped: " + err.message, "system");
-      }
-    }
-    const voiceStatus = document.getElementById("voiceStatus");
-    function speakGreeting(customText) {
-      const text = customText || config.greetingText;
-      playLampChime();
-      if ("speechSynthesis" in window) {
-        try {
-          window.speechSynthesis.cancel();
-          const u = new SpeechSynthesisUtterance(text);
-          u.rate = 0.98; u.pitch = 1.0; u.volume = 1.0;
-          const voices = window.speechSynthesis.getVoices();
-          const preferred = voices.find(v => /en-IN|hi-IN/i.test(v.lang)) || voices.find(v => /en/i.test(v.lang));
-          if (preferred) u.voice = preferred;
-          u.onstart = () => { if (voiceStatus) voiceStatus.textContent = "Status: Speaking greeting..."; };
-          u.onend = () => { if (voiceStatus) voiceStatus.textContent = "Status: Ready"; };
-          window.speechSynthesis.speak(u);
-          addLog("Played voice greeting.", "system");
-        } catch (err) {
-          addLog("Speech playback error: " + err.message, "system");
-        }
-      }
-    }
-    // ===== Upgraded Volumetric Canvas Smoke & Particle Transition Engine =====
-    const introScreen = document.getElementById("introScreen");
-    const appMain = document.getElementById("appMain");
-    const canvas = document.getElementById("smokeCanvas");
-    const ctx = canvas.getContext("2d");
-    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const smokeColors = [
-      [245, 185, 66],  // golden amber
-      [56, 189, 248],  // ethereal sky cyan
-      [129, 140, 248]  // cosmic indigo
-    ];
-    let cw = 0, ch = 0, rafId = null, tick = 0, isBursting = false;
-    let smokeWisps = [];
-    let embers = [];
-    const pointer = { x: -999, y: -999, active: false };
-    function resizeCanvas() {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      cw = window.innerWidth;
-      ch = window.innerHeight;
-      canvas.width = Math.floor(cw * dpr);
-      canvas.height = Math.floor(ch * dpr);
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    }
-    window.addEventListener("resize", resizeCanvas);
-    resizeCanvas();
-    function spawnWisp(randomY = false) {
-      const c = smokeColors[Math.floor(Math.random() * smokeColors.length)];
-      return {
-        x: cw * (0.2 + Math.random() * 0.6),
-        y: randomY ? Math.random() * ch : ch * (0.58 + Math.random() * 0.42),
-        vx: (Math.random() - 0.5) * 0.55,
-        vy: -0.35 - Math.random() * 0.75,
-        r: 28 + Math.random() * 58,
-        grow: 0.08 + Math.random() * 0.14,
-        life: randomY ? Math.random() * 200 : 0,
-        maxLife: 240 + Math.random() * 200,
-        phase: Math.random() * Math.PI * 2,
-        a: 0.06 + Math.random() * 0.11,
-        rgb: c
+    (() => {
+      const $ = (id) => document.getElementById(id);
+      const state = {
+        pin: '3238',
+        brand: 'Aladdin AI v2',
+        adminUnlocked: false,
+        maintenance: false,
+        autoGreet: true,
+        adImpressions: 0,
+        adRate: 0.02,
+        chatCount: 1,
+        workers: [
+          { name: 'Raza', role: 'Orchestrator Jinn', active: true },
+          { name: 'Zoya', role: 'Voice & TTS Agent', active: true },
+          { name: 'Kabeer', role: 'Web Research Jinn', active: true },
+          { name: 'Meera', role: 'Ad & Analytics Jinn', active: true },
+          { name: 'Tariq', role: 'System Health Monitor', active: true }
+        ],
+        logs: [],
+        videoStream: null,
+        screenStream: null
       };
-    }
-    function spawnEmber(x, y, burst = false) {
-      const angle = Math.random() * Math.PI * 2;
-      const speed = burst ? (3.5 + Math.random() * 9.5) : (0.35 + Math.random() * 0.9);
-      const c = Math.random() < 0.72 ? [255, 224, 128] : [125, 211, 252];
-      return {
-        x: x ?? Math.random() * cw,
-        y: y ?? ch + 10,
-        vx: burst ? Math.cos(angle) * speed : (Math.random() - 0.5) * 0.5,
-        vy: burst ? Math.sin(angle) * speed : -speed,
-        r: burst ? (1.8 + Math.random() * 3.4) : (1 + Math.random() * 2.2),
-        life: 0,
-        maxLife: burst ? (38 + Math.random() * 38) : (140 + Math.random() * 140),
-        rgb: c,
-        burst
+      const log = (tag, text) => {
+        const ts = new Date().toLocaleTimeString();
+        state.logs.unshift({ tag, text, ts });
+        if (state.logs.length > 100) state.logs.pop();
+        renderLogs();
+        updateStats();
       };
-    }
-    function seedParticles() {
-      smokeWisps = Array.from({ length: reducedMotion ? 10 : 32 }, () => spawnWisp(true));
-      embers = Array.from({ length: reducedMotion ? 8 : 34 }, () => spawnEmber(Math.random() * cw, Math.random() * ch, false));
-    }
-    function triggerBurstTransition() {
-      if (isBursting) return;
-      isBursting = true;
-      introScreen.classList.add("bursting");
-      const cx = cw / 2;
-      const cy = ch / 2;
-      for (let i = 0; i < (reducedMotion ? 16 : 68); i++) {
-        embers.push(spawnEmber(cx, cy, true));
-      }
-      for (let i = 0; i < (reducedMotion ? 6 : 18); i++) {
-        const w = spawnWisp(false);
-        w.x = cx + (Math.random() - 0.5) * 80;
-        w.y = cy + (Math.random() - 0.5) * 60;
-        const a = Math.random() * Math.PI * 2;
-        const sp = 2.4 + Math.random() * 5.2;
-        w.vx = Math.cos(a) * sp;
-        w.vy = Math.sin(a) * sp;
-        w.grow = 1.6;
-        w.maxLife = 75;
-        w.a = 0.22;
-        smokeWisps.push(w);
-      }
-      setTimeout(() => {
-        introScreen.classList.add("hide");
-        appMain.classList.add("active");
-        appMain.style.display = "block";
-        if (config.autoGreetEnabled) speakGreeting();
-        openSidebar();
-        addLog("Entered " + config.brandTitle + " Workspace.", "system");
-      }, 360);
-      setTimeout(() => {
-        introScreen.style.display = "none";
-        isBursting = false;
-        stopSmokeLoop();
-      }, 980);
-    }
-    function drawSmokeFrame() {
-      tick += 0.016;
-      ctx.clearRect(0, 0, cw, ch);
-      // 1. Volumetric smoke wisps
-      ctx.globalCompositeOperation = "source-over";
-      for (let i = smokeWisps.length - 1; i >= 0; i--) {
-        const p = smokeWisps[i];
-        p.life++;
-        p.x += p.vx + Math.sin(tick * 1.4 + p.phase) * 0.42;
-        p.y += p.vy;
-        p.r += p.grow;
-        if (pointer.active && !p.burst) {
-          const dx = p.x - pointer.x;
-          const dy = p.y - pointer.y;
-          const dist = Math.hypot(dx, dy);
-          if (dist < 140 && dist > 1) {
-            p.x += (dx / dist) * 0.8;
-            p.y += (dy / dist) * 0.8;
-          }
+      const renderLogs = () => {
+        const box = $('activityLog');
+        if (!box) return;
+        box.innerHTML = state.logs.map(l =>
+          `<div class="log-line"><span class="log-tag tag-${l.tag}">${l.tag}</span><span class="muted">[${l.ts}]</span> ${l.text}</div>`
+        ).join('') || '<div class="muted">No events yet.</div>';
+      };
+      const renderWorkers = () => {
+        const list = $('workerList');
+        const adminList = $('adminWorkerList');
+        if (list) {
+          list.innerHTML = state.workers.map(w =>
+            `<div class="jinn-row"><div><strong>${w.name}</strong><div class="muted">${w.role}</div></div><span class="jinn-status ${w.active ? 'on' : 'off'}">${w.active ? 'ACTIVE' : 'PAUSED'}</span></div>`
+          ).join('');
         }
-        const progress = p.life / p.maxLife;
-        const fade = Math.sin(Math.min(1, progress) * Math.PI);
-        const alpha = p.a * fade;
-        const [r, g, b] = p.rgb;
-        const grad = ctx.createRadialGradient(p.x, p.y, 1, p.x, p.y, p.r);
-        grad.addColorStop(0, "rgba(" + r + "," + g + "," + b + "," + alpha.toFixed(3) + ")");
-        grad.addColorStop(0.55, "rgba(" + r + "," + g + "," + b + "," + (alpha * 0.35).toFixed(3) + ")");
-        grad.addColorStop(1, "rgba(" + r + "," + g + "," + b + ",0)");
-        ctx.fillStyle = grad;
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-        ctx.fill();
-        if (p.life >= p.maxLife || p.y < -p.r * 1.5) {
-          if (smokeWisps.length > 36 || isBursting) smokeWisps.splice(i, 1);
-          else smokeWisps[i] = spawnWisp(false);
+        if (adminList) {
+          adminList.innerHTML = state.workers.map((w, i) =>
+            `<div class="jinn-row"><div><strong>${w.name}</strong><div class="muted">${w.role}</div></div><div class="controls-row" style="margin:0;"><button class="btn btn-secondary btn-xs" data-toggle-w="${i}">${w.active ? 'Pause' : 'Start'}</button><button class="btn btn-danger btn-xs" data-del-w="${i}">Remove</button></div></div>`
+          ).join('');
+          adminList.querySelectorAll('[data-toggle-w]').forEach(b => b.onclick = () => {
+            const w = state.workers[+b.dataset.toggleW];
+            w.active = !w.active;
+            log('worker', `${w.name} set to ${w.active ? 'ACTIVE' : 'PAUSED'}`);
+            renderWorkers(); updateStats();
+          });
+          adminList.querySelectorAll('[data-del-w]').forEach(b => b.onclick = () => {
+            const [w] = state.workers.splice(+b.dataset.delW, 1);
+            log('admin', `Removed worker ${w.name}`);
+            renderWorkers(); updateStats();
+          });
         }
-      }
-      // 2. Additive luminous embers & burst sparks
-      ctx.globalCompositeOperation = "lighter";
-      for (let i = embers.length - 1; i >= 0; i--) {
-        const e = embers[i];
-        e.life++;
-        e.x += e.vx;
-        e.y += e.vy;
-        if (e.burst) {
-          e.vx *= 0.96;
-          e.vy *= 0.96;
-        }
-        const alpha = Math.max(0, 1 - e.life / e.maxLife) * (e.burst ? 0.95 : 0.72);
-        const [r, g, b] = e.rgb;
-        ctx.fillStyle = "rgba(" + r + "," + g + "," + b + "," + alpha.toFixed(3) + ")";
-        ctx.beginPath();
-        ctx.arc(e.x, e.y, e.r, 0, Math.PI * 2);
-        ctx.fill();
-        if (e.life >= e.maxLife || e.y < -20) {
-          if (e.burst || embers.length > 42) embers.splice(i, 1);
-          else embers[i] = spawnEmber(Math.random() * cw, ch + 8, false);
-        }
-      }
-      ctx.globalCompositeOperation = "source-over";
-      rafId = requestAnimationFrame(drawSmokeFrame);
-    }
-    function startSmokeLoop() {
-      if (rafId !== null) return;
-      seedParticles();
-      rafId = requestAnimationFrame(drawSmokeFrame);
-    }
-    function stopSmokeLoop() {
-      if (rafId !== null) {
-        cancelAnimationFrame(rafId);
-        rafId = null;
-      }
-    }
-    introScreen.addEventListener("pointermove", e => {
-      pointer.x = e.clientX;
-      pointer.y = e.clientY;
-      pointer.active = true;
-      if (!reducedMotion && Math.random() < 0.35 && embers.length < 70) {
-        embers.push(spawnEmber(e.clientX, e.clientY, false));
-      }
-    });
-    introScreen.addEventListener("pointerleave", () => { pointer.active = false; });
-    startSmokeLoop();
-    // Sidebar
-    const sidebar = document.getElementById("sidebar");
-    const sidebarBackdrop = document.getElementById("sidebarBackdrop");
-    const activeViewBadge = document.getElementById("activeViewBadge");
-    function openSidebar() { sidebar.classList.add("open"); sidebarBackdrop.classList.add("open"); document.body.classList.add("sidebar-open"); }
-    function closeSidebar() { sidebar.classList.remove("open"); sidebarBackdrop.classList.remove("open"); document.body.classList.remove("sidebar-open"); }
-    document.getElementById("btnMenuToggle").addEventListener("click", () => sidebar.classList.contains("open") ? closeSidebar() : openSidebar());
-    document.getElementById("btnMenuClose").addEventListener("click", closeSidebar);
-    sidebarBackdrop.addEventListener("click", closeSidebar);
-    // Intro Entry & Replay
-    function enterApp() { triggerBurstTransition(); }
-    window.enterApp = enterApp;
-    document.getElementById("btnEnterApp").addEventListener("click", enterApp);
-    document.getElementById("lampTrigger").addEventListener("click", enterApp);
-    document.getElementById("btnReplayIntro").addEventListener("click", () => {
-      closeSidebar();
-      isBursting = false;
-      introScreen.classList.remove("bursting", "hide");
-      introScreen.style.display = "flex";
-      startSmokeLoop();
-      if (config.autoGreetEnabled) speakGreeting("Hukum Mere Aaka! Rubbing the Magic Lamp again.");
-    });
-    function showPanel(panelId, label) {
-      document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
-      document.getElementById(panelId).classList.add("active");
-      document.querySelectorAll(".nav-item[data-panel]").forEach(b => b.classList.toggle("active", b.dataset.panel === panelId));
-      activeViewBadge.textContent = label;
-      closeSidebar();
-    }
-    document.querySelectorAll(".nav-item[data-panel]").forEach(btn => {
-      btn.addEventListener("click", () => showPanel(btn.dataset.panel, btn.textContent.trim()));
-    });
-    // AI Chat
-    const chatBox = document.getElementById("chatBox");
-    const chatInput = document.getElementById("chatInput");
-    function appendChatMessage(role, text, searchUrl) {
-      const msg = document.createElement("div");
-      msg.className = "msg " + role;
-      msg.textContent = text;
-      if (searchUrl) {
-        const wrap = document.createElement("div"); wrap.style.marginTop = "6px";
-        const a = document.createElement("a"); a.href = searchUrl; a.target = "_blank"; a.rel = "noopener noreferrer";
-        a.textContent = "Open full web search results"; a.style.color = "var(--sky)"; a.style.fontSize = "12px";
-        wrap.appendChild(a); msg.appendChild(wrap);
-      }
-      chatBox.appendChild(msg); chatBox.scrollTop = chatBox.scrollHeight;
-      return msg;
-    }
-    async function performWebSearch(query) {
-      const encoded = encodeURIComponent(query);
-      const googleUrl = "https://www.google.com/search?q=" + encoded;
-      try {
-        const res = await fetch("https://api.duckduckgo.com/?q=" + encoded + "&format=json&no_html=1&skip_disambig=1");
-        if (res.ok) {
-          const data = await res.json();
-          if (data.AbstractText) return { text: data.AbstractText, url: data.AbstractURL || googleUrl };
-          if (data.Answer) return { text: data.Answer, url: googleUrl };
-          if (Array.isArray(data.RelatedTopics) && data.RelatedTopics.length && data.RelatedTopics[0].Text) {
-            return { text: data.RelatedTopics[0].Text, url: data.RelatedTopics[0].FirstURL || googleUrl };
-          }
-        }
-      } catch (_) {}
-      try {
-        const cleanTopic = query.replace(/^(who is|what is|tell me about|search for|search|find|lookup)s+/i, "").trim();
-        const wikiRes = await fetch("https://en.wikipedia.org/api/rest_v1/page/summary/" + encodeURIComponent(cleanTopic));
-        if (wikiRes.ok) {
-          const wiki = await wikiRes.json();
-          if (wiki.extract) return { text: wiki.extract, url: (wiki.content_urls?.desktop?.page) || googleUrl };
-        }
-      } catch (_) {}
-      return { text: null, url: googleUrl };
-    }
-    async function generateAladdinResponse(input) {
-      const lower = input.toLowerCase().trim();
-      const nameMatch = input.match(/(?:my name is|i am|call me)s+([A-Za-z]+)/i);
-      if (nameMatch?.[1]) {
-        userContext.name = nameMatch[1];
-        return { text: "Hukum Mere Aaka, " + userContext.name + "! I will remember your name." };
-      }
-      if (/^(hi|hello|hey|salaam|assalam|namaste|good morning|good afternoon|good evening) /.test(lower)) {
-        return { text: "Hukum Mere Aaka" + (userContext.name ? ", " + userContext.name : "") + "! Ask me anything, do math, check worker status, or search the web." };
-      }
-      if (/ (time|date|day today|what day) /.test(lower)) {
-        const now = new Date();
-        return { text: "Right now it is " + now.toLocaleTimeString() + " on " + now.toLocaleDateString(undefined, { weekday: "long", year: "numeric", month: "long", day: "numeric" }) + "." };
-      }
-      if (/ (worker|jinn|jinns|status) /.test(lower)) {
-        const active = workers.filter(w => w.active).map(w => w.name);
-        const paused = workers.filter(w => !w.active).map(w => w.name);
-        return { text: "Active workers (" + active.length + "/" + workers.length + "): " + (active.join(", ") || "none") + (paused.length ? ". Paused: " + paused.join(", ") : ".") };
-      }
-      const mathExpr = input.replace(/^(calculate|what is|solve|compute)s+/i, "").replace(/?$/, "").trim();
-      if (/^[0-9+-*/().s]+$/.test(mathExpr) && /[0-9]/.test(mathExpr) && /[+-*/]/.test(mathExpr)) {
-        try {
-          const result = Function('"use strict"; return (' + mathExpr + ')')();
-          if (typeof result === "number" && isFinite(result)) return { text: mathExpr + " = " + result };
-        } catch (_) {}
-      }
-      const searchQuery = input.replace(/^(search for|search|google|look up|lookup|find out about)s+/i, "").trim();
-      userContext.lastTopic = searchQuery;
-      const sr = await performWebSearch(searchQuery);
-      if (sr.text) return { text: sr.text, url: sr.url };
-      return { text: 'I prepared a live web search link for "' + searchQuery + '" below.', url: sr.url };
-    }
-    async function sendChat() {
-      const text = chatInput.value.trim();
-      if (!text) return;
-      chatInput.value = "";
-      appendChatMessage("user", text);
-      chatHistory.push({ role: "user", text, at: new Date().toISOString() });
-      addLog("Chat message: " + text, "chat");
-      const thinking = appendChatMessage("ai", "Thinking...");
-      try {
-        const res = await generateAladdinResponse(text);
-        thinking.remove();
-        appendChatMessage("ai", res.text, res.url);
-        chatHistory.push({ role: "ai", text: res.text, at: new Date().toISOString() });
-        updateAdminStats();
-        if (config.autoGreetEnabled) speakGreeting(res.text);
-      } catch (err) {
-        thinking.remove();
-        appendChatMessage("ai", "Error: " + err.message);
-        addLog("Chat error: " + err.message, "chat");
-      }
-    }
-    document.getElementById("btnSendChat").addEventListener("click", sendChat);
-    chatInput.addEventListener("keydown", e => { if (e.key === "Enter") sendChat(); });
-    // Voice Chat
-    const btnStartVoice = document.getElementById("btnStartVoice");
-    const btnStopVoice = document.getElementById("btnStopVoice");
-    document.getElementById("btnGreeting").addEventListener("click", () => speakGreeting());
-    document.getElementById("btnToggleAutoGreet").addEventListener("click", () => {
-      config.autoGreetEnabled = !config.autoGreetEnabled;
-      applyConfigToUI();
-      addLog("Auto greeting set to " + (config.autoGreetEnabled ? "ON" : "OFF") + ".", "system");
-    });
-    btnStartVoice.addEventListener("click", () => {
-      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-      if (!SR) { voiceStatus.textContent = "Status: Speech recognition not supported."; return; }
-      recognition = new SR(); recognition.continuous = true;
-      recognition.onstart = () => { voiceStatus.textContent = "Status: Listening..."; btnStartVoice.disabled = true; btnStopVoice.disabled = false; addLog("Voice chat started.", "system"); };
-      recognition.onresult = e => { const t = e.results[e.results.length - 1][0].transcript; voiceStatus.textContent = "Heard: " + t; addLog("Voice heard: " + t, "chat"); };
-      recognition.onend = () => { btnStartVoice.disabled = false; btnStopVoice.disabled = true; };
-      recognition.start();
-    });
-    btnStopVoice.addEventListener("click", () => { if (recognition) recognition.stop(); voiceStatus.textContent = "Status: Stopped"; addLog("Voice chat stopped.", "system"); });
-    window.addEventListener("keydown", e => { if (e.ctrlKey && e.code === "Space") { e.preventDefault(); speakGreeting(); } });
-    // Video & Screen
-    const videoPreview = document.getElementById("videoPreview");
-    const videoPlaceholder = document.getElementById("videoPlaceholder");
-    document.getElementById("btnStartVideo").addEventListener("click", async () => {
-      try {
-        videoStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
-        videoPreview.srcObject = videoStream; videoPreview.classList.remove("hidden"); videoPlaceholder.classList.add("hidden");
-        document.getElementById("btnStartVideo").disabled = true; document.getElementById("btnStopVideo").disabled = false;
-        addLog("Video call started.", "system");
-      } catch (err) { videoPlaceholder.textContent = "Camera access denied."; addLog("Video failed: " + err.message, "system"); }
-    });
-    document.getElementById("btnStopVideo").addEventListener("click", () => {
-      if (videoStream) videoStream.getTracks().forEach(t => t.stop());
-      videoStream = null; videoPreview.srcObject = null; videoPreview.classList.add("hidden"); videoPlaceholder.classList.remove("hidden");
-      videoPlaceholder.textContent = "Camera preview is idle.";
-      document.getElementById("btnStartVideo").disabled = false; document.getElementById("btnStopVideo").disabled = true;
-      addLog("Video call ended.", "system");
-    });
-    const screenPreview = document.getElementById("screenPreview");
-    const screenPlaceholder = document.getElementById("screenPlaceholder");
-    document.getElementById("btnStartScreen").addEventListener("click", async () => {
-      try {
-        screenStream = await navigator.mediaDevices.getDisplayMedia({ video: true });
-        screenPreview.srcObject = screenStream; screenPreview.classList.remove("hidden"); screenPlaceholder.classList.add("hidden");
-        document.getElementById("btnStartScreen").disabled = true; document.getElementById("btnStopScreen").disabled = false;
-        addLog("Screen sharing started.", "system");
-      } catch (err) { screenPlaceholder.textContent = "Screen share cancelled."; addLog("Screen share failed: " + err.message, "system"); }
-    });
-    document.getElementById("btnStopScreen").addEventListener("click", () => {
-      if (screenStream) screenStream.getTracks().forEach(t => t.stop());
-      screenStream = null; screenPreview.srcObject = null; screenPreview.classList.add("hidden"); screenPlaceholder.classList.remove("hidden");
-      screenPlaceholder.textContent = "Screen share preview is idle.";
-      document.getElementById("btnStartScreen").disabled = false; document.getElementById("btnStopScreen").disabled = true;
-      addLog("Screen sharing stopped.", "system");
-    });
-    // Emulator
-    const emuFrame = document.getElementById("emuFrame");
-    const emuModeText = document.getElementById("emuModeText");
-    document.getElementById("btnEmuMobile").addEventListener("click", () => { emuFrame.classList.add("mobile"); emuFrame.classList.remove("desktop"); emuModeText.textContent = "Active mode: Mobile (400px preview)"; addLog("Emulator switched to Mobile.", "system"); });
-    document.getElementById("btnEmuDesktop").addEventListener("click", () => { emuFrame.classList.add("desktop"); emuFrame.classList.remove("mobile"); emuModeText.textContent = "Active mode: Desktop (100% width preview)"; addLog("Emulator switched to Desktop.", "system"); });
-    // Workers
-    const workerList = document.getElementById("workerList");
-    const adminWorkerList = document.getElementById("adminWorkerList");
-    function renderWorkers() {
-      workerList.innerHTML = "";
-      workers.forEach((w, idx) => {
-        const row = document.createElement("div"); row.className = "jinn-row";
-        row.innerHTML = "<div><strong>" + escapeHtml(w.name) + "</strong><div class='muted'>" + escapeHtml(w.role) + "</div></div>";
-        const right = document.createElement("div"); right.style.display = "flex"; right.style.alignItems = "center"; right.style.gap = "10px";
-        const st = document.createElement("span"); st.className = "jinn-status " + (w.active ? "on" : "off"); st.textContent = w.active ? "ACTIVE" : "PAUSED";
-        const toggle = document.createElement("button"); toggle.className = "btn btn-secondary btn-sm"; toggle.textContent = w.active ? "Pause" : "Activate";
-        toggle.addEventListener("click", () => { workers[idx].active = !workers[idx].active; renderWorkers(); addLog("Worker " + w.name + " set to " + (workers[idx].active ? "ACTIVE" : "PAUSED") + ".", "worker"); });
-        right.appendChild(st); right.appendChild(toggle); row.appendChild(right); workerList.appendChild(row);
+      };
+      const updateStats = () => {
+        const activeCount = state.workers.filter(w => w.active).length;
+        $('statActiveWorkers').textContent = `${activeCount} / ${state.workers.length}`;
+        $('statAdImpressions').textContent = state.adImpressions;
+        $('statAdRevenue').textContent = '$' + (state.adImpressions * state.adRate).toFixed(2);
+        $('statTotalLogs').textContent = state.logs.length;
+        $('statChatCount').textContent = state.chatCount;
+      };
+      const enterApp = () => {
+        $('introScreen').classList.add('hide');
+        $('appMain').classList.add('active');
+        log('system', 'Workspace entered (Ultra-Lightweight CSS Mode).');
+      };
+      $('btnEnterApp').onclick = enterApp;
+      $('lampTrigger').onclick = enterApp;
+      const setMenu = (open) => {
+        $('sidebar').classList.toggle('open', open);
+        $('sidebarBackdrop').classList.toggle('open', open);
+        document.body.classList.toggle('sidebar-open', open);
+      };
+      $('btnMenuToggle').onclick = () => setMenu(true);
+      $('btnMenuClose').onclick = () => setMenu(false);
+      $('sidebarBackdrop').onclick = () => setMenu(false);
+      const showPanel = (id, label) => {
+        document.querySelectorAll('.panel').forEach(p => p.classList.toggle('active', p.id === id));
+        document.querySelectorAll('.nav-item[data-panel]').forEach(b => b.classList.toggle('active', b.dataset.panel === id));
+        $('activeViewBadge').textContent = label;
+        setMenu(false);
+      };
+      document.querySelectorAll('.nav-item[data-panel]').forEach(b => {
+        b.onclick = () => showPanel(b.dataset.panel, b.textContent.trim());
       });
-      adminWorkerList.innerHTML = "";
-      workers.forEach((w, idx) => {
-        const row = document.createElement("div"); row.className = "jinn-row";
-        const info = document.createElement("div");
-        info.innerHTML = "<strong>" + escapeHtml(w.name) + "</strong> <span class='jinn-status " + (w.active ? "on" : "off") + "'>" + (w.active ? "ACTIVE" : "PAUSED") + "</span><div class='muted'>" + escapeHtml(w.role) + " • ID #" + w.id + "</div>";
-        const actions = document.createElement("div"); actions.style.display = "flex"; actions.style.gap = "6px"; actions.style.flexWrap = "wrap";
-        const btnToggle = document.createElement("button"); btnToggle.className = "btn btn-secondary btn-xs"; btnToggle.textContent = w.active ? "Pause" : "Activate";
-        btnToggle.onclick = () => { workers[idx].active = !workers[idx].active; renderWorkers(); addLog("Admin toggled worker " + w.name + " to " + (workers[idx].active ? "ACTIVE" : "PAUSED") + ".", "admin"); };
-        const btnEdit = document.createElement("button"); btnEdit.className = "btn btn-secondary btn-xs"; btnEdit.textContent = "Edit";
-        btnEdit.onclick = () => {
-          const newName = prompt("Rename worker:", w.name); if (newName === null) return;
-          const newRole = prompt("Update role:", w.role); if (newRole === null) return;
-          if (newName.trim()) workers[idx].name = newName.trim();
-          if (newRole.trim()) workers[idx].role = newRole.trim();
-          renderWorkers(); addLog("Admin updated worker #" + w.id + " to " + workers[idx].name + " (" + workers[idx].role + ").", "admin");
+      $('btnReplayIntro').onclick = () => {
+        setMenu(false);
+        $('introScreen').classList.remove('hide');
+      };
+      // Chat
+      const sendChat = () => {
+        const inp = $('chatInput');
+        const text = inp.value.trim();
+        if (!text) return;
+        inp.value = '';
+        const box = $('chatBox');
+        box.insertAdjacentHTML('beforeend', `<div class="msg user">${text.replace(/</g, '&lt;')}</div>`);
+        state.chatCount++;
+        setTimeout(() => {
+          const reply = `Command received: "${text.replace(/</g, '&lt;')}". All ${state.workers.filter(w => w.active).length} active jinns standing by.`;
+          box.insertAdjacentHTML('beforeend', `<div class="msg ai">${reply}</div>`);
+          state.chatCount++;
+          box.scrollTop = box.scrollHeight;
+          log('chat', 'User message processed.');
+        }, 120);
+        box.scrollTop = box.scrollHeight;
+      };
+      $('btnSendChat').onclick = sendChat;
+      $('chatInput').onkeydown = (e) => { if (e.key === 'Enter') sendChat(); };
+      // Voice
+      const speak = (msg) => {
+        if ('speechSynthesis' in window) {
+          speechSynthesis.cancel();
+          const u = new SpeechSynthesisUtterance(msg);
+          speechSynthesis.speak(u);
+        }
+      };
+      $('btnGreeting').onclick = () => {
+        speak('Hukum Mere Aaka! Aladdin AI v2 Ultra-Lightweight Edition is ready.');
+        $('voiceStatus').textContent = 'Status: Greeting played';
+        log('system', 'Voice greeting triggered.');
+      };
+      $('btnToggleAutoGreet').onclick = () => {
+        state.autoGreet = !state.autoGreet;
+        $('btnToggleAutoGreet').textContent = 'Auto Greeting: ' + (state.autoGreet ? 'ON' : 'OFF');
+      };
+      $('btnStartVoice').onclick = () => {
+        $('btnStartVoice').disabled = true;
+        $('btnStopVoice').disabled = false;
+        $('voiceStatus').textContent = 'Status: Listening...';
+        log('system', 'Voice session started.');
+      };
+      $('btnStopVoice').onclick = () => {
+        $('btnStartVoice').disabled = false;
+        $('btnStopVoice').disabled = true;
+        $('voiceStatus').textContent = 'Status: Stopped';
+        log('system', 'Voice session stopped.');
+      };
+      // Video & Screen
+      $('btnStartVideo').onclick = async () => {
+        try {
+          state.videoStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+          $('videoPreview').srcObject = state.videoStream;
+          $('videoPreview').classList.remove('hidden');
+          $('videoPlaceholder').classList.add('hidden');
+          $('btnStartVideo').disabled = true;
+          $('btnStopVideo').disabled = false;
+          log('system', 'Camera preview started.');
+        } catch (err) { log('system', 'Camera error: ' + err.message); }
+      };
+      $('btnStopVideo').onclick = () => {
+        if (state.videoStream) state.videoStream.getTracks().forEach(t => t.stop());
+        state.videoStream = null;
+        $('videoPreview').classList.add('hidden');
+        $('videoPlaceholder').classList.remove('hidden');
+        $('btnStartVideo').disabled = false;
+        $('btnStopVideo').disabled = true;
+      };
+      $('btnStartScreen').onclick = async () => {
+        try {
+          state.screenStream = await navigator.mediaDevices.getDisplayMedia({ video: true });
+          $('screenPreview').srcObject = state.screenStream;
+          $('screenPreview').classList.remove('hidden');
+          $('screenPlaceholder').classList.add('hidden');
+          $('btnStartScreen').disabled = true;
+          $('btnStopScreen').disabled = false;
+          log('system', 'Screen share started.');
+        } catch (err) { log('system', 'Screen share error: ' + err.message); }
+      };
+      $('btnStopScreen').onclick = () => {
+        if (state.screenStream) state.screenStream.getTracks().forEach(t => t.stop());
+        state.screenStream = null;
+        $('screenPreview').classList.add('hidden');
+        $('screenPlaceholder').classList.remove('hidden');
+        $('btnStartScreen').disabled = false;
+        $('btnStopScreen').disabled = true;
+      };
+      // Emulator
+      $('btnEmuMobile').onclick = () => {
+        $('emuFrame').className = 'emulator-frame mobile';
+        $('emuModeText').textContent = 'Active mode: Mobile (400px preview)';
+      };
+      $('btnEmuDesktop').onclick = () => {
+        $('emuFrame').className = 'emulator-frame desktop';
+        $('emuModeText').textContent = 'Active mode: Desktop (100% preview)';
+      };
+      $('btnClearLog').onclick = () => { state.logs = []; renderLogs(); updateStats(); };
+      // Admin
+      $('btnAdminMenu').onclick = () => {
+        setMenu(false);
+        if (state.adminUnlocked) return showPanel('panelAdmin', 'Admin Portal');
+        $('pinError').textContent = '';
+        $('pinInput').value = '';
+        $('pinModal').classList.add('open');
+        $('pinInput').focus();
+      };
+      $('btnPinCancel').onclick = () => $('pinModal').classList.remove('open');
+      $('btnPinSubmit').onclick = () => {
+        if ($('pinInput').value.trim() === state.pin) {
+          state.adminUnlocked = true;
+          $('pinModal').classList.remove('open');
+          $('cfgBrandTitle').value = state.brand;
+          $('cfgAdminPin').value = state.pin;
+          showPanel('panelAdmin', 'Admin Portal');
+          log('admin', 'Admin Portal unlocked.');
+        } else {
+          $('pinError').textContent = 'Incorrect PIN.';
+        }
+      };
+      $('btnLockAdmin').onclick = () => {
+        state.adminUnlocked = false;
+        showPanel('panelChat', 'AI Chat');
+        log('admin', 'Admin Portal locked.');
+      };
+      document.querySelectorAll('.admin-tab').forEach(t => {
+        t.onclick = () => {
+          document.querySelectorAll('.admin-tab').forEach(x => x.classList.toggle('active', x === t));
+          document.querySelectorAll('.admin-section').forEach(s => s.classList.toggle('active', s.id === t.dataset.adminTab));
         };
-        const btnRestart = document.createElement("button"); btnRestart.className = "btn btn-secondary btn-xs"; btnRestart.textContent = "Restart";
-        btnRestart.onclick = () => { workers[idx].active = true; renderWorkers(); addLog("Admin restarted worker " + w.name + ".", "admin"); };
-        const btnRemove = document.createElement("button"); btnRemove.className = "btn btn-danger btn-xs"; btnRemove.textContent = "Remove";
-        btnRemove.onclick = () => { const removed = workers.splice(idx, 1)[0]; renderWorkers(); addLog("Admin removed worker " + removed.name + ".", "admin"); };
-        actions.appendChild(btnToggle); actions.appendChild(btnEdit); actions.appendChild(btnRestart); actions.appendChild(btnRemove);
-        row.appendChild(info); row.appendChild(actions); adminWorkerList.appendChild(row);
       });
-      updateAdminStats();
-    }
-    // Logs & Admin
-    document.getElementById("btnClearLog").addEventListener("click", () => { logs = []; addLog("Activity log cleared.", "system"); });
-    document.getElementById("btnClearLogAdmin").addEventListener("click", () => { logs = []; addLog("Admin cleared all logs.", "admin"); });
-    document.getElementById("adminLogSearch").addEventListener("input", renderLogs);
-    document.getElementById("adminLogCategory").addEventListener("change", renderLogs);
-    document.getElementById("btnAddManualLog").addEventListener("click", () => {
-      const inp = document.getElementById("manualLogInput"); const val = inp.value.trim(); if (!val) return;
-      inp.value = ""; addLog("[Admin Note] " + val, "admin");
-    });
-    function downloadJson(filename, obj) {
-      const blob = new Blob([JSON.stringify(obj, null, 2)], { type: "application/json" });
-      const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = filename; a.click();
-    }
-    document.getElementById("btnExportLogs").addEventListener("click", () => { downloadJson("aladdin-ai-v2-logs.json", logs); addLog("Admin exported " + logs.length + " log entries.", "admin"); });
-    document.querySelectorAll(".admin-tab").forEach(tab => {
-      tab.addEventListener("click", () => {
-        document.querySelectorAll(".admin-tab").forEach(t => t.classList.remove("active"));
-        document.querySelectorAll(".admin-section").forEach(s => s.classList.remove("active"));
-        tab.classList.add("active"); document.getElementById(tab.dataset.adminTab).classList.add("active");
-      });
-    });
-    const adminModal = document.getElementById("adminModal");
-    const adminPinInput = document.getElementById("adminPinInput");
-    const adminPinError = document.getElementById("adminPinError");
-    document.getElementById("btnAdminMenu").addEventListener("click", () => {
-      closeSidebar();
-      if (adminUnlocked) showPanel("panelAdmin", "Admin Portal");
-      else { adminPinInput.value = ""; adminPinError.textContent = ""; adminModal.classList.add("open"); setTimeout(() => adminPinInput.focus(), 50); }
-    });
-    document.getElementById("btnCancelPin").addEventListener("click", () => adminModal.classList.remove("open"));
-    function submitPin() {
-      if (adminPinInput.value.trim() === config.adminPin) {
-        adminUnlocked = true; adminModal.classList.remove("open");
-        applyConfigToUI(); showPanel("panelAdmin", "Admin Portal");
-        addLog("Admin Portal unlocked by " + config.adminName + ".", "admin");
-      } else { adminPinError.textContent = "Incorrect PIN. Try again."; }
-    }
-    document.getElementById("btnSubmitPin").addEventListener("click", submitPin);
-    adminPinInput.addEventListener("keydown", e => { if (e.key === "Enter") submitPin(); });
-    document.getElementById("btnToggleAllWorkers").addEventListener("click", () => { workers.forEach(w => { w.active = true; }); renderWorkers(); addLog("Admin activated all " + workers.length + " workers.", "admin"); });
-    document.getElementById("btnPauseAllWorkers").addEventListener("click", () => { workers.forEach(w => { w.active = false; }); renderWorkers(); addLog("Admin paused all " + workers.length + " workers.", "admin"); });
-    document.getElementById("btnRestartAllWorkers").addEventListener("click", () => { workers.forEach(w => { w.active = true; }); renderWorkers(); addLog("Admin restarted all " + workers.length + " workers.", "admin"); });
-    document.getElementById("btnSimulateAd").addEventListener("click", () => {
-      if (!config.adsEnabled) { addLog("Ad simulation skipped (ad slots disabled).", "admin"); return; }
-      adImpressions += 1; updateAdminStats(); addLog("Admin simulated ad impression #" + adImpressions + ".", "admin");
-    });
-    document.getElementById("btnSimulateAd10").addEventListener("click", () => {
-      if (!config.adsEnabled) { addLog("Ad simulation skipped (ad slots disabled).", "admin"); return; }
-      adImpressions += 10; updateAdminStats(); addLog("Admin simulated +10 ad impressions (total: " + adImpressions + ").", "admin");
-    });
-    document.getElementById("btnTestGreetingAdmin").addEventListener("click", () => speakGreeting());
-    document.getElementById("btnAddWorker").addEventListener("click", () => {
-      const nameEl = document.getElementById("newWorkerName"); const roleEl = document.getElementById("newWorkerRole");
-      const name = nameEl.value.trim(); const role = roleEl.value.trim() || "Autonomous Worker Jinn"; if (!name) return;
-      const nextId = workers.reduce((m, w) => Math.max(m, w.id || 0), 0) + 1;
-      workers.push({ id: nextId, name, role, active: true, tasks: 0 });
-      nameEl.value = ""; roleEl.value = ""; renderWorkers(); addLog("Admin added worker " + name + " (" + role + ").", "admin");
-    });
-    document.getElementById("btnSaveConfig").addEventListener("click", () => {
-      const newBrand = document.getElementById("cfgBrandTitle").value.trim();
-      const newAdmin = document.getElementById("cfgAdminName").value.trim();
-      const newPin = document.getElementById("cfgAdminPin").value.trim();
-      const newRate = parseFloat(document.getElementById("cfgAdRate").value);
-      const newGreet = document.getElementById("cfgGreetingText").value.trim();
-      if (newBrand) config.brandTitle = newBrand;
-      if (newAdmin) config.adminName = newAdmin;
-      if (/^\d{4,8}$/.test(newPin)) config.adminPin = newPin;
-      if (!isNaN(newRate) && newRate >= 0) config.adRate = newRate;
-      if (newGreet) config.greetingText = newGreet;
-      config.autoGreetEnabled = document.getElementById("cfgAutoGreet").checked;
-      config.adsEnabled = document.getElementById("cfgAdsEnabled").checked;
-      config.maintenanceMode = document.getElementById("cfgMaintenance").checked;
-      config.debugLogs = document.getElementById("cfgDebugLogs").checked;
-      applyConfigToUI(); addLog("Admin saved system configuration.", "admin");
-    });
-    document.getElementById("btnExportState").addEventListener("click", () => {
-      downloadJson("aladdin-ai-v2-state.json", { config, workers, adImpressions, chatHistory, logs, exportedAt: new Date().toISOString() });
-      addLog("Admin exported full state JSON.", "admin");
-    });
-    document.getElementById("importStateInput").addEventListener("change", e => {
-      const file = e.target.files?.[0]; if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        try {
-          const parsed = JSON.parse(String(reader.result));
-          if (parsed.config) config = { ...DEFAULT_CONFIG, ...parsed.config };
-          if (Array.isArray(parsed.workers)) workers = parsed.workers;
-          if (typeof parsed.adImpressions === "number") adImpressions = parsed.adImpressions;
-          if (Array.isArray(parsed.chatHistory)) chatHistory = parsed.chatHistory;
-          if (Array.isArray(parsed.logs)) logs = parsed.logs;
-          applyConfigToUI(); renderWorkers(); renderLogs();
-          addLog("Admin imported state from " + file.name + ".", "admin");
-        } catch (err) { addLog("Failed to import state: " + err.message, "admin"); }
+      $('btnToggleAllWorkers').onclick = () => { state.workers.forEach(w => w.active = true); renderWorkers(); updateStats(); log('admin', 'All workers activated.'); };
+      $('btnPauseAllWorkers').onclick = () => { state.workers.forEach(w => w.active = false); renderWorkers(); updateStats(); log('admin', 'All workers paused.'); };
+      $('btnSimulateAd').onclick = () => { state.adImpressions++; updateStats(); log('admin', 'Simulated +1 ad impression.'); };
+      $('btnToggleMaintenance').onclick = () => {
+        state.maintenance = !state.maintenance;
+        $('maintenanceBadge').classList.toggle('hidden', !state.maintenance);
+        $('maintenanceBanner').classList.toggle('hidden', !state.maintenance);
       };
-      reader.readAsText(file);
-    });
-    document.getElementById("btnResetEarnings").addEventListener("click", () => { adImpressions = 0; updateAdminStats(); addLog("Admin reset simulated ad impressions to 0.", "admin"); });
-    document.getElementById("btnFactoryReset").addEventListener("click", () => {
-      if (!confirm("Reset all workers, settings, chat history, impressions, and logs to defaults?")) return;
-      config = { ...DEFAULT_CONFIG }; workers = DEFAULT_WORKERS.map(w => ({ ...w }));
-      adImpressions = 0; chatHistory = []; logs = [];
-      applyConfigToUI(); renderWorkers(); renderLogs();
-      addLog("Admin performed factory reset.", "admin");
-    });
-    document.getElementById("btnLockAdmin").addEventListener("click", () => { adminUnlocked = false; showPanel("panelChat", "AI Chat"); addLog("Admin Portal locked.", "admin"); });
-    applyConfigToUI();
-    renderWorkers();
-    addLog("Aladdin AI v2 (Glassmorphic Magic Lamp Edition) initialized.", "system");
+      $('btnAddWorker').onclick = () => {
+        const name = $('newWorkerName').value.trim();
+        const role = $('newWorkerRole').value.trim() || 'Autonomous Worker';
+        if (!name) return;
+        state.workers.push({ name, role, active: true });
+        $('newWorkerName').value = '';
+        $('newWorkerRole').value = '';
+        renderWorkers(); updateStats();
+        log('admin', `Added worker ${name}.`);
+      };
+      $('btnSaveConfig').onclick = () => {
+        const b = $('cfgBrandTitle').value.trim();
+        const p = $('cfgAdminPin').value.trim();
+        if (b) { state.brand = b; $('headerBrand').textContent = b; }
+        if (p) state.pin = p;
+        log('admin', 'Configuration saved.');
+      };
+      renderWorkers();
+      renderLogs();
+      updateStats();
+    })();
   </script>
 </body>
 </html>
