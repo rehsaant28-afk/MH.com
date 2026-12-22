@@ -563,7 +563,7 @@
       <div class="card">
         <h3>Live Conversation</h3>
         <div class="chat-log" id="chatLog">
-          <div class="msg bot">Hukum Mere Aaka! I am Aladdin AI v2 with 5 autonomous worker jinns and integrated AI ad slots, administered by Mohsin.</div>
+          <div class="msg bot">Assalamu Alaikum! Hukum Mere Aaka! I am Aladdin AI v2 with 5 autonomous worker jinns and integrated AI ad slots, administered by Mohsin.</div>
         </div>
         <div class="chat-input-row">
           <input class="input" id="chatInput" type="text" placeholder="Type a command for Aladdin AI v2..." />
@@ -922,6 +922,9 @@
     appendChat(text, "user");
     const lower = text.toLowerCase();
     let reply = "Hukum Mere Aaka! Command logged by Aladdin AI v2: " + text;
+    if (/assalam|salam|alaykum|alaikum/.test(lower)) {
+      reply = "Wa Alaikum Assalam wa Rahmatullahi wa Barakatuh! Hukum Mere Aaka! How may Aladdin AI v2 assist you today?";
+    }
     if (lower.includes("admin")) {
       reply = "Opening Admin (Mohsin) portal. Please enter PIN 3238.";
       switchSection("admin", false);
@@ -1147,3 +1150,4 @@
 </script>
 </body>
 </html>
+```
