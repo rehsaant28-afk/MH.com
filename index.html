@@ -1551,7 +1551,7 @@
         const url = document.getElementById("custom-game-url").value.trim();
         const genre = document.getElementById("custom-game-genre").value;
         const size = document.getElementById("custom-game-size").value.trim() || "Unknown size";
-        if (!title || !url || !/^https?:///i.test(url)) {
+        if (!title || !url || !/^https?:\/\//i.test(url)) {
           toast("Enter a valid game title and HTTPS download URL.");
           return;
         }
