@@ -795,47 +795,92 @@
     }
   }
 
-  // ===== MAGIC LAMP INTRO SEQUENCE =====
+  // ===== MAGIC LAMP INTRO SEQUENCE (AUTO-FINISHING) =====
   let introTimer = null;
+  let introSafetyTimer = null;
+  let introDone = false;
+  let greetingSpoken = false;
+  const INTRO_GREETING = "Assalamu Alaikum! Hukum Mere Aaka! Aladdin AI v2 is ready.";
+
+  function triggerGreetingOnce() {
+    if (greetingSpoken) return;
+    greetingSpoken = true;
+    speakText(INTRO_GREETING);
+  }
+
+  // Fallback for browsers that block autoplay speechSynthesis without a user gesture
+  function armGreetingGestureFallback() {
+    const unlock = () => {
+      if (introDone && !greetingSpoken) triggerGreetingOnce();
+      document.removeEventListener("pointerdown", unlock);
+      document.removeEventListener("keydown", unlock);
+    };
+    document.addEventListener("pointerdown", unlock, { once: true });
+    document.addEventListener("keydown", unlock, { once: true });
+  }
+
   function runLampIntro() {
     const intro = $("lampIntro");
     const app = $("app");
     const bar = $("introBar");
     const status = $("introStatus");
+    const skipBtn = $("btnSkipIntro");
+    if (!intro || !app || !bar || !status) return;
 
+    introDone = false;
+    greetingSpoken = false;
     intro.classList.remove("hide");
     app.classList.remove("ready");
+    if (skipBtn) skipBtn.style.display = "none";
     bar.style.width = "0%";
     status.textContent = "Rubbing the Magic Lamp… Awakening 5 Autonomous Jinns";
 
     let pct = 0;
     clearInterval(introTimer);
+    clearTimeout(introSafetyTimer);
+
     introTimer = setInterval(() => {
-      pct += 5;
-      bar.style.width = Math.min(pct, 100) + "%";
+      pct = Math.min(100, pct + 5);
+      bar.style.width = pct + "%";
       if (pct === 35) status.textContent = "Summoning Zayn, Noor, Ameen, Raza & Safi…";
       if (pct === 70) status.textContent = "Safi Guardian: PIN 3238 Admin Lock Armed";
       if (pct >= 100) {
-        clearInterval(introTimer);
         finishIntro();
       }
-    }, 95);
+    }, 80);
+
+    // Hard safety fallback so the intro always transitions into the dashboard
+    introSafetyTimer = setTimeout(finishIntro, 2200);
   }
 
   function finishIntro() {
+    if (introDone) return;
+    introDone = true;
     clearInterval(introTimer);
-    $("introBar").style.width = "100%";
-    $("lampIntro").classList.add("hide");
-    $("app").classList.add("ready");
-    showToast("Magic Lamp sequence complete. Dashboard ready.");
-    speakText("Assalamu Alaikum! Hukum Mere Aaka! Aladdin AI v2 is ready.");
+    clearTimeout(introSafetyTimer);
+    const bar = $("introBar");
+    const intro = $("lampIntro");
+    const app = $("app");
+    if (bar) bar.style.width = "100%";
+    setTimeout(() => {
+      if (intro) intro.classList.add("hide");
+      if (app) app.classList.add("ready");
+      showToast("Hukum Mere Aaka! Dashboard ready.");
+      triggerGreetingOnce();
+      armGreetingGestureFallback();
+    }, 180);
   }
 
-  $("btnSkipIntro").addEventListener("click", finishIntro);
-  $("lampTapTarget").addEventListener("click", () => {
-    $("introStatus").textContent = "Lamp rubbed! Launching Aladdin AI v2…";
-    setTimeout(finishIntro, 280);
-  });
+  const btnSkip = $("btnSkipIntro");
+  if (btnSkip) btnSkip.addEventListener("click", finishIntro);
+  const lampTarget = $("lampTapTarget");
+  if (lampTarget) {
+    lampTarget.addEventListener("click", () => {
+      const status = $("introStatus");
+      if (status) status.textContent = "Lamp rubbed! Launching Aladdin AI v2…";
+      finishIntro();
+    });
+  }
 
   // ===== NAVIGATION =====
   function switchSection(sectionId, bypassPin) {
@@ -1152,5 +1197,3 @@
 </script>
 </body>
 </html>
-```
-
