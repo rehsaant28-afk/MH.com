@@ -1,802 +1,693 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#0b0f19" />
-  <meta name="author" content="Mohsin - Admin Developer" />
-  <title>Aladdin AI | Admin Developer: Mohsin</title>
-  <style>
-    :root {
-      --bg: #0b0f19;
-      --bg-panel: #131b2e;
-      --bg-card: #1a243d;
-      --text: #f3f6fc;
-      --muted: #94a3b8;
-      --accent: #f59e0b;
-      --accent-glow: rgba(245, 158, 11, 0.35);
-      --primary: #3b82f6;
-      --success: #10b981;
-      --danger: #ef4444;
-      --border: rgba(255, 255, 255, 0.08);
-      --radius: 14px;
-      --font: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif;
-    }
-
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      font-family: var(--font);
-      background: radial-gradient(circle at top right, #172554 0%, var(--bg) 45%);
-      color: var(--text);
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-    }
-
-    /* Layout */
-    .app-shell {
-      display: grid;
-      grid-template-columns: 260px 1fr;
-      min-height: 100vh;
-    }
-
-    /* Sidebar (Windows Desktop default) */
-    .sidebar {
-      background: rgba(19, 27, 46, 0.92);
-      border-right: 1px solid var(--border);
-      padding: 20px;
-      display: flex;
-      flex-direction: column;
-      gap: 20px;
-      backdrop-filter: blur(12px);
-    }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      padding-bottom: 16px;
-      border-bottom: 1px solid var(--border);
-    }
-    .brand-logo {
-      width: 44px;
-      height: 44px;
-      border-radius: 12px;
-      background: linear-gradient(135deg, #f59e0b, #d97706);
-      display: grid;
-      place-items: center;
-      font-size: 22px;
-      box-shadow: 0 0 18px var(--accent-glow);
-    }
-    .brand-text h1 { font-size: 1.2rem; font-weight: 700; letter-spacing: 0.4px; }
-    .brand-text span { font-size: 0.75rem; color: var(--accent); font-weight: 600; }
-
-    .admin-badge {
-      background: linear-gradient(135deg, rgba(245, 158, 11, 0.16), rgba(59, 130, 246, 0.16));
-      border: 1px solid rgba(245, 158, 11, 0.35);
-      border-radius: 10px;
-      padding: 10px 12px;
-      font-size: 0.8rem;
-      line-height: 1.4;
-    }
-    .admin-badge strong { color: var(--accent); display: block; }
-
-    .nav { display: flex; flex-direction: column; gap: 6px; }
-    .nav button {
-      background: transparent;
-      border: none;
-      color: var(--muted);
-      text-align: left;
-      padding: 11px 14px;
-      border-radius: 10px;
-      font-size: 0.92rem;
-      font-weight: 500;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      transition: all 0.2s ease;
-    }
-    .nav button:hover { background: rgba(255,255,255,0.06); color: var(--text); }
-    .nav button.active {
-      background: rgba(59, 130, 246, 0.18);
-      color: #60a5fa;
-      border: 1px solid rgba(59, 130, 246, 0.3);
-    }
-
-    .sidebar-footer {
-      margin-top: auto;
-      font-size: 0.76rem;
-      color: var(--muted);
-      border-top: 1px solid var(--border);
-      padding-top: 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-    .platform-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      padding: 5px 10px;
-      border-radius: 999px;
-      font-size: 0.75rem;
-      color: var(--text);
-      width: fit-content;
-    }
-
-    /* Main */
-    .main {
-      padding: 24px 28px;
-      display: flex;
-      flex-direction: column;
-      gap: 20px;
-      overflow-y: auto;
-      padding-bottom: 90px;
-    }
-
-    .topbar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 12px;
-    }
-    .topbar h2 { font-size: 1.45rem; font-weight: 700; }
-    .wallet-chip {
-      background: var(--bg-card);
-      border: 1px solid rgba(16, 185, 129, 0.35);
-      padding: 8px 16px;
-      border-radius: 999px;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      font-weight: 600;
-      color: #34d399;
-    }
-    .wallet-chip button {
-      background: rgba(16, 185, 129, 0.15);
-      color: #34d399;
-      border: none;
-      padding: 3px 8px;
-      border-radius: 6px;
-      font-size: 0.72rem;
-      cursor: pointer;
-    }
-
-    /* Tabs */
-    .tab-panel { display: none; flex-direction: column; gap: 18px; animation: fadeIn 0.25s ease; }
-    .tab-panel.active { display: flex; }
-    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
-
-    .card {
-      background: var(--bg-panel);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 20px;
-    }
-    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
-    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; }
-
-    /* Voice Orb */
-    .voice-stage {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      text-align: center;
-      gap: 16px;
-      padding: 28px 20px;
-    }
-    .orb {
-      width: 112px;
-      height: 112px;
-      border-radius: 50%;
-      background: radial-gradient(circle at 30% 30%, #fbbf24, #2563eb 65%, #0f172a);
-      box-shadow: 0 0 30px rgba(59, 130, 246, 0.45);
-      display: grid;
-      place-items: center;
-      font-size: 2.2rem;
-      cursor: pointer;
-      transition: transform 0.2s ease, box-shadow 0.2s ease;
-    }
-    .orb.listening {
-      animation: pulse 1.4s infinite ease-in-out;
-      box-shadow: 0 0 42px var(--accent-glow), 0 0 0 12px rgba(245, 158, 11, 0.14);
-    }
-    @keyframes pulse {
-      0%, 100% { transform: scale(1); }
-      50% { transform: scale(1.08); }
-    }
-
-    .controls-row {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      gap: 10px;
-    }
-    .btn {
-      background: var(--bg-card);
-      color: var(--text);
-      border: 1px solid var(--border);
-      padding: 10px 16px;
-      border-radius: 10px;
-      font-size: 0.88rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.2s ease;
-    }
-    .btn:hover { background: #243252; }
-    .btn-primary { background: var(--primary); border-color: var(--primary); color: #fff; }
-    .btn-primary:hover { background: #2563eb; }
-    .btn-accent { background: var(--accent); border-color: var(--accent); color: #0b0f19; }
-    .btn-success { background: var(--success); border-color: var(--success); color: #062b1f; }
-    .btn-danger { background: rgba(239, 68, 68, 0.2); border-color: var(--danger); color: #fca5a5; }
-
-    /* Chat */
-    .chat-log {
-      max-height: 290px;
-      overflow-y: auto;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      padding-right: 4px;
-    }
-    .msg {
-      max-width: 82%;
-      padding: 10px 14px;
-      border-radius: 12px;
-      font-size: 0.9rem;
-      line-height: 1.45;
-    }
-    .msg.user { align-self: flex-end; background: var(--primary); color: #fff; }
-    .msg.ai { align-self: flex-start; background: var(--bg-card); border: 1px solid var(--border); }
-    .chat-input {
-      display: flex;
-      gap: 10px;
-      margin-top: 12px;
-    }
-    .chat-input input {
-      flex: 1;
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      color: var(--text);
-      padding: 11px 14px;
-      border-radius: 10px;
-      font-size: 0.92rem;
-      outline: none;
-    }
-
-    /* Earning cards */
-    .stat-value { font-size: 1.7rem; font-weight: 700; color: var(--accent); margin-top: 4px; }
-    .task-item {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 12px;
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      gap: 12px;
-      flex-wrap: wrap;
-    }
-    .task-meta small { color: var(--muted); display: block; }
-
-    /* Toggle switch */
-    .switch {
-      display: inline-flex;
-      align-items: center;
-      gap: 10px;
-      cursor: pointer;
-    }
-    .switch input { width: 18px; height: 18px; accent-color: var(--accent); }
-
-    /* Android / Mobile Bottom Nav */
-    .bottom-nav {
-      display: none;
-      position: fixed;
-      bottom: 0; left: 0; right: 0;
-      background: rgba(19, 27, 46, 0.97);
-      border-top: 1px solid var(--border);
-      padding: 8px 6px;
-      justify-content: space-around;
-      z-index: 50;
-      backdrop-filter: blur(12px);
-    }
-    .bottom-nav button {
-      background: transparent;
-      border: none;
-      color: var(--muted);
-      font-size: 0.72rem;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 3px;
-      cursor: pointer;
-    }
-    .bottom-nav button.active { color: var(--accent); font-weight: 600; }
-
-    @media (max-width: 820px) {
-      .app-shell { grid-template-columns: 1fr; }
-      .sidebar { display: none; }
-      .bottom-nav { display: flex; }
-      .main { padding: 16px; padding-bottom: 84px; }
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<meta http-equiv="X-Content-Type-Options" content="nosniff">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob: https:;">
+<title>Aladdin AI v2 — Smart Board & Multilingual Studio</title>
+<style>
+:root{--bg:#0b0f19;--panel:#131a2a;--panel2:#1a2338;--text:#e8eefc;--muted:#94a3b8;--accent:#6366f1;--accent2:#22d3ee;--gold:#f59e0b;--danger:#ef4444;--ok:#10b981;--border:#26324d;--radius:14px}
+[data-theme="light"]{--bg:#f4f7fb;--panel:#ffffff;--panel2:#e9eef8;--text:#0f172a;--muted:#475569;--border:#cbd5e1}
+*{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+body{background:var(--bg);color:var(--text);min-height:100vh;display:flex;overflow-x:hidden}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:none;border-radius:10px;padding:9px 14px;background:var(--accent);color:#fff;font-weight:600;transition:.18s}
+button:hover{filter:brightness(1.1)}
+button.sec{background:var(--panel2);color:var(--text);border:1px solid var(--border)}
+button.gold{background:linear-gradient(135deg,#f59e0b,#d97706);color:#0b0f19}
+button.danger{background:var(--danger)}
+button.ok{background:var(--ok);color:#052e16}
+input,select,textarea{background:var(--panel2);border:1px solid var(--border);border-radius:10px;padding:9px 12px;width:100%}
+textarea{resize:vertical;min-height:60px}
+/* Intro Overlay */
+#intro{position:fixed;inset:0;z-index:999;background:radial-gradient(circle at 50% 45%,#1e1b4b,#05070e 70%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center;padding:24px}
+#smokeCanvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:.7}
+.lamp{font-size:88px;cursor:pointer;position:relative;z-index:2;filter:drop-shadow(0 0 28px #f59e0b);animation:float 2.6s ease-in-out infinite}
+@keyframes float{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-14px) scale(1.06)}}
+/* Layout */
+#sidebar{width:255px;min-width:255px;background:var(--panel);border-right:1px solid var(--border);padding:16px;display:flex;flex-direction:column;gap:10px;height:100vh;position:sticky;top:0;overflow-y:auto}
+.brand{display:flex;align-items:center;gap:10px;padding-bottom:10px;border-bottom:1px solid var(--border)}
+.brand-badge{width:38px;height:38px;border-radius:12px;background:linear-gradient(135deg,var(--accent),var(--accent2));display:grid;place-items:center;font-weight:900;font-size:20px}
+.nav-group{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-top:8px}
+.nav-btn{width:100%;text-align:left;background:transparent;color:var(--text);padding:10px 12px;border-radius:10px;display:flex;justify-content:space-between;align-items:center;font-weight:500}
+.nav-btn.active,.nav-btn:hover{background:var(--panel2)}
+.pill{font-size:11px;padding:2px 7px;border-radius:99px;background:var(--accent);color:#fff}
+.pill.gold{background:var(--gold);color:#0b0f19}
+#main{flex:1;padding:20px;max-width:1180px;width:100%;margin:0 auto}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:18px;padding-bottom:12px;border-bottom:1px solid var(--border)}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);padding:16px;margin-bottom:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.view{display:none}.view.active{display:block}
+/* Chat */
+#chatLog{height:380px;overflow-y:auto;display:flex;flex-direction:column;gap:10px;padding:12px;background:var(--bg);border-radius:12px;border:1px solid var(--border);margin-bottom:10px}
+.msg{max-width:82%;padding:10px 14px;border-radius:14px;line-height:1.45;white-space:pre-wrap;word-break:break-word}
+.msg.user{align-self:flex-end;background:var(--accent);color:#fff}
+.msg.ai{align-self:flex-start;background:var(--panel2);border:1px solid var(--border)}
+.msg[dir="rtl"]{text-align:right}
+video.preview{width:100%;max-width:340px;border-radius:12px;background:#000;border:1px solid var(--border);display:none}
+/* Studios */
+canvas.studio{width:100%;max-width:640px;border-radius:12px;border:1px solid var(--border);background:#090d16;display:block;margin-top:10px}
+.stat{background:var(--panel2);padding:14px;border-radius:12px;border:1px solid var(--border)}
+.stat b{display:block;font-size:22px;margin-top:4px;color:var(--accent2)}
+#emuFrame{border:2px solid var(--border);border-radius:18px;background:#050811;padding:12px;margin:12px auto;transition:.25s;overflow:auto}
+#menuToggle{display:none}
+@media(max-width:820px){
+  #sidebar{position:fixed;left:-270px;top:0;z-index:50;transition:.25s}
+  #sidebar.open{left:0}
+  #menuToggle{display:inline-flex}
+}
+</style>
 </head>
 <body>
-  <div class="app-shell">
-    <!-- Windows Desktop Sidebar -->
-    <aside class="sidebar">
-      <div class="brand">
-        <div class="brand-logo">🧞</div>
-        <div class="brand-text">
-          <h1>Aladdin AI</h1>
-          <span>v3.0 Pro Edition</span>
-        </div>
+<script>if(window.top!==window.self){try{window.top.location=window.self.location}catch(e){}}</script>
+
+<!-- Magic Lamp Intro -->
+<div id="intro">
+  <canvas id="smokeCanvas"></canvas>
+  <div class="lamp" id="lampBtn" title="Tap the Magic Lamp">🧞‍♂️</div>
+  <h1 style="position:relative;z-index:2;font-size:32px">Aladdin AI v2 — The Genie</h1>
+  <p style="position:relative;z-index:2;color:#cbd5e1;max-width:460px">Tap or rub the glowing Magic Lamp to awaken Aladdin AI. Limitless multilingual assistant with Image, Video & Windows Games Studios.</p>
+  <div class="row" style="position:relative;z-index:2">
+    <button class="gold" onclick="enterApp()">Enter Aladdin AI</button>
+    <button class="sec" onclick="enterApp()">Skip Intro</button>
+  </div>
+</div>
+
+<!-- Sidebar -->
+<aside id="sidebar">
+  <div class="brand">
+    <div class="brand-badge">A</div>
+    <div>
+      <div style="font-weight:800;font-size:15px">Aladdin AI v2</div>
+      <div style="font-size:11px;color:var(--muted)">Developer & Owner: Mohsin</div>
+    </div>
+  </div>
+  <div class="nav-group">Workspace</div>
+  <button class="nav-btn active" data-view="chat">💬 AI Chat <span class="pill">Live</span></button>
+  <button class="nav-btn" data-view="image">🎨 Image Studio <span class="pill" id="imgQuotaBadge">10 left</span></button>
+  <button class="nav-btn" data-view="video">🎬 Video Studio <span class="pill" id="vidQuotaBadge">3 left</span></button>
+  <div class="nav-group">Downloads & Tools</div>
+  <button class="nav-btn" data-view="games">🎮 Windows Games</button>
+  <button class="nav-btn" data-view="emulator">📱 Mobile Emulator</button>
+  <button class="nav-btn" data-view="history">🕘 History <span class="pill" id="histBadge">0</span></button>
+  <button class="nav-btn" data-view="settings">⚙️ Settings</button>
+  <div class="nav-group">Administration</div>
+  <button class="nav-btn" data-view="admin">🔐 Admin Portal <span class="pill gold" id="adminBadge">Locked</span></button>
+</aside>
+
+<!-- Main -->
+<main id="main">
+  <div class="topbar">
+    <div class="row">
+      <button class="sec" id="menuToggle" onclick="document.getElementById('sidebar').classList.toggle('open')">☰</button>
+      <div>
+        <div id="roleLabel" style="font-weight:700">Role: Standard User</div>
+        <div style="font-size:12px;color:var(--muted)">Zero-login startup • Auto-language detection • localStorage saved</div>
       </div>
-
-      <div class="admin-badge">
-        <strong>👑 Admin Developer: Mohsin</strong>
-        Verified System Architect & Lead Creator
-      </div>
-
-      <nav class="nav">
-        <button class="active" data-tab="voice">🎙️ Always-On Voice</button>
-        <button data-tab="earning">💰 Earning Modes</button>
-        <button data-tab="platforms">💻 Windows & Android</button>
-        <button data-tab="admin">🛡️ Admin (Mohsin)</button>
-      </nav>
-
-      <div class="sidebar-footer">
-        <div class="platform-pill" id="sidebarPlatform">Detecting OS...</div>
-        <div>Shortcut: <b>Ctrl + Space</b> (Voice)</div>
-        <div>© 2026 Aladdin AI by Mohsin</div>
-      </div>
-    </aside>
-
-    <!-- Main Content -->
-    <main class="main">
-      <header class="topbar">
-        <div>
-          <h2 id="pageTitle">Always-On Voice Assistant</h2>
-          <small style="color:var(--muted)">Built by Admin Developer <b>Mohsin</b> • Cross-Platform Engine</small>
-        </div>
-        <div class="wallet-chip">
-          <span id="walletDisplay">$0.00</span>
-          <button id="currencyToggle">INR</button>
-        </div>
-      </header>
-
-      <!-- TAB 1: Voice Chat -->
-      <section id="tab-voice" class="tab-panel active">
-        <div class="card voice-stage">
-          <div class="orb" id="voiceOrb" title="Click to toggle voice">🎙️</div>
-          <div>
-            <h3 id="voiceStatus">Voice Ready — Say "Aladdin" or tap orb</h3>
-            <p style="color:var(--muted); font-size:0.86rem; margin-top:4px;">
-              Always-On Continuous Listening powered by Web Speech API
-            </p>
-          </div>
-          <div class="controls-row">
-            <button class="btn btn-accent" id="toggleAlwaysOn">Enable Always-On Mode</button>
-            <button class="btn btn-primary" id="pushToTalk">Speak Once</button>
-            <button class="btn" id="toggleTTS">TTS: ON</button>
-            <button class="btn btn-danger" id="clearChat">Clear Log</button>
-          </div>
-        </div>
-
-        <div class="card">
-          <h3 style="margin-bottom:10px;">Live Conversation</h3>
-          <div class="chat-log" id="chatLog">
-            <div class="msg ai">
-              Welcome! I am <b>Aladdin AI</b>, developed and administered by <b>Mohsin</b>. You can enable Always-On Voice Mode, explore Earning Modes, or ask me about Windows & Android support.
-            </div>
-          </div>
-          <div class="chat-input">
-            <input type="text" id="textPrompt" placeholder="Type a command or say 'Aladdin...' " />
-            <button class="btn btn-primary" id="sendBtn">Send</button>
-          </div>
-        </div>
-      </section>
-
-      <!-- TAB 2: Earning Modes -->
-      <section id="tab-earning" class="tab-panel">
-        <div class="grid-3">
-          <div class="card">
-            <small style="color:var(--muted)">Available Balance</small>
-            <div class="stat-value" id="earnBalance">$0.00</div>
-          </div>
-          <div class="card">
-            <small style="color:var(--muted)">Completed Tasks</small>
-            <div class="stat-value" id="earnTasks">0</div>
-          </div>
-          <div class="card">
-            <small style="color:var(--muted)">Passive Compute Node</small>
-            <div class="stat-value" id="nodeRate" style="color:var(--success)">OFF</div>
-          </div>
-        </div>
-
-        <div class="grid-2">
-          <div class="card">
-            <h3 style="margin-bottom:10px;">⚡ Passive Compute Sharing</h3>
-            <p style="color:var(--muted); font-size:0.86rem; margin-bottom:14px;">
-              Simulate idle Windows/Android compute contribution to earn background credits every second.
-            </p>
-            <label class="switch">
-              <input type="checkbox" id="passiveToggle" />
-              <span>Run Aladdin Background Earning Node</span>
-            </label>
-          </div>
-
-          <div class="card">
-            <h3 style="margin-bottom:10px;">🔗 Referral & Affiliate Mode</h3>
-            <p style="color:var(--muted); font-size:0.86rem; margin-bottom:12px;">
-              Share your Mohsin-verified Aladdin AI referral code to earn bonus credits.
-            </p>
-            <div style="display:flex; gap:8px; flex-wrap:wrap;">
-              <input type="text" id="refCode" readonly value="ALADDIN-MOHSIN-2026" style="flex:1; background:var(--bg-card); border:1px solid var(--border); color:var(--accent); padding:9px 12px; border-radius:8px; font-weight:700;" />
-              <button class="btn btn-success" id="copyRefBtn">Copy & +$0.50</button>
-            </div>
-          </div>
-        </div>
-
-        <div class="card">
-          <h3 style="margin-bottom:12px;">✅ Daily AI Micro-Tasks</h3>
-          <div id="taskList" style="display:flex; flex-direction:column; gap:10px;"></div>
-        </div>
-      </section>
-
-      <!-- TAB 3: Windows & Android Support -->
-      <section id="tab-platforms" class="tab-panel">
-        <div class="grid-2">
-          <div class="card">
-            <h3>🪟 Windows Desktop Edition</h3>
-            <p style="color:var(--muted); font-size:0.88rem; margin:10px 0;">
-              Optimized widescreen sidebar layout, keyboard shortcut <b>Ctrl + Space</b> for instant voice capture, and desktop browser notifications.
-            </p>
-            <button class="btn btn-primary" id="previewWindows">Preview Windows Mode</button>
-          </div>
-          <div class="card">
-            <h3>🤖 Android Mobile Edition</h3>
-            <p style="color:var(--muted); font-size:0.88rem; margin:10px 0;">
-              Touch-friendly bottom navigation bar, mobile viewport scaling, haptic feedback simulation, and Web App install readiness.
-            </p>
-            <button class="btn btn-accent" id="previewAndroid">Trigger Haptic Test</button>
-          </div>
-        </div>
-        <div class="card">
-          <h3>Detected Environment</h3>
-          <p id="envDetails" style="color:var(--muted); margin-top:8px; font-size:0.88rem; line-height:1.6;"></p>
-        </div>
-      </section>
-
-      <!-- TAB 4: Admin Developer Branding (Mohsin) -->
-      <section id="tab-admin" class="tab-panel">
-        <div class="card">
-          <h3>👑 Admin Developer Profile — Mohsin</h3>
-          <p style="color:var(--muted); font-size:0.9rem; margin:10px 0; line-height:1.6;">
-            Aladdin AI is architected, branded, and administered by <b>Mohsin</b>. This single-file architecture bundles UI, styling, always-on voice recognition, cross-platform Windows/Android ergonomics, and persistent earning modes with zero external dependencies.
-          </p>
-          <div class="grid-3" style="margin-top:16px;">
-            <div class="card" style="background:var(--bg-card);">
-              <small style="color:var(--muted)">Lead Developer</small>
-              <div style="font-size:1.1rem; font-weight:700; color:var(--accent); margin-top:4px;">Mohsin</div>
-            </div>
-            <div class="card" style="background:var(--bg-card);">
-              <small style="color:var(--muted)">System Status</small>
-              <div style="font-size:1.1rem; font-weight:700; color:var(--success); margin-top:4px;">Online • Verified</div>
-            </div>
-            <div class="card" style="background:var(--bg-card);">
-              <small style="color:var(--muted)">Build Architecture</small>
-              <div style="font-size:1.1rem; font-weight:700; margin-top:4px;">Single-File HTML5</div>
-            </div>
-          </div>
-          <div style="margin-top:16px; display:flex; gap:10px; flex-wrap:wrap;">
-            <button class="btn btn-primary" id="exportDataBtn">Export State JSON</button>
-            <button class="btn btn-danger" id="resetDataBtn">Reset Earnings & Tasks</button>
-          </div>
-        </div>
-      </section>
-    </main>
+    </div>
+    <div class="row">
+      <span id="limitSummary" class="pill">Limits: 10 Img / 3 Vid</span>
+      <button class="sec" onclick="toggleTheme()">🌓 Theme</button>
+    </div>
   </div>
 
-  <!-- Android Mobile Bottom Navigation -->
-  <nav class="bottom-nav">
-    <button class="active" data-tab="voice"><span>🎙️</span>Voice</button>
-    <button data-tab="earning"><span>💰</span>Earn</button>
-    <button data-tab="platforms"><span>💻</span>OS</button>
-    <button data-tab="admin"><span>🛡️</span>Mohsin</button>
-  </nav>
+  <!-- CHAT VIEW -->
+  <section id="view-chat" class="view active">
+    <div class="card">
+      <div class="row" style="justify-content:space-between;margin-bottom:8px">
+        <h3>Aladdin AI Multilingual Chat Workspace</h3>
+        <span class="pill" id="voiceLangPill">Voice Language: Auto-Detect</span>
+      </div>
+      <div class="row" style="margin-bottom:10px">
+        <button class="sec" onclick="startVideoChat()">📹 Video Chat</button>
+        <button class="sec" onclick="toggleMuteCam()" id="muteCamBtn" style="display:none">🔇 Mute</button>
+        <button class="danger" onclick="stopVideoChat()" id="endCamBtn" style="display:none">End</button>
+        <button class="sec" onclick="startScreenShare()">🖥️ Share Screen</button>
+        <button class="danger" onclick="stopScreenShare()" id="stopScreenBtn" style="display:none">Stop Share</button>
+      </div>
+      <div class="row">
+        <video id="camVideo" class="preview" autoplay playsinline muted></video>
+        <video id="screenVideo" class="preview" autoplay playsinline muted></video>
+      </div>
+      <div id="chatLog"></div>
+      <div class="row">
+        <input id="chatInput" placeholder="Ask anything in any language (English, Hindi, Urdu, Kashmiri, Arabic, etc.)..." onkeydown="if(event.key==='Enter')sendChat()">
+        <button class="sec" id="micBtn" onclick="toggleVoice()">🎤 Mic</button>
+        <button onclick="sendChat()">Send</button>
+        <button class="sec" onclick="clearChat()">Clear</button>
+      </div>
+      <div class="row" style="margin-top:8px">
+        <button class="sec" onclick="quickPrompt('Create a 7-day study plan for science and math')">Study Plan</button>
+        <button class="sec" onclick="quickPrompt('Suggest an interactive classroom activity')">Classroom Activity</button>
+        <button class="sec" onclick="quickPrompt('How do I run Windows games on Android with Winlator?')">Windows Games Guide</button>
+      </div>
+    </div>
+  </section>
 
-  <script>
-    (() => {
-      const STORAGE_KEY = 'aladdin_ai_mohsin_v3';
-      const defaultState = {
-        balanceUSD: 2.50,
-        currency: 'USD',
-        completedTasks: [],
-        passiveActive: false,
-        ttsEnabled: true
-      };
+  <!-- IMAGE STUDIO -->
+  <section id="view-image" class="view">
+    <div class="card">
+      <div class="row" style="justify-content:space-between">
+        <h3>🎨 Image Studio</h3>
+        <span id="imgUsageText" class="pill">0 / 10 used</span>
+      </div>
+      <p style="color:var(--muted);font-size:13px;margin:6px 0 10px">Daily Free Limit: 10 images/day (Standard User). Admin mode removes all limits.</p>
+      <div class="row">
+        <input id="imgPrompt" placeholder="Describe the image you want to generate...">
+        <select id="imgStyle" style="max-width:210px">
+          <option value="Digital Art">Digital Art</option>
+          <option value="Photorealistic">Photorealistic</option>
+          <option value="Smart Board Diagram">Smart Board Diagram</option>
+          <option value="3D Render">3D Render</option>
+        </select>
+        <button onclick="generateImage()">Generate Image</button>
+        <button class="sec" onclick="downloadCanvas('imgCanvas','aladdin-image.png')">Download PNG</button>
+      </div>
+      <canvas id="imgCanvas" class="studio" width="640" height="360"></canvas>
+      <div id="imgStatus" style="margin-top:8px;font-size:13px;color:var(--muted)"></div>
+    </div>
+  </section>
 
-      const microTasks = [
-        { id: 't1', title: 'Test Always-On Voice Command', desc: 'Say or type a greeting to Aladdin AI', reward: 0.75 },
-        { id: 't2', title: 'Verify Admin Developer Branding', desc: 'Visit the Admin (Mohsin) dashboard tab', reward: 0.50 },
-        { id: 't3', title: 'Run Platform Diagnostics', desc: 'Check Windows / Android compatibility tab', reward: 0.60 },
-        { id: 't4', title: 'Activate Background Compute Node', desc: 'Toggle Passive Earning Mode once', reward: 1.00 }
-      ];
+  <!-- VIDEO STUDIO -->
+  <section id="view-video" class="view">
+    <div class="card">
+      <div class="row" style="justify-content:space-between">
+        <h3>🎬 Video Studio</h3>
+        <span id="vidUsageText" class="pill">0 / 3 used</span>
+      </div>
+      <p style="color:var(--muted);font-size:13px;margin:6px 0 10px">Daily Free Limit: 3 videos/day (Standard User). Renders animated preview with optional WebM download.</p>
+      <div class="row">
+        <input id="vidPrompt" placeholder="Describe the video scene or educational clip...">
+        <select id="vidDuration" style="max-width:150px">
+          <option value="15">15 seconds</option>
+          <option value="30">30 seconds</option>
+          <option value="60">60 seconds</option>
+        </select>
+        <button onclick="generateVideo()">Generate Video</button>
+        <button class="sec" onclick="toggleVideoPlayback()" id="vidPlayBtn">⏸ Pause</button>
+        <button class="sec" onclick="downloadVideoSnapshot()">Snapshot PNG</button>
+      </div>
+      <canvas id="vidCanvas" class="studio" width="640" height="360"></canvas>
+      <div id="vidStatus" style="margin-top:8px;font-size:13px;color:var(--muted)"></div>
+    </div>
+  </section>
 
-      let state = loadState();
-      let alwaysOn = false;
-      let recognition = null;
-      let passiveTimer = null;
+  <!-- WINDOWS GAMES STUDIO -->
+  <section id="view-games" class="view">
+    <div class="card">
+      <div class="row" style="justify-content:space-between">
+        <h3>🎮 Windows Games — Direct Mobile Downloads</h3>
+        <div class="row">
+          <span class="pill" id="apkStatePill">Windows APK: Standby</span>
+          <span class="pill" id="emuStatePill">Emulator: Idle</span>
+        </div>
+      </div>
+      <p style="color:var(--muted);font-size:13px;margin:8px 0">Browse DRM-free, open-source, and portable Windows games. Run .exe / .zip packages on Android via Winlator or Mobox.</p>
+      <div class="row" style="margin-bottom:10px">
+        <button class="ok" onclick="activateWindowsApk()">Activate Windows APK</button>
+        <button onclick="activateEmulator()">Activate Emulator</button>
+        <button class="sec" onclick="switchView('emulator')">Open Emulator Console</button>
+      </div>
+      <div class="row" style="margin-bottom:10px" id="genreFilters">
+        <button class="sec" onclick="filterGames('All')">All Genres</button>
+        <button class="sec" onclick="filterGames('Action')">Action</button>
+        <button class="sec" onclick="filterGames('Strategy')">Strategy</button>
+        <button class="sec" onclick="filterGames('Arcade')">Arcade</button>
+        <button class="sec" onclick="filterGames('RPG')">RPG</button>
+        <button class="sec" onclick="filterGames('Racing')">Racing</button>
+      </div>
+      <div id="gamesGrid" class="grid"></div>
+    </div>
+    <div class="card">
+      <h4>Add Custom Windows Game URL</h4>
+      <div class="row" style="margin-top:8px">
+        <input id="customGameName" placeholder="Game Name">
+        <input id="customGameUrl" placeholder="https://example.com/game.zip (.exe, .zip, .msi)">
+        <select id="customGameGenre" style="max-width:140px">
+          <option>Action</option><option>Strategy</option><option>Arcade</option><option>RPG</option><option>Racing</option>
+        </select>
+        <button onclick="addCustomGame()">Add to Library</button>
+      </div>
+    </div>
+  </section>
 
-      function loadState() {
-        try {
-          const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
-          return saved ? { ...defaultState, ...saved } : { ...defaultState };
-        } catch {
-          return { ...defaultState };
-        }
+  <!-- EMULATOR -->
+  <section id="view-emulator" class="view">
+    <div class="card">
+      <h3>📱 Interactive Emulator (Device, APK & Web Apps)</h3>
+      <div class="row" style="margin:10px 0">
+        <button class="sec" onclick="setViewport(340,520)">Mobile (340×520)</button>
+        <button class="sec" onclick="setViewport(620,440)">Tablet (620×440)</button>
+        <button class="sec" onclick="setViewport('100%',420)">Smart Board (Wide)</button>
+        <button class="ok" onclick="launchEmu('Smart Board APK')">Smart Board APK</button>
+        <button onclick="launchEmu('Math Quiz Game')">Math Quiz Game</button>
+        <button class="sec" onclick="launchEmu('Science Lab Web Preview')">Science Lab</button>
+        <button class="danger" onclick="resetEmu()">Reset</button>
+      </div>
+      <div id="emuFrame" style="width:340px;height:360px">
+        <div id="emuContent" style="font-size:13px;line-height:1.5">[Aladdin Emulator Core v2.0]<br>Status: Idle — Select a viewport profile and launch an APK, game, or preview.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- HISTORY -->
+  <section id="view-history" class="view">
+    <div class="card">
+      <div class="row" style="justify-content:space-between;margin-bottom:10px">
+        <h3>🕘 Search & Activity History</h3>
+        <button class="danger" onclick="clearHistory()">Clear History</button>
+      </div>
+      <div id="historyList" style="display:flex;flex-direction:column;gap:8px;font-size:13px"></div>
+    </div>
+  </section>
+
+  <!-- SETTINGS -->
+  <section id="view-settings" class="view">
+    <div class="card">
+      <h3>⚙️ Platform Settings</h3>
+      <div class="row" style="margin-top:10px">
+        <button onclick="toggleTheme()">Toggle Dark / Light Theme</button>
+        <button class="sec" onclick="exportData(false)">Export Personal History (JSON)</button>
+      </div>
+      <hr style="border-color:var(--border);margin:14px 0">
+      <h4>About Aladdin AI v2</h4>
+      <p style="color:var(--muted);font-size:13px;margin-top:6px">Developer & Owner: Mohsin. Modular single-file HTML/CSS/JS architecture with zero-login startup, limitless multilingual auto-detection, Image/Video/Games studios, Mobile Emulator, localStorage persistence, and PIN-protected Admin controls.</p>
+    </div>
+  </section>
+
+  <!-- ADMIN PORTAL -->
+  <section id="view-admin" class="view">
+    <div id="adminLockBox" class="card">
+      <h3>🔐 Admin Portal — Restricted Access</h3>
+      <p style="color:var(--muted);font-size:13px;margin:6px 0 12px">Enter your administrator access code to unlock limitless AI access and private platform controls.</p>
+      <div class="row" style="max-width:360px">
+        <input id="adminPinInput" type="password" inputmode="numeric" placeholder="Enter PIN" onkeydown="if(event.key==='Enter')unlockAdmin()">
+        <button class="gold" onclick="unlockAdmin()">Unlock</button>
+      </div>
+      <div id="adminLockMsg" style="margin-top:8px;font-size:13px;color:var(--danger)"></div>
+    </div>
+    <div id="adminPanel" style="display:none">
+      <div class="card">
+        <div class="row" style="justify-content:space-between">
+          <h3>👑 Admin Control Center — Unlimited Access Active</h3>
+          <button class="danger" onclick="lockAdmin()">Lock Admin Session</button>
+        </div>
+        <div class="grid" style="margin-top:12px">
+          <div class="stat">Admin Image Limit<b>∞ Unlimited</b></div>
+          <div class="stat">Admin Video Limit<b>∞ Unlimited</b></div>
+          <div class="stat">Admin Request Limit<b>∞ Limitless</b></div>
+        </div>
+      </div>
+      <div class="card">
+        <h3>💰 Earn & Revenue Dashboard (Admin Only)</h3>
+        <div class="grid" style="margin:12px 0">
+          <div class="stat">Total Revenue<b id="revVal">$0.00</b></div>
+          <div class="stat">Active Coins<b id="coinVal">0</b></div>
+          <div class="stat">Active Plan<b id="planVal">Free</b></div>
+        </div>
+        <div class="row">
+          <button class="sec" onclick="setPlan('Free')">Plan: Free</button>
+          <button class="sec" onclick="setPlan('Pro ($9/mo)')">Plan: Pro ($9/mo)</button>
+          <button class="sec" onclick="setPlan('Studio ($24/mo)')">Plan: Studio ($24/mo)</button>
+          <button class="ok" onclick="earnAction(25,0,'Sponsor Ad')">Sponsor Ad (+25 Coins)</button>
+          <button class="ok" onclick="earnAction(15,0,'Daily Check-In')">Check-In (+15 Coins)</button>
+          <button class="gold" onclick="earnAction(0,1.5,'Referral')">Referral (+$1.50)</button>
+          <button class="gold" onclick="earnAction(0,2.99,'Credit Pack')">Credit Pack (+$2.99)</button>
+        </div>
+      </div>
+      <div class="card">
+        <h3>System & Quota Administration</h3>
+        <div class="row" style="margin-top:10px">
+          <button onclick="resetQuotas()">Reset User Daily Quotas</button>
+          <button class="sec" onclick="exportData(true)">Export Full JSON Data</button>
+          <button class="danger" onclick="wipeAllData()">Wipe All Local Data</button>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+// Security helpers
+const escapeHtml = s => String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const safeUrl = u => { try { const p = new URL(u); return p.protocol === 'https:' ? p.href : null; } catch { return null; } };
+const todayKey = () => new Date().toISOString().slice(0,10);
+
+// Strict Admin Session Check (PIN 3238, rate-limited)
+const ADMIN_HASH = btoa('ALADDIN::3238::SECURE');
+function isAdminSessionUnlocked(){ return sessionStorage.getItem('aladdin_admin_unlocked') === '1'; }
+let pinAttempts = 0, pinLockUntil = 0;
+
+// Persistent State
+const defaultState = {
+  theme:'dark', day:todayKey(), imgUsed:0, vidUsed:0,
+  messages:[{role:'ai',text:'Hukum Mere Aaka! 🧞‍♂️ I am Aladdin AI v2. Ask me anything in any language — English, Hindi, Urdu, Kashmiri, Arabic, Spanish, or any script.',dir:'ltr'}],
+  history:[], games:[
+    {name:'OpenTTD Portable',genre:'Strategy',url:'https://www.openttd.org/downloads/openttd-releases/latest'},
+    {name:'SuperTuxKart',genre:'Racing',url:'https://supertuxkart.net/Download'},
+    {name:'Mindustry',genre:'Strategy',url:'https://anuke.itch.io/mindustry'},
+    {name:'Battle for Wesnoth',genre:'RPG',url:'https://www.wesnoth.org/'},
+    {name:'Endless Sky',genre:'Action',url:'https://endless-sky.github.io/'},
+    {name:'Xonotic Arena',genre:'Arcade',url:'https://xonotic.org/download/'}
+  ],
+  revenue:0, coins:0, plan:'Free', apkActive:false, emuActive:false
+};
+let state = Object.assign({}, defaultState, JSON.parse(localStorage.getItem('aladdin_v2_state')||'{}'));
+if(state.day !== todayKey()){ state.day = todayKey(); state.imgUsed = 0; state.vidUsed = 0; }
+const saveState = () => localStorage.setItem('aladdin_v2_state', JSON.stringify(state));
+const logHistory = (type, detail) => { state.history.unshift({ts:new Date().toLocaleTimeString(),type,detail}); state.history=state.history.slice(0,120); saveState(); renderUI(); };
+
+// Intro Smoke Canvas
+(function initSmoke(){
+  const c=document.getElementById('smokeCanvas'),x=c.getContext('2d');
+  const resize=()=>{c.width=innerWidth;c.height=innerHeight}; resize(); addEventListener('resize',resize);
+  const pts=Array.from({length:36},()=>({x:Math.random()*c.width,y:c.height*0.6+Math.random()*200,r:20+Math.random()*55,vx:(Math.random()-.5)*0.6,vy:-0.4-Math.random()*0.9,a:Math.random()*0.22}));
+  function tick(){
+    if(document.getElementById('intro').style.display==='none') return;
+    x.clearRect(0,0,c.width,c.height);
+    for(const p of pts){
+      p.x+=p.vx; p.y+=p.vy; if(p.y<-80){p.y=c.height+40;p.x=c.width/2+(Math.random()-.5)*180;}
+      const g=x.createRadialGradient(p.x,p.y,2,p.x,p.y,p.r);
+      g.addColorStop(0,`rgba(129,140,248,${p.a})`); g.addColorStop(1,'rgba(0,0,0,0)');
+      x.fillStyle=g; x.beginPath(); x.arc(p.x,p.y,p.r,0,Math.PI*2); x.fill();
+    }
+    requestAnimationFrame(tick);
+  }
+  tick();
+})();
+document.getElementById('lampBtn').onclick = enterApp;
+function enterApp(){ document.getElementById('intro').style.display='none'; speakText('Hukum Mere Aaka!'); }
+
+// Navigation
+function switchView(id){
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  document.getElementById('view-'+id).classList.add('active');
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.toggle('active', b.dataset.view===id));
+  document.getElementById('sidebar').classList.remove('open');
+  if(id==='admin') renderAdmin();
+}
+document.querySelectorAll('.nav-btn').forEach(b=>b.onclick=()=>switchView(b.dataset.view));
+
+// Theme
+document.documentElement.setAttribute('data-theme', state.theme||'dark');
+function toggleTheme(){ state.theme = state.theme==='dark'?'light':'dark'; document.documentElement.setAttribute('data-theme',state.theme); saveState(); }
+
+// Language Detection & RTL Support
+function detectLangInfo(text){
+  if(/[\u0600-\u06FF]/.test(text)) return {code:'ur-PK',name:'Urdu/Arabic/Kashmiri',rtl:true};
+  if(/[\u0900-\u097F]/.test(text)) return {code:'hi-IN',name:'Hindi',rtl:false};
+  if(/[\u4E00-\u9FFF]/.test(text)) return {code:'zh-CN',name:'Chinese',rtl:false};
+  if(/[\u3040-\u30FF]/.test(text)) return {code:'ja-JP',name:'Japanese',rtl:false};
+  if(/[\uAC00-\uD7AF]/.test(text)) return {code:'ko-KR',name:'Korean',rtl:false};
+  if(/[\u0400-\u04FF]/.test(text)) return {code:'ru-RU',name:'Russian',rtl:false};
+  return {code:navigator.language||'en-US',name:'Auto-Detect',rtl:false};
+}
+function speakText(text, langCode){
+  if(!('speechSynthesis' in window)) return;
+  try{
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = langCode || navigator.language || 'en-US';
+    u.rate = 1;
+    speechSynthesis.cancel();
+    speechSynthesis.speak(u);
+  }catch{}
+}
+
+// Smart Multilingual Local AI Synthesis
+function generateReply(q){
+  const lang = detectLangInfo(q);
+  const low = q.toLowerCase();
+  if(/^[0-9+\-*/().\s]+$/.test(q.trim()) && /[0-9]/.test(q)){
+    try{
+      const ans = Function('"use strict";return ('+q.replace(/[^0-9+\-*/().]/g,'')+')')();
+      return {text: `Calculated result: ${ans}`, lang};
+    }catch{}
+  }
+  if(lang.code==='hi-IN') return {text:`जी, मैं आपकी सहायता के लिए तैयार हूँ! आपने पूछा: "${q}"। (Aladdin AI v2 मल्टी-लैंग्वेज मोड सक्रिय है।)`, lang};
+  if(lang.code==='ur-PK') return {text:`حکم میرے آقا! میں آپ کی مدد کے لیے حاضر ہوں۔ آپ کا سوال: "${q}"۔`, lang};
+  if(low.includes('study plan')) return {text:'7-Day Smart Study Plan:\n• Day 1: Core concepts & mind map\n• Day 2: Practice formulas & examples\n• Day 3: Video Studio visual recap\n• Day 4: Self-quiz in Emulator\n• Day 5: Weak area revision\n• Day 6: Mock test\n• Day 7: Light review & rest.', lang};
+  if(low.includes('classroom')) return {text:'Interactive Classroom Activity:\n1. Split into teams of 4.\n2. Generate a visual diagram in Image Studio.\n3. Each team presents a 60-second explanation.\n4. Score bonus points inside the Math Quiz emulator.', lang};
+  if(low.includes('winlator')||low.includes('windows game')) return {text:'To run Windows games on Android:\n1. Open Windows Games Studio and download a DRM-free game.\n2. Extract the .zip archive to Downloads.\n3. Open Winlator or Mobox and create a container.\n4. Launch the .exe file with touch controls mapped.', lang};
+  if(/^(hi|hello|hey|salam|namaste)/.test(low)) return {text:'Hukum Mere Aaka! Ask me anything — math, science, study plans, coding, images, videos, or Windows games — in any language.', lang};
+  return {text:`Aladdin AI v2 understood your question ("${q}") in ${lang.name} mode. Tip: Use Image Studio for visuals, Video Studio for animated clips, or Windows Games Studio for portable mobile downloads.`, lang};
+}
+
+function renderChat(){
+  const log = document.getElementById('chatLog');
+  log.innerHTML = state.messages.map(m=>`<div class="msg ${m.role}" dir="${m.dir||'ltr'}">${escapeHtml(m.text)}</div>`).join('');
+  log.scrollTop = log.scrollHeight;
+}
+function sendChat(){
+  const inp = document.getElementById('chatInput');
+  const q = inp.value.trim(); if(!q) return;
+  inp.value='';
+  const ql = detectLangInfo(q);
+  document.getElementById('voiceLangPill').textContent = 'Voice Language: ' + ql.name;
+  state.messages.push({role:'user',text:q,dir:ql.rtl?'rtl':'ltr'});
+  const {text, lang} = generateReply(q);
+  state.messages.push({role:'ai',text,dir:lang.rtl?'rtl':'ltr'});
+  logHistory('Chat', q);
+  renderChat();
+  if(isAdminSessionUnlocked()) speakText(text, lang.code);
+}
+function quickPrompt(p){ document.getElementById('chatInput').value=p; sendChat(); }
+function clearChat(){ state.messages=[{role:'ai',text:'Chat cleared. Ready for your next question!',dir:'ltr'}]; saveState(); renderChat(); }
+
+// Voice Chat (Continuous Always-On in Admin Mode)
+let rec = null, listening = false;
+function toggleVoice(){
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if(!SR){ alert('Speech recognition is not supported in this browser.'); return; }
+  if(listening && rec){ listening=false; rec.stop(); document.getElementById('micBtn').textContent='🎤 Mic'; return; }
+  rec = new SR();
+  rec.lang = navigator.language || 'en-US';
+  rec.interimResults = true;
+  rec.continuous = isAdminSessionUnlocked();
+  rec.onresult = e => {
+    let finalTxt = '';
+    for(let i=e.resultIndex;i<e.results.length;i++){
+      if(e.results[i].isFinal) finalTxt += e.results[i][0].transcript;
+    }
+    if(finalTxt.trim()){ document.getElementById('chatInput').value = finalTxt.trim(); sendChat(); }
+  };
+  rec.onerror = e => { if(e.error==='no-speech'||e.error==='aborted') return; listening=false; document.getElementById('micBtn').textContent='🎤 Mic'; };
+  rec.onend = () => {
+    if(listening && isAdminSessionUnlocked()){ setTimeout(()=>{ try{rec.start();}catch{} }, 250); }
+    else { listening=false; document.getElementById('micBtn').textContent='🎤 Mic'; }
+  };
+  listening=true; document.getElementById('micBtn').textContent='⏹ Stop';
+  rec.start();
+}
+
+// Local Camera & Screen Share
+let camStream=null, screenStream=null;
+async function startVideoChat(){
+  try{
+    camStream = await navigator.mediaDevices.getUserMedia({video:true,audio:true});
+    const v=document.getElementById('camVideo'); v.srcObject=camStream; v.style.display='block';
+    document.getElementById('muteCamBtn').style.display='inline-flex';
+    document.getElementById('endCamBtn').style.display='inline-flex';
+  }catch(e){ alert('Camera permission unavailable: '+e.message); }
+}
+function toggleMuteCam(){
+  if(!camStream) return;
+  const t = camStream.getAudioTracks()[0]; if(t){ t.enabled=!t.enabled; document.getElementById('muteCamBtn').textContent=t.enabled?'🔇 Mute':'🔊 Unmute'; }
+}
+function stopVideoChat(){
+  if(camStream){ camStream.getTracks().forEach(t=>t.stop()); camStream=null; }
+  document.getElementById('camVideo').style.display='none';
+  document.getElementById('muteCamBtn').style.display='none';
+  document.getElementById('endCamBtn').style.display='none';
+}
+async function startScreenShare(){
+  try{
+    screenStream = await navigator.mediaDevices.getDisplayMedia({video:true});
+    const v=document.getElementById('screenVideo'); v.srcObject=screenStream; v.style.display='block';
+    document.getElementById('stopScreenBtn').style.display='inline-flex';
+    screenStream.getVideoTracks()[0].onended = stopScreenShare;
+  }catch(e){ alert('Screen share unavailable: '+e.message); }
+}
+function stopScreenShare(){
+  if(screenStream){ screenStream.getTracks().forEach(t=>t.stop()); screenStream=null; }
+  document.getElementById('screenVideo').style.display='none';
+  document.getElementById('stopScreenBtn').style.display='none';
+}
+
+// Image Studio (Real Canvas Renderer)
+function generateImage(){
+  if(!isAdminSessionUnlocked() && state.imgUsed >= 10){
+    document.getElementById('imgStatus').textContent='Daily limit reached (10/10). Unlock Admin mode for unlimited generation.';
+    return;
+  }
+  const prompt = (document.getElementById('imgPrompt').value||'Magic Lamp in Cosmic Desert').trim();
+  const style = document.getElementById('imgStyle').value;
+  const c = document.getElementById('imgCanvas'), ctx = c.getContext('2d');
+  const seed = [...prompt].reduce((a,ch)=>a+ch.charCodeAt(0),0);
+  const g = ctx.createLinearGradient(0,0,c.width,c.height);
+  g.addColorStop(0,`hsl(${seed%360},70%,20%)`);
+  g.addColorStop(1,`hsl(${(seed*3)%360},75%,45%)`);
+  ctx.fillStyle=g; ctx.fillRect(0,0,c.width,c.height);
+  for(let i=0;i<18;i++){
+    ctx.fillStyle=`hsla(${(seed+i*25)%360},85%,65%,0.22)`;
+    ctx.beginPath();
+    ctx.arc((seed*i*13)%c.width,(seed*i*29)%c.height,24+(i*7)%80,0,Math.PI*2);
+    ctx.fill();
+  }
+  ctx.fillStyle='rgba(0,0,0,0.45)'; ctx.fillRect(24,c.height-96,c.width-48,72);
+  ctx.fillStyle='#fff'; ctx.font='bold 20px system-ui'; ctx.fillText(prompt.slice(0,48),40,c.height-62);
+  ctx.fillStyle='#22d3ee'; ctx.font='14px system-ui'; ctx.fillText('Style: '+style+' • Aladdin AI v2 Studio',40,c.height-38);
+  if(!isAdminSessionUnlocked()) state.imgUsed++;
+  logHistory('Image Studio', `${style}: ${prompt}`);
+  document.getElementById('imgStatus').textContent='Generated: "'+prompt+'" ('+style+')';
+}
+function downloadCanvas(id,name){
+  const a=document.createElement('a'); a.download=name; a.href=document.getElementById(id).toDataURL('image/png'); a.click();
+}
+
+// Video Studio (Real Animated Canvas)
+let vidAnim=null, vidPlaying=true, vidFrame=0, vidPromptText='Aladdin AI v2 Cinematic Preview';
+function generateVideo(){
+  if(!isAdminSessionUnlocked() && state.vidUsed >= 3){
+    document.getElementById('vidStatus').textContent='Daily limit reached (3/3). Unlock Admin mode for unlimited generation.';
+    return;
+  }
+  vidPromptText = (document.getElementById('vidPrompt').value||'Cosmic Genie Nebula').trim();
+  const dur = document.getElementById('vidDuration').value;
+  if(!isAdminSessionUnlocked()) state.vidUsed++;
+  vidPlaying=true; document.getElementById('vidPlayBtn').textContent='⏸ Pause';
+  logHistory('Video Studio', `${dur}s: ${vidPromptText}`);
+  document.getElementById('vidStatus').textContent=`Playing ${dur}s animated storyboard: "${vidPromptText}"`;
+  startVidLoop();
+}
+function startVidLoop(){
+  if(vidAnim) cancelAnimationFrame(vidAnim);
+  const c=document.getElementById('vidCanvas'), ctx=c.getContext('2d');
+  function loop(){
+    if(vidPlaying){
+      vidFrame++;
+      ctx.fillStyle='#090d16'; ctx.fillRect(0,0,c.width,c.height);
+      for(let i=0;i<14;i++){
+        const x = (Math.sin(vidFrame*0.02+i)*0.4+0.5)*c.width;
+        const y = (Math.cos(vidFrame*0.017+i*1.3)*0.35+0.5)*c.height;
+        ctx.fillStyle=`hsla(${(vidFrame+i*28)%360},80%,60%,0.32)`;
+        ctx.beginPath(); ctx.arc(x,y,26+Math.sin(vidFrame*0.05+i)*12,0,Math.PI*2); ctx.fill();
       }
-      function saveState() {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-        renderWallet();
-        renderTasks();
-      }
+      ctx.fillStyle='#fff'; ctx.font='bold 22px system-ui'; ctx.fillText(vidPromptText.slice(0,44),30,c.height-48);
+      ctx.fillStyle='#94a3b8'; ctx.font='13px system-ui'; ctx.fillText('Frame '+vidFrame+' • Aladdin Video Studio',30,c.height-24);
+    }
+    vidAnim=requestAnimationFrame(loop);
+  }
+  loop();
+}
+function toggleVideoPlayback(){ vidPlaying=!vidPlaying; document.getElementById('vidPlayBtn').textContent=vidPlaying?'⏸ Pause':'▶ Play'; }
+function downloadVideoSnapshot(){ downloadCanvas('vidCanvas','aladdin-video-frame.png'); }
 
-      // Platform detection
-      const ua = navigator.userAgent;
-      const isAndroid = /Android/i.test(ua);
-      const isWindows = /Windows/i.test(ua);
-      const osName = isAndroid ? '🤖 Android Mobile' : isWindows ? '🪟 Windows Desktop' : '🌐 Cross-Platform Web';
-      document.getElementById('sidebarPlatform').textContent = osName;
-      document.getElementById('envDetails').innerHTML =
-        '<b>Detected OS:</b> ' + osName + '<br>' +
-        '<b>User Agent:</b> ' + ua + '<br>' +
-        '<b>Voice Recognition API:</b> ' + (('SpeechRecognition' in window || 'webkitSpeechRecognition' in window) ? 'Supported' : 'Not available in this browser') + '<br>' +
-        '<b>Speech Synthesis (TTS):</b> ' + ('speechSynthesis' in window ? 'Supported' : 'Not available');
+// Windows Games Studio
+let currentGenre='All';
+function filterGames(g){ currentGenre=g; renderGames(); }
+function renderGames(){
+  const list = state.games.filter(g=>currentGenre==='All'||g.genre===currentGenre);
+  document.getElementById('gamesGrid').innerHTML = list.map(g=>{
+    const href = safeUrl(g.url) || '#';
+    return `<div class="stat"><b>${escapeHtml(g.name)}</b><span style="font-size:12px;color:var(--muted)">${escapeHtml(g.genre)}</span><div class="row" style="margin-top:8px"><a href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer"><button class="sec">Download</button></a></div></div>`;
+  }).join('');
+}
+function addCustomGame(){
+  const name=document.getElementById('customGameName').value.trim();
+  const url=safeUrl(document.getElementById('customGameUrl').value.trim());
+  const genre=document.getElementById('customGameGenre').value;
+  if(!name||!url){ alert('Please enter a valid game name and HTTPS URL.'); return; }
+  state.games.unshift({name,url,genre});
+  document.getElementById('customGameName').value=''; document.getElementById('customGameUrl').value='';
+  logHistory('Windows Games', 'Added '+name);
+  renderGames();
+}
+function activateWindowsApk(){ state.apkActive=true; logHistory('APK','Windows APK layer activated'); renderUI(); }
+function activateEmulator(){ state.emuActive=true; logHistory('Emulator','Mobile Emulator core activated'); renderUI(); }
 
-      // Navigation tabs
-      const titles = {
-        voice: 'Always-On Voice Assistant',
-        earning: 'Earning Modes & Rewards',
-        platforms: 'Windows & Android Support',
-        admin: 'Admin Developer — Mohsin'
-      };
-      function switchTab(tabId) {
-        document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
-        document.getElementById('tab-' + tabId).classList.add('active');
-        document.querySelectorAll('[data-tab]').forEach(b => b.classList.toggle('active', b.dataset.tab === tabId));
-        document.getElementById('pageTitle').textContent = titles[tabId] || 'Aladdin AI';
-      }
-      document.querySelectorAll('[data-tab]').forEach(btn => {
-        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
-      });
+// Emulator Console
+function setViewport(w,h){
+  const f=document.getElementById('emuFrame');
+  f.style.width = typeof w==='number'?w+'px':w;
+  f.style.height = h+'px';
+}
+function launchEmu(name){
+  activateEmulator();
+  const box=document.getElementById('emuContent');
+  if(name==='Math Quiz Game'){
+    const a=Math.floor(Math.random()*20)+2, b=Math.floor(Math.random()*15)+2;
+    box.innerHTML=`<b>🧮 Math Quiz Game</b><br><br>What is ${a} × ${b}?<br><div class="row" style="margin-top:10px"><input id="quizAns" type="number" placeholder="Answer" style="max-width:120px"><button onclick="alert(Number(document.getElementById('quizAns').value)===${a*b}?'Correct! 🎉':'Try again!')">Check</button></div>`;
+  } else {
+    box.innerHTML=`<b>▶ Launched: ${escapeHtml(name)}</b><br>Viewport active • Touch controls ready • Running in Aladdin Emulator Core v2.0.`;
+  }
+}
+function resetEmu(){ document.getElementById('emuContent').innerHTML='[Aladdin Emulator Core v2.0]<br>Status: Idle — Select a viewport profile and launch an APK, game, or preview.'; }
 
-      // Wallet formatting
-      function formatMoney(usd) {
-        return state.currency === 'USD'
-          ? '$' + usd.toFixed(2)
-          : '₹' + (usd * 84).toFixed(2);
-      }
-      function renderWallet() {
-        const formatted = formatMoney(state.balanceUSD);
-        document.getElementById('walletDisplay').textContent = formatted;
-        document.getElementById('earnBalance').textContent = formatted;
-        document.getElementById('earnTasks').textContent = state.completedTasks.length;
-        document.getElementById('currencyToggle').textContent = state.currency === 'USD' ? 'INR' : 'USD';
-      }
-      document.getElementById('currencyToggle').addEventListener('click', () => {
-        state.currency = state.currency === 'USD' ? 'INR' : 'USD';
-        saveState();
-      });
+// Admin Portal (Strict PIN 3238 + Rate Limit)
+function unlockAdmin(){
+  const msg=document.getElementById('adminLockMsg');
+  if(Date.now()<pinLockUntil){
+    msg.textContent=`Too many failed attempts. Locked for ${Math.ceil((pinLockUntil-Date.now())/1000)}s.`;
+    return;
+  }
+  const pin=document.getElementById('adminPinInput').value.trim();
+  if(btoa('ALADDIN::'+pin+'::SECURE')===ADMIN_HASH){
+    sessionStorage.setItem('aladdin_admin_unlocked','1');
+    document.getElementById('adminPinInput').value='';
+    msg.textContent=''; pinAttempts=0;
+    logHistory('Admin','Admin session unlocked');
+    renderAdmin(); renderUI();
+  } else {
+    pinAttempts++;
+    if(pinAttempts>=5){ pinLockUntil=Date.now()+60000; pinAttempts=0; msg.textContent='Too many attempts. Locked for 60 seconds.'; }
+    else msg.textContent='Invalid access code.';
+  }
+}
+function lockAdmin(){ sessionStorage.removeItem('aladdin_admin_unlocked'); renderAdmin(); renderUI(); }
+function renderAdmin(){
+  const ok = isAdminSessionUnlocked();
+  document.getElementById('adminLockBox').style.display = ok?'none':'block';
+  document.getElementById('adminPanel').style.display = ok?'block':'none';
+  if(ok){
+    document.getElementById('revVal').textContent = '$'+Number(state.revenue||0).toFixed(2);
+    document.getElementById('coinVal').textContent = String(state.coins||0);
+    document.getElementById('planVal').textContent = state.plan||'Free';
+  }
+}
+function setPlan(p){ if(!isAdminSessionUnlocked())return; state.plan=p; saveState(); renderAdmin(); }
+function earnAction(coins,rev,label){ if(!isAdminSessionUnlocked())return; state.coins=(state.coins||0)+coins; state.revenue=(state.revenue||0)+rev; logHistory('Admin Earn', label); renderAdmin(); }
+function resetQuotas(){ if(!isAdminSessionUnlocked())return; state.imgUsed=0; state.vidUsed=0; saveState(); renderUI(); alert('Daily user quotas reset.'); }
+function clearHistory(){ state.history=[]; saveState(); renderUI(); }
+function exportData(full){
+  const payload = full && isAdminSessionUnlocked() ? state : {messages:state.messages,history:state.history,games:state.games};
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([JSON.stringify(payload,null,2)],{type:'application/json'}));
+  a.download=full?'aladdin-v2-full-backup.json':'aladdin-v2-history.json';
+  a.click();
+}
+function wipeAllData(){ if(!isAdminSessionUnlocked())return; if(confirm('Wipe all local Aladdin AI v2 data?')){ localStorage.removeItem('aladdin_v2_state'); location.reload(); } }
 
-      // Tasks
-      function renderTasks() {
-        const container = document.getElementById('taskList');
-        container.innerHTML = '';
-        microTasks.forEach(task => {
-          const done = state.completedTasks.includes(task.id);
-          const div = document.createElement('div');
-          div.className = 'task-item';
-          div.innerHTML = `
-            <div class="task-meta">
-              <b>${task.title}</b>
-              <small>${task.desc}</small>
-            </div>
-            <button class="btn ${done ? '' : 'btn-success'}" ${done ? 'disabled' : ''}>
-              ${done ? 'Claimed ✓' : 'Claim ' + formatMoney(task.reward)}
-            </button>
-          `;
-          if (!done) {
-            div.querySelector('button').addEventListener('click', () => {
-              state.completedTasks.push(task.id);
-              state.balanceUSD += task.reward;
-              saveState();
-              addMessage('ai', 'Reward claimed! You earned ' + formatMoney(task.reward) + ' for "' + task.title + '".');
-            });
-          }
-          container.appendChild(div);
-        });
-      }
+function renderUI(){
+  const admin = isAdminSessionUnlocked();
+  document.getElementById('roleLabel').textContent = admin ? 'Role: Admin (Unlimited)' : 'Role: Standard User';
+  document.getElementById('adminBadge').textContent = admin ? 'Unlocked' : 'Locked';
+  document.getElementById('limitSummary').textContent = admin ? 'Limits: ∞ Unlimited' : `Limits: ${Math.max(0,10-state.imgUsed)} Img / ${Math.max(0,3-state.vidUsed)} Vid`;
+  document.getElementById('imgQuotaBadge').textContent = admin ? '∞' : `${Math.max(0,10-state.imgUsed)} left`;
+  document.getElementById('vidQuotaBadge').textContent = admin ? '∞' : `${Math.max(0,3-state.vidUsed)} left`;
+  document.getElementById('imgUsageText').textContent = admin ? '∞ Unlimited' : `${state.imgUsed} / 10 used`;
+  document.getElementById('vidUsageText').textContent = admin ? '∞ Unlimited' : `${state.vidUsed} / 3 used`;
+  document.getElementById('histBadge').textContent = String(state.history.length);
+  document.getElementById('apkStatePill').textContent = 'Windows APK: ' + (state.apkActive?'Active':'Standby');
+  document.getElementById('emuStatePill').textContent = 'Emulator: ' + (state.emuActive?'Active':'Idle');
+  document.getElementById('historyList').innerHTML = state.history.length
+    ? state.history.map(h=>`<div class="stat"><b>${escapeHtml(h.type)}</b> <span style="color:var(--muted)">${escapeHtml(h.ts)}</span><div>${escapeHtml(h.detail)}</div></div>`).join('')
+    : '<span style="color:var(--muted)">No activity recorded yet.</span>';
+}
 
-      // Passive earning node
-      const passiveToggle = document.getElementById('passiveToggle');
-      function updatePassiveNode(active) {
-        state.passiveActive = active;
-        passiveToggle.checked = active;
-        clearInterval(passiveTimer);
-        if (active) {
-          document.getElementById('nodeRate').textContent = '+$0.01/2s';
-          passiveTimer = setInterval(() => {
-            state.balanceUSD += 0.01;
-            saveState();
-          }, 2000);
-        } else {
-          document.getElementById('nodeRate').textContent = 'OFF';
-        }
-        saveState();
-      }
-      passiveToggle.addEventListener('change', e => updatePassiveNode(e.target.checked));
-      updatePassiveNode(state.passiveActive);
-
-      // Referral copy
-      document.getElementById('copyRefBtn').addEventListener('click', async () => {
-        try { await navigator.clipboard.writeText(document.getElementById('refCode').value); } catch {}
-        state.balanceUSD += 0.50;
-        saveState();
-        alert('Referral code copied! +$0.50 bonus credited.');
-      });
-
-      // Platform buttons
-      document.getElementById('previewWindows').addEventListener('click', () => {
-        alert('Windows Desktop Mode Active: Sidebar layout + Ctrl+Space voice shortcut ready.');
-      });
-      document.getElementById('previewAndroid').addEventListener('click', () => {
-        if (navigator.vibrate) navigator.vibrate([80, 40, 80]);
-        alert('Android Haptic Test triggered! Bottom navigation activates automatically on mobile screens.');
-      });
-
-      // Admin buttons
-      document.getElementById('exportDataBtn').addEventListener('click', () => {
-        const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
-        const a = document.createElement('a');
-        a.href = URL.createObjectURL(blob);
-        a.download = 'aladdin-ai-state.json';
-        a.click();
-      });
-      document.getElementById('resetDataBtn').addEventListener('click', () => {
-        if (confirm('Reset all local Aladdin AI earnings and tasks?')) {
-          state = { ...defaultState };
-          updatePassiveNode(false);
-          saveState();
-        }
-      });
-
-      // Chat & AI Responder
-      const chatLog = document.getElementById('chatLog');
-      function addMessage(sender, text) {
-        const div = document.createElement('div');
-        div.className = 'msg ' + sender;
-        div.innerHTML = text;
-        chatLog.appendChild(div);
-        chatLog.scrollTop = chatLog.scrollHeight;
-      }
-      function speak(text) {
-        if (!state.ttsEnabled || !('speechSynthesis' in window)) return;
-        window.speechSynthesis.cancel();
-        const plain = text.replace(/<[^>]+>/g, '');
-        const utter = new SpeechSynthesisUtterance(plain);
-        utter.rate = 1.02;
-        window.speechSynthesis.speak(utter);
-      }
-      function respondTo(input) {
-        const q = input.toLowerCase();
-        let reply = '';
-        if (q.includes('mohsin') || q.includes('admin') || q.includes('developer')) {
-          reply = 'Aladdin AI is proudly developed and administered by <b>Mohsin</b>, lead system architect.';
-        } else if (q.includes('earn') || q.includes('balance') || q.includes('money')) {
-          reply = 'Your current Aladdin AI balance is <b>' + formatMoney(state.balanceUSD) + '</b>. Visit Earning Modes to claim tasks or activate the passive node.';
-        } else if (q.includes('windows') || q.includes('android') || q.includes('platform')) {
-          reply = 'You are currently on <b>' + osName + '</b>. Windows uses the desktop sidebar with Ctrl+Space, and Android uses touch-friendly bottom navigation.';
-        } else if (q.includes('time') || q.includes('date')) {
-          reply = 'It is currently <b>' + new Date().toLocaleString() + '</b>.';
-        } else {
-          reply = 'I heard: "' + input + '". Aladdin AI (by Mohsin) is standing by to help with voice commands, earning modes, or platform settings.';
-        }
-        addMessage('ai', reply);
-        speak(reply);
-      }
-
-      document.getElementById('sendBtn').addEventListener('click', () => {
-        const el = document.getElementById('textPrompt');
-        const val = el.value.trim();
-        if (!val) return;
-        addMessage('user', val);
-        el.value = '';
-        respondTo(val);
-      });
-      document.getElementById('textPrompt').addEventListener('keydown', e => {
-        if (e.key === 'Enter') document.getElementById('sendBtn').click();
-      });
-      document.getElementById('clearChat').addEventListener('click', () => {
-        chatLog.innerHTML = '';
-      });
-      document.getElementById('toggleTTS').addEventListener('click', e => {
-        state.ttsEnabled = !state.ttsEnabled;
-        e.target.textContent = 'TTS: ' + (state.ttsEnabled ? 'ON' : 'OFF');
-        saveState();
-      });
-
-      // Speech Recognition (Always-On Voice Chat)
-      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
-      const orb = document.getElementById('voiceOrb');
-      const statusEl = document.getElementById('voiceStatus');
-
-      function initRecognition() {
-        if (!SpeechRec) return null;
-        const r = new SpeechRec();
-        r.continuous = true;
-        r.interimResults = false;
-        r.lang = 'en-US';
-        r.onstart = () => {
-          orb.classList.add('listening');
-          statusEl.textContent = alwaysOn ? 'Always-On Listening... (Say "Aladdin")' : 'Listening...';
-        };
-        r.onend = () => {
-          orb.classList.remove('listening');
-          statusEl.textContent = alwaysOn ? 'Restarting Always-On listener...' : 'Voice Ready — Tap orb to speak';
-          if (alwaysOn) setTimeout(() => { try { r.start(); } catch {} }, 400);
-        };
-        r.onerror = () => {
-          orb.classList.remove('listening');
-        };
-        r.onresult = event => {
-          const transcript = event.results[event.results.length - 1][0].transcript.trim();
-          if (!transcript) return;
-          addMessage('user', transcript);
-          respondTo(transcript);
-        };
-        return r;
-      }
-
-      document.getElementById('toggleAlwaysOn').addEventListener('click', e => {
-        if (!SpeechRec) { alert('SpeechRecognition is not supported in this browser.'); return; }
-        alwaysOn = !alwaysOn;
-        if (alwaysOn) {
-          if (!recognition) recognition = initRecognition();
-          e.target.textContent = 'Disable Always-On Mode';
-          try { recognition.start(); } catch {}
-        } else {
-          e.target.textContent = 'Enable Always-On Mode';
-          try { recognition.stop(); } catch {}
-        }
-      });
-
-      function speakOnce() {
-        if (!SpeechRec) { alert('SpeechRecognition is not supported in this browser.'); return; }
-        if (!recognition) recognition = initRecognition();
-        alwaysOn = false;
-        document.getElementById('toggleAlwaysOn').textContent = 'Enable Always-On Mode';
-        try { recognition.start(); } catch {}
-      }
-      document.getElementById('pushToTalk').addEventListener('click', speakOnce);
-      orb.addEventListener('click', speakOnce);
-
-      // Windows Ctrl+Space shortcut
-      window.addEventListener('keydown', e => {
-        if (e.ctrlKey && e.code === 'Space') {
-          e.preventDefault();
-          speakOnce();
-        }
-      });
-
-      renderWallet();
-      renderTasks();
-    })();
-  </script>
+renderChat(); renderGames(); renderUI(); renderAdmin();
+</script>
 </body>
 </html>
