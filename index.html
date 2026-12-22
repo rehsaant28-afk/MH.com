@@ -1,1109 +1,1890 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Aladdin AI v2</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0b0f19" />
+  <meta name="author" content="Mohsin - Developer & Owner" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob: https:; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; connect-src 'self' https:; object-src 'none'; base-uri 'self';" />
+  <meta http-equiv="X-Content-Type-Options" content="nosniff" />
+  <meta name="referrer" content="no-referrer" />
+  <title>Aladdin AI v2 — Smart Board, AI Studio & Windows Games</title>
   <style>
     :root {
-      --bg-main: #0f172a;
-      --bg-surface: #1e293b;
-      --bg-surface-hover: #334155;
-      --bg-input: #0b1120;
-      --border: #334155;
-      --text-primary: #f8fafc;
-      --text-secondary: #94a3b8;
-      --accent: #38bdf8;
-      --accent-hover: #0ea5e9;
-      --gold: #fbbf24;
-      --gold-dim: rgba(251, 191, 36, 0.14);
-      --danger: #f87171;
-      --success: #4ade80;
-      --radius: 12px;
-      --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --bg: #0b0f19;
+      --bg-panel: #131b2e;
+      --bg-card: #1a243d;
+      --text: #f3f6fc;
+      --muted: #94a3b8;
+      --accent: #f59e0b;
+      --accent-glow: rgba(245, 158, 11, 0.35);
+      --primary: #3b82f6;
+      --success: #10b981;
+      --danger: #ef4444;
+      --border: rgba(255, 255, 255, 0.08);
+      --radius: 14px;
+      --font: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif;
     }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
+    body.light {
+      --bg: #f4f6fb;
+      --bg-panel: #ffffff;
+      --bg-card: #eef2f9;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: rgba(15, 23, 42, 0.1);
     }
-
+    * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       font-family: var(--font);
-      background-color: var(--bg-main);
-      color: var(--text-primary);
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
       display: flex;
       flex-direction: column;
-      height: 100vh;
-      overflow: hidden;
     }
-
-    /* Header */
-    .app-header {
-      background-color: var(--bg-surface);
-      border-bottom: 1px solid var(--border);
-      padding: 12px 16px;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      z-index: 10;
+    .app-shell {
+      display: grid;
+      grid-template-columns: 260px 1fr;
+      min-height: 100vh;
     }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .brand-icon {
-      width: 34px;
-      height: 34px;
-      border-radius: 8px;
-      background: linear-gradient(135deg, var(--gold), #d97706);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-weight: 800;
-      color: #0f172a;
-      font-size: 1.1rem;
-    }
-
-    .brand h1 {
-      font-size: 1.15rem;
-      font-weight: 700;
-      letter-spacing: -0.02em;
-    }
-
-    .status-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 0.78rem;
-      color: var(--success);
-      background: rgba(74, 222, 128, 0.1);
-      border: 1px solid rgba(74, 222, 128, 0.25);
-      padding: 4px 10px;
-      border-radius: 999px;
-    }
-
-    .status-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background-color: var(--success);
-    }
-
-    .header-controls {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    .voice-lang-bar {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      background: var(--bg-input);
-      border: 1px solid var(--border);
-      padding: 5px 10px;
-      border-radius: 8px;
-      font-size: 0.85rem;
-      color: var(--text-secondary);
-    }
-
-    .voice-lang-bar select {
-      background: transparent;
-      color: var(--text-primary);
-      border: none;
-      font-size: 0.85rem;
-      font-weight: 600;
-      outline: none;
-      cursor: pointer;
-    }
-
-    .voice-lang-bar select option {
-      background: var(--bg-surface);
-      color: var(--text-primary);
-    }
-
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      padding: 8px 14px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background-color: var(--bg-surface);
-      color: var(--text-primary);
-      font-size: 0.85rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.05s ease;
-    }
-
-    .btn:hover {
-      background-color: var(--bg-surface-hover);
-    }
-
-    .btn:active {
-      transform: scale(0.98);
-    }
-
-    .btn-primary {
-      background-color: var(--accent);
-      border-color: var(--accent);
-      color: #0f172a;
-    }
-
-    .btn-primary:hover {
-      background-color: var(--accent-hover);
-    }
-
-    .btn-gold {
-      background-color: var(--gold-dim);
-      border-color: rgba(251, 191, 36, 0.4);
-      color: var(--gold);
-    }
-
-    .btn-gold:hover {
-      background-color: rgba(251, 191, 36, 0.24);
-    }
-
-    .btn-danger {
-      color: var(--danger);
-      border-color: rgba(248, 113, 113, 0.35);
-      background: rgba(248, 113, 113, 0.08);
-    }
-
-    .btn-danger:hover {
-      background: rgba(248, 113, 113, 0.18);
-    }
-
-    /* Permanent Promo Tip / System Banner */
-    .system-banner {
-      background: linear-gradient(90deg, rgba(251, 191, 36, 0.14), rgba(56, 189, 248, 0.12));
-      border-bottom: 1px solid var(--border);
-      padding: 8px 16px;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      font-size: 0.84rem;
-    }
-
-    .banner-text {
-      color: var(--text-primary);
-    }
-
-    .banner-text strong {
-      color: var(--gold);
-    }
-
-    .quota-badges {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    .quota-badge {
-      background: var(--bg-input);
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      padding: 3px 8px;
-      font-size: 0.78rem;
-      color: var(--text-secondary);
-    }
-
-    .quota-badge span {
-      color: var(--accent);
-      font-weight: 700;
-    }
-
-    /* Action Bar for Modals */
-    .action-toolbar {
-      background-color: #131c31;
-      border-bottom: 1px solid var(--border);
-      padding: 8px 16px;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      overflow-x: auto;
-      white-space: nowrap;
-    }
-
-    /* Main Chat Transcript */
-    .chat-main {
-      flex: 1;
-      overflow-y: auto;
-      padding: 18px 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-      max-width: 960px;
-      width: 100%;
-      margin: 0 auto;
-    }
-
-    .message-row {
-      display: flex;
-      flex-direction: column;
-      max-width: 82%;
-      gap: 4px;
-    }
-
-    .message-row.user {
-      align-self: flex-end;
-      align-items: flex-end;
-    }
-
-    .message-row.ai {
-      align-self: flex-start;
-      align-items: flex-start;
-    }
-
-    .message-sender {
-      font-size: 0.75rem;
-      color: var(--text-secondary);
-      padding: 0 4px;
-    }
-
-    .message-bubble {
-      padding: 12px 15px;
-      border-radius: var(--radius);
-      font-size: 0.94rem;
-      line-height: 1.5;
-      word-wrap: break-word;
-      white-space: pre-wrap;
-    }
-
-    .message-row.user .message-bubble {
-      background-color: var(--accent);
-      color: #0f172a;
-      font-weight: 500;
-      border-bottom-right-radius: 3px;
-    }
-
-    .message-row.ai .message-bubble {
-      background-color: var(--bg-surface);
-      border: 1px solid var(--border);
-      color: var(--text-primary);
-      border-bottom-left-radius: 3px;
-    }
-
-    .message-row.ai.loading .message-bubble {
-      color: var(--text-secondary);
-      font-style: italic;
-    }
-
-    .message-row.ai.error .message-bubble {
-      border-color: rgba(248, 113, 113, 0.5);
-      color: var(--danger);
-      background: rgba(248, 113, 113, 0.08);
-    }
-
-    .empty-state {
-      margin: auto;
-      text-align: center;
-      color: var(--text-secondary);
-      max-width: 460px;
-      padding: 20px;
-    }
-
-    .empty-state h2 {
-      color: var(--text-primary);
-      font-size: 1.25rem;
-      margin-bottom: 8px;
-    }
-
-    /* Bottom Composer */
-    .composer-footer {
-      background-color: var(--bg-surface);
-      border-top: 1px solid var(--border);
-      padding: 12px 16px;
-    }
-
-    .composer-inner {
-      max-width: 960px;
-      margin: 0 auto;
-      display: flex;
-      gap: 8px;
-      align-items: center;
-    }
-
-    .prompt-input {
-      flex: 1;
-      background-color: var(--bg-input);
-      border: 1px solid var(--border);
-      color: var(--text-primary);
-      border-radius: 10px;
-      padding: 11px 14px;
-      font-size: 0.95rem;
-      font-family: inherit;
-      outline: none;
-      transition: border-color 0.15s ease;
-    }
-
-    .prompt-input:focus {
-      border-color: var(--accent);
-    }
-
-    .voice-btn.recording {
-      background-color: rgba(248, 113, 113, 0.2);
-      border-color: var(--danger);
-      color: var(--danger);
-    }
-
-    /* Modals */
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(2, 6, 23, 0.78);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      z-index: 100;
-    }
-
-    .modal-backdrop.open {
-      display: flex;
-    }
-
-    .modal-card {
-      background-color: var(--bg-surface);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      width: 100%;
-      max-width: 480px;
-      max-height: 90vh;
-      overflow-y: auto;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
-    }
-
-    .modal-header {
-      padding: 16px 18px;
-      border-bottom: 1px solid var(--border);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-
-    .modal-header h3 {
-      font-size: 1.05rem;
-    }
-
-    .modal-close {
-      background: transparent;
-      border: none;
-      color: var(--text-secondary);
-      font-size: 1.4rem;
-      cursor: pointer;
-      line-height: 1;
-    }
-
-    .modal-close:hover {
-      color: var(--text-primary);
-    }
-
-    .modal-body {
+    .sidebar {
+      background: var(--bg-panel);
+      border-right: 1px solid var(--border);
       padding: 18px;
       display: flex;
       flex-direction: column;
-      gap: 14px;
-      font-size: 0.92rem;
-      color: var(--text-secondary);
-      line-height: 1.5;
+      gap: 16px;
     }
-
-    .modal-body strong {
-      color: var(--text-primary);
-    }
-
-    .field-group {
+    .brand {
       display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-
-    .field-group label {
-      font-size: 0.82rem;
-      font-weight: 600;
-      color: var(--text-primary);
-    }
-
-    .field-group input,
-    .field-group select {
-      background: var(--bg-input);
-      border: 1px solid var(--border);
-      color: var(--text-primary);
-      padding: 9px 12px;
-      border-radius: 8px;
-      font-size: 0.9rem;
-      outline: none;
-    }
-
-    .error-msg {
-      color: var(--danger);
-      font-size: 0.84rem;
-      min-height: 1.2em;
-    }
-
-    .success-msg {
-      color: var(--success);
-      font-size: 0.84rem;
-    }
-
-    .admin-panel-box {
-      background: var(--bg-input);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 14px;
-      display: flex;
-      flex-direction: column;
+      align-items: center;
       gap: 12px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
     }
-
-    .toggle-row {
+    .brand-logo {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 1.2rem;
+      box-shadow: 0 0 18px var(--accent-glow);
+      flex-shrink: 0;
+    }
+    .brand-text h1 { font-size: 1.05rem; font-weight: 700; }
+    .brand-text span { font-size: 0.72rem; color: var(--accent); font-weight: 600; }
+    .nav-group-label {
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      margin: 6px 0 4px 10px;
+    }
+    .nav { display: flex; flex-direction: column; gap: 4px; }
+    .nav button {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--muted);
+      text-align: left;
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 8px;
+      transition: all 0.18s ease;
+    }
+    .nav button:hover { background: rgba(148, 163, 184, 0.1); color: var(--text); }
+    .nav button.active {
+      background: rgba(59, 130, 246, 0.16);
+      color: var(--primary);
+      border-color: rgba(59, 130, 246, 0.35);
+    }
+    .badge {
+      font-size: 0.7rem;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--bg-card);
+      color: var(--muted);
+      font-weight: 600;
+    }
+    .badge.green { background: rgba(16, 185, 129, 0.16); color: var(--success); }
+    .badge.amber { background: rgba(245, 158, 11, 0.16); color: var(--accent); }
+    .sidebar-footer {
+      margin-top: auto;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      font-size: 0.75rem;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .main {
+      padding: 22px 24px 90px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      overflow-y: auto;
+      min-width: 0;
+    }
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .topbar h2 { font-size: 1.35rem; font-weight: 700; }
+    .topbar-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+    .tab-panel { display: none; flex-direction: column; gap: 16px; }
+    .tab-panel.active { display: flex; }
+    .card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+    }
+    .card h3 { font-size: 1.05rem; margin-bottom: 6px; }
+    .muted { color: var(--muted); font-size: 0.85rem; line-height: 1.45; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    input, select, textarea {
+      background: var(--bg-card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-family: inherit;
+      font-size: 0.9rem;
+      outline: none;
+    }
+    input:focus, select:focus, textarea:focus { border-color: var(--primary); }
+    .btn {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 9px 14px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.15s ease;
+    }
+    .btn:hover { opacity: 0.9; }
+    .btn.secondary { background: var(--bg-card); color: var(--text); border: 1px solid var(--border); }
+    .btn.success { background: var(--success); }
+    .btn.amber { background: var(--accent); color: #0f172a; }
+    .btn.danger { background: var(--danger); }
+    .chat-box {
+      min-height: 220px;
+      max-height: 360px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
       gap: 10px;
+      padding: 12px;
+      background: var(--bg-card);
+      border-radius: 12px;
+      border: 1px solid var(--border);
     }
-
-    .hidden {
-      display: none !important;
+    .msg {
+      padding: 10px 13px;
+      border-radius: 12px;
+      max-width: 85%;
+      font-size: 0.9rem;
+      line-height: 1.45;
+      white-space: pre-wrap;
     }
-
-    @media (max-width: 640px) {
-      .message-row {
-        max-width: 92%;
+    .msg.user { background: var(--primary); color: #fff; align-self: flex-end; }
+    .msg.bot { background: var(--bg-panel); border: 1px solid var(--border); align-self: flex-start; }
+    .stat-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+    }
+    .stat-card .label { font-size: 0.76rem; color: var(--muted); }
+    .stat-card .val { font-size: 1.35rem; font-weight: 700; margin-top: 4px; }
+    .emulator-frame {
+      margin: 0 auto;
+      background: #05080f;
+      color: #e2e8f0;
+      border: 2px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      width: 340px;
+      max-width: 100%;
+      min-height: 320px;
+      font-family: ui-monospace, SFMono-Regular, monospace;
+      font-size: 0.82rem;
+    }
+    .game-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .game-meta { display: flex; gap: 6px; flex-wrap: wrap; }
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: var(--bg-panel);
+      color: var(--text);
+      border: 1px solid var(--primary);
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 0.84rem;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.35);
+      display: none;
+      z-index: 999;
+    }
+    @media (max-width: 820px) {
+      .app-shell { grid-template-columns: 1fr; }
+      .sidebar {
+        border-right: none;
+        border-bottom: 1px solid var(--border);
+        padding: 14px;
       }
-      .composer-inner {
+      .nav { flex-direction: row; flex-wrap: wrap; }
+      .nav button { padding: 8px 10px; font-size: 0.82rem; }
+      .nav-group-label, .sidebar-footer { display: none; }
+      .main { padding: 14px 14px 80px; }
+    }
+  
+    /* Interactive Magic Lamp Intro Overlay */
+    #magic-lamp-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at center, #1f1647 0%, #09061a 75%);
+      color: #f8e7b0;
+      text-align: center;
+      padding: 24px;
+      transition: opacity 0.6s ease, visibility 0.6s ease;
+    }
+    #magic-lamp-overlay.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+    .lamp-stage {
+      position: relative;
+      width: 220px;
+      height: 220px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      margin-bottom: 18px;
+    }
+    .magic-lamp-btn {
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 0;
+      filter: drop-shadow(0 0 18px rgba(255, 200, 61, 0.55));
+      transition: transform 0.25s ease;
+    }
+    .magic-lamp-btn:hover { transform: scale(1.06); }
+    .magic-lamp-btn:active { transform: scale(0.96); }
+    .genie-smoke {
+      position: absolute;
+      bottom: 70px;
+      left: 50%;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(116, 224, 255, 0.85), rgba(56, 128, 255, 0.15) 70%, transparent);
+      transform: translateX(-50%) scale(0.2);
+      opacity: 0;
+      pointer-events: none;
+    }
+    #magic-lamp-overlay.awakened .genie-smoke {
+      animation: genieRise 1.2s ease-out forwards;
+    }
+    @keyframes genieRise {
+      0% { transform: translateX(-50%) translateY(0) scale(0.2); opacity: 0; }
+      40% { opacity: 0.9; }
+      100% { transform: translateX(-50%) translateY(-95px) scale(6); opacity: 0.15; }
+    }
+    .genie-emerge {
+      position: absolute;
+      bottom: 85px;
+      left: 50%;
+      transform: translateX(-50%) translateY(35px) scale(0.3);
+      opacity: 0;
+      transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.8s ease;
+      font-size: 64px;
+      filter: drop-shadow(0 0 24px rgba(100, 220, 255, 0.9));
+      pointer-events: none;
+    }
+    #magic-lamp-overlay.awakened .genie-emerge {
+      transform: translateX(-50%) translateY(-18px) scale(1);
+      opacity: 1;
+    }
+    .genie-quote {
+      font-size: 26px;
+      font-weight: 700;
+      color: #ffd86b;
+      margin: 6px 0 8px;
+      min-height: 36px;
+      text-shadow: 0 0 14px rgba(255, 200, 61, 0.45);
+    }
+    .genie-subtitle {
+      font-size: 14px;
+      color: #c7d2fe;
+      margin-bottom: 18px;
+      max-width: 340px;
+    }
+    .lamp-actions { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+    .lamp-cta {
+      background: linear-gradient(135deg, #f5b942, #d98a1c);
+      color: #160f02;
+      border: none;
+      border-radius: 999px;
+      padding: 10px 22px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .lamp-skip {
+      background: rgba(255, 255, 255, 0.1);
+      color: #e2e8f0;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      border-radius: 999px;
+      padding: 10px 18px;
+      cursor: pointer;
+    }
+
+  
+      /* Voice Auto-Detect, Video Chat & Screen Share */
+      .media-stage {
+        display: none;
+        gap: 10px;
         flex-wrap: wrap;
+        margin-bottom: 12px;
+        padding: 12px;
+        border-radius: 12px;
+        background: rgba(15, 23, 42, 0.55);
+        border: 1px solid rgba(148, 163, 184, 0.25);
       }
-      .prompt-input {
+      .media-stage.active { display: flex; }
+      .media-tile {
+        flex: 1 1 240px;
+        position: relative;
+        border-radius: 10px;
+        overflow: hidden;
+        background: #020617;
+        border: 1px solid rgba(148, 163, 184, 0.2);
+        min-height: 150px;
+        display: none;
+      }
+      .media-tile.active { display: block; }
+      .media-tile video {
         width: 100%;
-        flex: 1 1 100%;
+        height: 200px;
+        object-fit: cover;
+        display: block;
       }
-    }
-  </style>
+      .media-tile-label {
+        position: absolute;
+        top: 8px;
+        left: 8px;
+        padding: 3px 8px;
+        font-size: 11px;
+        border-radius: 999px;
+        background: rgba(2, 6, 23, 0.78);
+        color: #f8fafc;
+      }
+      .media-tile-controls {
+        position: absolute;
+        bottom: 8px;
+        right: 8px;
+        display: flex;
+        gap: 6px;
+      }
+      .btn.recording {
+        background: #dc2626 !important;
+        color: #fff !important;
+      }
+      .btn.media-active {
+        background: #2563eb !important;
+        color: #fff !important;
+      }
+      .lang-pill {
+        font-size: 11px;
+        padding: 2px 8px;
+        border-radius: 999px;
+        background: rgba(59, 130, 246, 0.16);
+        color: #93c5fd;
+        border: 1px solid rgba(59, 130, 246, 0.35);
+      }
+    </style>
 </head>
 <body>
 
-  <!-- Top Header Bar -->
-  <header class="app-header">
-    <div class="brand">
-      <div class="brand-icon">A</div>
+  <div id="magic-lamp-overlay" role="dialog" aria-label="Magic Lamp Intro">
+    <div class="lamp-stage">
+      <div class="genie-smoke"></div>
+      <div class="genie-emerge" aria-hidden="true">&#x1F9DE;&#x200D;&#x2642;&#xFE0F;</div>
+      <button id="btn-rub-lamp" class="magic-lamp-btn" title="Tap or rub the magic lamp to summon Aladdin">
+        <svg width="160" height="100" viewBox="0 0 160 100" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Magic Lamp">
+          <ellipse cx="80" cy="86" rx="34" ry="8" fill="#B87616"/>
+          <path d="M52 72C42 72 34 62 28 48L10 42C22 38 35 38 48 44C56 32 68 28 84 28C104 28 118 38 122 50L148 34C144 48 138 64 118 72C104 78 66 78 52 72Z" fill="#F4BC4A" stroke="#FFF1B8" stroke-width="2"/>
+          <ellipse cx="82" cy="28" rx="18" ry="6" fill="#FFD977" stroke="#FFF1B8" stroke-width="1.5"/>
+          <circle cx="82" cy="18" r="6" fill="#FFE79A"/>
+        </svg>
+      </button>
+    </div>
+    <div id="genie-name-label" style="font-size:13px;letter-spacing:0.12em;text-transform:uppercase;color:#7dd3fc;">Aladdin — The Genie</div>
+    <div id="genie-quote" class="genie-quote">Tap the Magic Lamp</div>
+    <div class="genie-subtitle">Rub or tap the glowing lamp to awaken Aladdin and enter the platform.</div>
+    <div class="lamp-actions">
+      <button id="btn-enter-app" class="lamp-cta" style="display:none;">Enter Aladdin AI</button>
+      <button id="btn-skip-lamp" class="lamp-skip">Skip Intro</button>
+    </div>
+  </div>
+
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-logo">A</div>
+        <div class="brand-text">
+          <h1>Aladdin AI v2</h1>
+          <span>Developer &amp; Owner: Mohsin</span>
+        </div>
+      </div>
+
       <div>
-        <h1>Aladdin AI v2</h1>
+        <div class="nav-group-label">Workspace</div>
+        <nav class="nav">
+          <button class="active" data-tab="chat">AI Chat <span class="badge green">Live</span></button>
+          <button data-tab="images">Image Studio <span class="badge" id="nav-img-left">10 left</span></button>
+          <button data-tab="videos">Video Studio <span class="badge" id="nav-vid-left">3 left</span></button>
+        </nav>
+
+        <div class="nav-group-label">Downloads &amp; Tools</div>
+        <nav class="nav">
+          <button data-tab="games">Windows Games <span class="badge amber">Mobile</span></button>
+          <button data-tab="emulator">Emulator <span class="badge">APK/Web</span></button>
+          <button data-tab="history">History <span class="badge" id="nav-hist-count">0</span></button>
+          <button data-tab="settings">Settings</button>
+        </nav>
+
+        <div class="nav-group-label">Administration</div>
+        <nav class="nav">
+          <button data-tab="admin">Admin Portal</button>
+        </nav>
       </div>
-      <div class="status-pill" id="statusPill">
-        <span class="status-dot"></span>
-        <span id="statusText">Online</span>
+
+      <div class="sidebar-footer">
+        <strong id="sidebar-role">Role: Standard User</strong>
+        <span>Zero-login startup • localStorage saved</span>
       </div>
-    </div>
+    </aside>
 
-    <div class="header-controls">
-      <div class="voice-lang-bar">
-        <label for="voiceLangSelect">Voice Language:</label>
-        <select id="voiceLangSelect" aria-label="Voice Language">
-          <option value="auto" selected>Auto</option>
-          <option value="en-US">English (US)</option>
-          <option value="en-IN">English (IN)</option>
-          <option value="hi-IN">Hindi (hi-IN)</option>
-          <option value="ur-PK">Urdu (ur-PK)</option>
-        </select>
-      </div>
-      <button type="button" class="btn btn-gold" id="openAdminBtn">Admin Portal</button>
-    </div>
-  </header>
-
-  <!-- Permanent Promo Tip / System Banner (Never injected into AI bubbles) -->
-  <section class="system-banner" id="systemBanner" aria-label="System Banner">
-    <div class="banner-text" id="bannerMessage">
-      <strong>System Tip:</strong> Loading daily status...
-    </div>
-    <div class="quota-badges">
-      <div class="quota-badge">Images left: <span id="imagesLeftBadge">10</span>/10</div>
-      <div class="quota-badge">Videos left: <span id="videosLeftBadge">3</span>/3</div>
-    </div>
-  </section>
-
-  <!-- Action Controls for Downloads & Activation -->
-  <nav class="action-toolbar" aria-label="Downloads and Tools">
-    <button type="button" class="btn" id="openApkBtn">Windows APK Download</button>
-    <button type="button" class="btn" id="openGameBtn">Windows Game Activation</button>
-    <button type="button" class="btn" id="openEmulatorBtn">Emulator Download</button>
-  </nav>
-
-  <!-- Main Chat Transcript Area -->
-  <main class="chat-main" id="chatTranscript" aria-live="polite">
-    <div class="empty-state" id="emptyState">
-      <h2>Ask Aladdin AI v2</h2>
-      <p>Type a prompt below for a direct answer. Try asking to <em>generate an image</em> or <em>create a video</em> to test daily quota tracking.</p>
-    </div>
-  </main>
-
-  <!-- Bottom Prompt Composer -->
-  <footer class="composer-footer">
-    <form class="composer-inner" id="chatForm" autocomplete="off">
-      <input
-        type="text"
-        id="promptInput"
-        class="prompt-input"
-        placeholder="Type your message to Aladdin AI v2..."
-        aria-label="Prompt input"
-      >
-      <button type="button" class="btn voice-btn" id="voiceToggleBtn" title="Toggle Voice Input">Mic</button>
-      <button type="submit" class="btn btn-primary" id="sendBtn">Send</button>
-      <button type="button" class="btn btn-danger" id="resetChatBtn" title="Reset conversation history">Reset Chat</button>
-    </form>
-  </footer>
-
-  <!-- Modal: Windows APK Download -->
-  <div class="modal-backdrop" id="apkModal" role="dialog" aria-modal="true" aria-labelledby="apkModalTitle">
-    <div class="modal-card">
-      <div class="modal-header">
-        <h3 id="apkModalTitle">Windows APK Download</h3>
-        <button type="button" class="modal-close" data-close="apkModal" aria-label="Close">&times;</button>
-      </div>
-      <div class="modal-body">
-        <p>Install the companion package to run Android APK builds smoothly alongside Aladdin AI v2 on Windows.</p>
-        <p><strong>Package:</strong> Aladdin-WSA-Companion-v2.0.apk (Offline Ready)</p>
-        <button type="button" class="btn btn-primary" id="triggerApkDownloadBtn">Start APK Download</button>
-        <div class="success-msg" id="apkStatusMsg"></div>
-      </div>
-    </div>
-  </div>
-
-  <!-- Modal: Windows Game Activation -->
-  <div class="modal-backdrop" id="gameModal" role="dialog" aria-modal="true" aria-labelledby="gameModalTitle">
-    <div class="modal-card">
-      <div class="modal-header">
-        <h3 id="gameModalTitle">Windows Game Activation</h3>
-        <button type="button" class="modal-close" data-close="gameModal" aria-label="Close">&times;</button>
-      </div>
-      <div class="modal-body">
-        <p>Enter a game activation key to enable performance mode and desktop shortcuts.</p>
-        <div class="field-group">
-          <label for="gameKeyInput">Activation Key</label>
-          <input type="text" id="gameKeyInput" placeholder="e.g., ALADDIN-WIN-2026">
+    <main class="main">
+      <header class="topbar">
+        <h2 id="page-title">AI Chat</h2>
+        <div class="topbar-actions">
+          <span class="pill" id="quota-pill">User Limits: 10 Img / 3 Vid</span>
+          <button class="btn secondary" id="btn-theme">Theme</button>
         </div>
-        <button type="button" class="btn btn-primary" id="activateGameBtn">Activate Game Mode</button>
-        <div class="error-msg" id="gameStatusMsg"></div>
-      </div>
-    </div>
-  </div>
+      </header>
 
-  <!-- Modal: Emulator Download -->
-  <div class="modal-backdrop" id="emulatorModal" role="dialog" aria-modal="true" aria-labelledby="emulatorModalTitle">
-    <div class="modal-card">
-      <div class="modal-header">
-        <h3 id="emulatorModalTitle">Emulator Download</h3>
-        <button type="button" class="modal-close" data-close="emulatorModal" aria-label="Close">&times;</button>
-      </div>
-      <div class="modal-body">
-        <p>Download a lightweight Windows emulator runtime configured for low-latency mobile apps.</p>
-        <div class="field-group">
-          <label for="emulatorArch">Select Architecture</label>
-          <select id="emulatorArch">
-            <option value="x64">Windows 64-bit (x64)</option>
-            <option value="arm64">Windows ARM64</option>
-          </select>
+      <!-- AI Chat -->
+      <section id="tab-chat" class="tab-panel active">
+        <div class="card">
+          <h3>Aladdin AI Chat Workspace</h3>
+          <p class="muted" style="margin-bottom:12px;">Zero-login startup. All messages and search history persist in localStorage. Admin mode removes all request and quota limits.</p>
+          <div class="row" style="margin-bottom:10px; justify-content:space-between; align-items:center;">
+            <span class="lang-pill" id="detected-lang-pill">Voice Language: Auto-Detect</span>
+            <div class="row" style="gap:6px;">
+              <button class="btn secondary" id="btn-video-chat" title="Start or stop video chat">Video Chat</button>
+              <button class="btn secondary" id="btn-screen-share" title="Start or stop screen sharing">Share Screen</button>
+            </div>
+          </div>
+          <div class="media-stage" id="media-stage">
+            <div class="media-tile" id="video-tile">
+              <video id="local-video" autoplay muted playsinline></video>
+              <span class="media-tile-label">Video Chat (Local Camera)</span>
+              <div class="media-tile-controls">
+                <button class="btn secondary" id="btn-toggle-cam" style="padding:4px 8px; font-size:11px;">Cam Off</button>
+                <button class="btn secondary" id="btn-toggle-audio" style="padding:4px 8px; font-size:11px;">Mute</button>
+                <button class="btn secondary" id="btn-end-video" style="padding:4px 8px; font-size:11px;">End</button>
+              </div>
+            </div>
+            <div class="media-tile" id="screen-tile">
+              <video id="screen-video" autoplay playsinline></video>
+              <span class="media-tile-label">Screen Share Live</span>
+              <div class="media-tile-controls">
+                <button class="btn secondary" id="btn-stop-screen" style="padding:4px 8px; font-size:11px;">Stop Share</button>
+              </div>
+            </div>
+          </div>
+          <div class="chat-box" id="chat-box"></div>
+          <div class="row" style="margin-top:12px;">
+            <input id="chat-input" type="text" placeholder="Ask Aladdin AI anything (any language)..." style="flex:1; min-width:200px;" />
+            <button class="btn secondary" id="btn-mic-chat" title="Voice chat (automatic language detection)">Mic</button>
+            <button class="btn" id="btn-send-chat">Send</button>
+            <button class="btn secondary" id="btn-clear-chat">Clear</button>
+          </div>
+          <div class="row" style="margin-top:10px;">
+            <button class="btn secondary" data-prompt="Create a 7-day study plan for exams">Study Plan</button>
+            <button class="btn secondary" data-prompt="Suggest an interactive classroom activity">Classroom Activity</button>
+            <button class="btn secondary" data-prompt="How do I run Windows games on mobile?">Windows Games Guide</button>
+          </div>
         </div>
-        <button type="button" class="btn btn-primary" id="triggerEmulatorDownloadBtn">Download Emulator</button>
-        <div class="success-msg" id="emulatorStatusMsg"></div>
-      </div>
-    </div>
-  </div>
+      </section>
 
-  <!-- Modal: Admin Portal (PIN Protected) -->
-  <div class="modal-backdrop" id="adminModal" role="dialog" aria-modal="true" aria-labelledby="adminModalTitle">
-    <div class="modal-card">
-      <div class="modal-header">
-        <h3 id="adminModalTitle">Aladdin Admin Portal</h3>
-        <button type="button" class="modal-close" data-close="adminModal" aria-label="Close">&times;</button>
-      </div>
-      <div class="modal-body">
-        <!-- Auth Gate -->
-        <form id="adminAuthForm">
-          <div class="field-group">
-            <label for="adminPinInput">Enter Admin PIN</label>
-            <input type="password" id="adminPinInput" inputmode="numeric" placeholder="Enter PIN" autocomplete="off">
+      <!-- Image Studio -->
+      <section id="tab-images" class="tab-panel">
+        <div class="card">
+          <h3>Image Studio</h3>
+          <p class="muted" id="img-limit-desc">Daily Free Limit: 10 images/day (Standard User).</p>
+          <div class="row" style="margin:12px 0;">
+            <span class="pill" id="img-used-pill">0 / 10 used</span>
           </div>
-          <div class="error-msg" id="adminAuthError"></div>
-          <button type="submit" class="btn btn-gold" style="margin-top: 8px; width: 100%;">Unlock Admin Portal</button>
-        </form>
-
-        <!-- Unlocked Controls -->
-        <div id="adminControls" class="hidden">
-          <div class="admin-panel-box">
-            <div class="toggle-row">
-              <strong>Admin Voice Mode (STT / TTS)</strong>
-              <input type="checkbox" id="adminVoiceToggle">
-            </div>
-            <p style="font-size: 0.82rem;">Enables bidirectional voice mode and triggers the <em>"Hukum Mere Aaka"</em> greeting.</p>
+          <div class="row">
+            <input id="img-prompt" type="text" placeholder="Describe the image to generate..." style="flex:1; min-width:200px;" />
+            <select id="img-style">
+              <option>Digital Art</option>
+              <option>Photorealistic</option>
+              <option>Smart Board Diagram</option>
+              <option>3D Render</option>
+            </select>
+            <button class="btn" id="btn-gen-img">Generate Image</button>
           </div>
-
-          <div class="admin-panel-box" style="margin-top: 10px;">
-            <div class="field-group">
-              <label for="workerEndpointInput">System / Worker Endpoint</label>
-              <input type="text" id="workerEndpointInput" value="local-simulated-worker">
-            </div>
-            <div class="field-group">
-              <label for="bannerNoteInput">Permanent Banner Notice</label>
-              <input type="text" id="bannerNoteInput" placeholder="Update top system banner...">
-            </div>
-            <button type="button" class="btn btn-primary" id="saveAdminSettingsBtn">Save Settings</button>
-            <div class="success-msg" id="adminSettingsMsg"></div>
-          </div>
-
-          <div class="admin-panel-box" style="margin-top: 10px;">
-            <strong>Local Quota State</strong>
-            <p id="adminQuotaSummary" style="font-size: 0.84rem;"></p>
-            <button type="button" class="btn btn-danger" id="resetQuotaBtn">Reset Daily Quotas</button>
-          </div>
-
-          <button type="button" class="btn" id="lockAdminBtn" style="margin-top: 12px; width: 100%;">Lock Admin Portal</button>
+          <div id="img-output" style="margin-top:14px;"></div>
         </div>
-      </div>
-    </div>
+      </section>
+
+      <!-- Video Studio -->
+      <section id="tab-videos" class="tab-panel">
+        <div class="card">
+          <h3>Video Studio</h3>
+          <p class="muted" id="vid-limit-desc">Daily Free Limit: 3 videos/day (Standard User).</p>
+          <div class="row" style="margin:12px 0;">
+            <span class="pill" id="vid-used-pill">0 / 3 used</span>
+          </div>
+          <div class="row">
+            <input id="vid-prompt" type="text" placeholder="Describe the video scene..." style="flex:1; min-width:200px;" />
+            <select id="vid-duration">
+              <option>15 seconds</option>
+              <option>30 seconds</option>
+              <option>60 seconds</option>
+            </select>
+            <button class="btn" id="btn-gen-vid">Generate Video</button>
+          </div>
+          <div id="vid-output" style="margin-top:14px;"></div>
+        </div>
+      </section>
+
+      <!-- Windows Games for Mobile -->
+      <section id="tab-games" class="tab-panel">
+        <div class="card">
+          <div class="topbar" style="margin-bottom:8px; flex-wrap:wrap; gap:8px;">
+            <h3>Windows Games — Direct Mobile Downloads</h3>
+            <div class="row">
+              <span class="pill" id="games-apk-status">Windows APK: Standby</span>
+              <span class="pill" id="games-emu-status">Emulator: Idle</span>
+            </div>
+          </div>
+          <p class="muted" style="margin-bottom:12px;">Browse and download DRM-free, open-source, and portable Windows games directly on your phone. Run downloaded <code>.exe</code> / <code>.zip</code> packages on Android using a Windows compatibility layer such as Winlator or Mobox.</p>
+          <div class="row" style="margin-bottom:14px; flex-wrap:wrap; gap:8px;">
+            <button class="btn amber" id="btn-games-activate-apk">Activate Windows APK</button>
+            <button class="btn" id="btn-games-activate-emu">Activate Emulator</button>
+            <button class="btn secondary" id="btn-games-open-emu">Open Emulator Console</button>
+          </div>
+          <div class="row" style="margin-bottom:14px;">
+            <input id="game-search" type="text" placeholder="Search Windows games..." style="flex:1; min-width:180px;" />
+            <select id="game-genre">
+              <option value="all">All Genres</option>
+              <option value="Action">Action</option>
+              <option value="Strategy">Strategy</option>
+              <option value="Arcade">Arcade</option>
+              <option value="RPG">RPG</option>
+              <option value="Racing">Racing</option>
+            </select>
+          </div>
+          <div class="grid-3" id="games-grid"></div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <h3>Add Custom Windows Game URL</h3>
+            <p class="muted" style="margin-bottom:10px;">Paste a direct HTTPS link to a Windows installer or portable archive (<code>.exe</code>, <code>.zip</code>, <code>.msi</code>) to save it in your mobile library and download anytime.</p>
+            <div class="row" style="flex-direction:column; align-items:stretch;">
+              <input id="custom-game-title" type="text" placeholder="Game Title (e.g., My Portable Game)" />
+              <input id="custom-game-url" type="url" placeholder="https://example.com/game-setup.zip" />
+              <div class="row">
+                <select id="custom-game-genre" style="flex:1;">
+                  <option value="Action">Action</option>
+                  <option value="Strategy">Strategy</option>
+                  <option value="Arcade">Arcade</option>
+                  <option value="RPG">RPG</option>
+                  <option value="Racing">Racing</option>
+                </select>
+                <input id="custom-game-size" type="text" placeholder="Size (e.g., 45 MB)" style="flex:1;" />
+              </div>
+              <button class="btn amber" id="btn-add-game">Add to Library &amp; Download</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>How to Play on Mobile</h3>
+            <p class="muted" style="margin-bottom:8px;">1. Tap <strong>Download</strong> on any Windows game card above.</p>
+            <p class="muted" style="margin-bottom:8px;">2. Save the file to your phone's <strong>Downloads</strong> folder (extract <code>.zip</code> files if needed).</p>
+            <p class="muted" style="margin-bottom:8px;">3. Open a Windows emulator on Android (e.g., <strong>Winlator</strong> / <strong>Box64</strong>) and create a container.</p>
+            <p class="muted">4. Launch the game's <code>.exe</code> from inside the container with touch controls mapped.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Emulator -->
+      <section id="tab-emulator" class="tab-panel">
+        <div class="card">
+          <div class="topbar" style="margin-bottom:8px; flex-wrap:wrap; gap:8px;">
+            <h3>Interactive Emulator (Device, APK &amp; Web Apps)</h3>
+            <div class="row">
+              <span class="pill" id="emu-apk-status">Windows APK: Standby</span>
+              <span class="pill" id="emu-core-status">Emulator: Idle</span>
+            </div>
+          </div>
+          <p class="muted" style="margin-bottom:12px;">Test responsive layouts, launch simulated Android APK &amp; Mini-Game profiles, or preview custom HTML snippets directly inside Aladdin AI.</p>
+          <div class="row" style="margin-bottom:12px; flex-wrap:wrap; gap:8px;">
+            <button class="btn amber" id="btn-emu-activate-apk">Activate Windows APK</button>
+            <button class="btn" id="btn-emu-activate-core">Activate Emulator</button>
+          </div>
+          <div class="row" style="margin-bottom:12px;">
+            <button class="btn secondary" data-vp="340">Mobile (340×520)</button>
+            <button class="btn secondary" data-vp="620">Tablet (620×440)</button>
+            <button class="btn secondary" data-vp="100%">Smart Board (Wide)</button>
+            <button class="btn secondary" id="btn-emu-reset">Reset Console</button>
+          </div>
+          <div class="row" style="margin-bottom:12px;">
+            <button class="btn" data-launch="Smart Board APK">Smart Board APK</button>
+            <button class="btn" data-launch="Math Quiz Game">Math Quiz Game</button>
+            <button class="btn" data-launch="Science Lab Web Preview">Science Lab Web Preview</button>
+          </div>
+          <div class="emulator-frame" id="emu-screen">
+            <div>[Aladdin Emulator Core v2.0]</div>
+            <div>Status: Idle — Select a viewport profile and launch an APK, game, or command.</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- History -->
+      <section id="tab-history" class="tab-panel">
+        <div class="card">
+          <div class="topbar" style="margin-bottom:12px;">
+            <h3>Search &amp; Activity History</h3>
+            <button class="btn secondary" id="btn-clear-hist">Clear History</button>
+          </div>
+          <div id="hist-list" class="muted">No activity recorded yet.</div>
+        </div>
+      </section>
+
+      <!-- Settings -->
+      <section id="tab-settings" class="tab-panel">
+        <div class="card">
+          <h3>Platform Settings</h3>
+          <p class="muted" style="margin-bottom:12px;">Preferences are saved automatically in your browser.</p>
+          <div class="row">
+            <button class="btn" id="btn-settings-theme">Toggle Dark / Light Theme</button>
+            <button class="btn secondary" id="btn-export-user">Export Personal History (JSON)</button>
+          </div>
+        </div>
+        <div class="card">
+          <h3>About Aladdin AI v2</h3>
+          <p class="muted">Developer &amp; Owner: Mohsin. Modular single-file HTML/CSS/JS architecture with zero-login startup, Windows Games mobile download hub, dedicated Emulator runtime, localStorage persistence, and restricted Admin-only Earn &amp; Revenue controls.</p>
+        </div>
+      </section>
+
+      <!-- Admin Portal -->
+      <section id="tab-admin" class="tab-panel">
+        <div class="card" id="admin-lock-card">
+          <h3>Admin Portal — Restricted Access</h3>
+          <p class="muted" style="margin-bottom:12px;">Enter your administrator credentials to unlock limitless access and private platform controls.</p>
+          <div class="row">
+            <input id="admin-pass" type="password" inputmode="numeric" autocomplete="off" placeholder="Enter access code" />
+            <button class="btn amber" id="btn-unlock-admin">Unlock</button>
+          </div>
+          <p id="admin-error" style="color:var(--danger); font-size:0.82rem; margin-top:8px; display:none;">Invalid access code.</p>
+        </div>
+
+        <div id="admin-panel" style="display:none; flex-direction:column; gap:16px;">
+          <div class="card">
+            <div class="topbar">
+              <div>
+                <h3>Admin Control Center — Unlimited Access Active</h3>
+                <p class="muted">All daily quotas, image limits, video limits, and request limits are completely removed while Admin mode is active.</p>
+              </div>
+              <button class="btn danger" id="btn-lock-admin">Lock Admin Session</button>
+            </div>
+            <div class="grid-3" style="margin-top:14px;">
+              <div class="stat-card"><div class="label">Admin Image Limit</div><div class="val">∞ Unlimited</div></div>
+              <div class="stat-card"><div class="label">Admin Video Limit</div><div class="val">∞ Unlimited</div></div>
+              <div class="stat-card"><div class="label">Admin Request Limit</div><div class="val">∞ Limitless</div></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>Earn &amp; Revenue Dashboard (Admin Only)</h3>
+            <p class="muted" style="margin-bottom:12px;">All monetization, plans, sponsor ads, check-ins, referrals, and credit packs are hidden from public view and accessible only inside this Admin Portal.</p>
+            <div class="grid-3" style="margin-bottom:14px;">
+              <div class="stat-card"><div class="label">Total Revenue</div><div class="val" id="adm-rev">$0.00</div></div>
+              <div class="stat-card"><div class="label">Active Coins</div><div class="val" id="adm-coins">0</div></div>
+              <div class="stat-card"><div class="label">Active Plan</div><div class="val" id="adm-plan">Free</div></div>
+            </div>
+            <div class="row">
+              <button class="btn secondary" data-plan="Free">Set Plan: Free</button>
+              <button class="btn secondary" data-plan="Pro ($9/mo)">Set Plan: Pro ($9/mo)</button>
+              <button class="btn secondary" data-plan="Studio ($24/mo)">Set Plan: Studio ($24/mo)</button>
+              <button class="btn success" id="btn-ad-bonus">Sponsor Ad (+25 Coins)</button>
+              <button class="btn success" id="btn-checkin">Check-In (+15 Coins)</button>
+              <button class="btn amber" id="btn-referral">Referral (+$1.50)</button>
+              <button class="btn amber" id="btn-credit-pack">Credit Pack (+$2.99)</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>System &amp; Quota Administration</h3>
+            <div class="row" style="margin-top:10px;">
+              <button class="btn" id="btn-reset-quotas">Reset User Daily Quotas</button>
+              <button class="btn secondary" id="btn-export-full">Export Full JSON Data</button>
+              <button class="btn danger" id="btn-wipe-all">Wipe All Local Data</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
   </div>
+
+  <div class="toast" id="toast"></div>
 
   <script>
     (function () {
-      "use strict";
+      const STORAGE_KEY = "aladdin_ai_v2_state";
+      const ADMIN_KEY_HASH = "cbb16133";
 
-      const ADMIN_PIN = "3238";
-      const DAILY_LIMIT_IMAGES = 10;
-      const DAILY_LIMIT_VIDEOS = 3;
-      const QUOTA_STORAGE_KEY = "aladdin_ai_v2_quotas";
-      const SETTINGS_STORAGE_KEY = "aladdin_ai_v2_settings";
-
-      const state = {
-        adminUnlocked: false,
-        adminVoiceMode: false,
-        isListening: false,
-        recognition: null,
-        quotas: { date: "", imagesUsed: 0, videosUsed: 0 },
-        settings: {
-          workerEndpoint: "local-simulated-worker",
-          bannerTip: "Direct reply mode active. Daily limits reset automatically each calendar day."
+      function hashCode(str) {
+        let h = 2166136261 >>> 0;
+        for (let i = 0; i < str.length; i++) {
+          h ^= str.charCodeAt(i);
+          h = Math.imul(h, 16777619) >>> 0;
         }
-      };
-
-      const el = {
-        bannerMessage: document.getElementById("bannerMessage"),
-        imagesLeftBadge: document.getElementById("imagesLeftBadge"),
-        videosLeftBadge: document.getElementById("videosLeftBadge"),
-        voiceLangSelect: document.getElementById("voiceLangSelect"),
-        statusText: document.getElementById("statusText"),
-        chatTranscript: document.getElementById("chatTranscript"),
-        emptyState: document.getElementById("emptyState"),
-        chatForm: document.getElementById("chatForm"),
-        promptInput: document.getElementById("promptInput"),
-        voiceToggleBtn: document.getElementById("voiceToggleBtn"),
-        sendBtn: document.getElementById("sendBtn"),
-        resetChatBtn: document.getElementById("resetChatBtn"),
-        openAdminBtn: document.getElementById("openAdminBtn"),
-        openApkBtn: document.getElementById("openApkBtn"),
-        openGameBtn: document.getElementById("openGameBtn"),
-        openEmulatorBtn: document.getElementById("openEmulatorBtn"),
-        adminAuthForm: document.getElementById("adminAuthForm"),
-        adminPinInput: document.getElementById("adminPinInput"),
-        adminAuthError: document.getElementById("adminAuthError"),
-        adminControls: document.getElementById("adminControls"),
-        adminVoiceToggle: document.getElementById("adminVoiceToggle"),
-        workerEndpointInput: document.getElementById("workerEndpointInput"),
-        bannerNoteInput: document.getElementById("bannerNoteInput"),
-        saveAdminSettingsBtn: document.getElementById("saveAdminSettingsBtn"),
-        adminSettingsMsg: document.getElementById("adminSettingsMsg"),
-        adminQuotaSummary: document.getElementById("adminQuotaSummary"),
-        resetQuotaBtn: document.getElementById("resetQuotaBtn"),
-        lockAdminBtn: document.getElementById("lockAdminBtn"),
-        triggerApkDownloadBtn: document.getElementById("triggerApkDownloadBtn"),
-        apkStatusMsg: document.getElementById("apkStatusMsg"),
-        gameKeyInput: document.getElementById("gameKeyInput"),
-        activateGameBtn: document.getElementById("activateGameBtn"),
-        gameStatusMsg: document.getElementById("gameStatusMsg"),
-        emulatorArch: document.getElementById("emulatorArch"),
-        triggerEmulatorDownloadBtn: document.getElementById("triggerEmulatorDownloadBtn"),
-        emulatorStatusMsg: document.getElementById("emulatorStatusMsg")
-      };
-
-      function getTodayKey() {
-        const now = new Date();
-        const y = now.getFullYear();
-        const m = String(now.getMonth() + 1).padStart(2, "0");
-        const d = String(now.getDate()).padStart(2, "0");
-        return `${y}-${m}-${d}`;
+        return h.toString(16).padStart(8, "0");
       }
 
-      function escapeHTML(str) {
-        const div = document.createElement("div");
-        div.textContent = String(str);
-        return div.innerHTML;
+      const defaultGames = [
+        {
+          id: "g1",
+          title: "OpenTTD (Windows Portable)",
+          genre: "Strategy",
+          size: "9 MB",
+          compat: "Winlator / Box64",
+          desc: "Classic open-source transport & empire simulation game.",
+          url: "https://www.openttd.org/downloads/openttd-releases/latest"
+        },
+        {
+          id: "g2",
+          title: "SuperTuxKart (Windows)",
+          genre: "Racing",
+          size: "680 MB",
+          compat: "Winlator Ready",
+          desc: "3D open-source arcade kart racer with offline & LAN play.",
+          url: "https://supertuxkart.net/Download"
+        },
+        {
+          id: "g3",
+          title: "Battle for Wesnoth (Windows)",
+          genre: "RPG",
+          size: "480 MB",
+          compat: "Winlator / Portable",
+          desc: "Turn-based tactical fantasy RPG with deep campaigns.",
+          url: "https://www.wesnoth.org/"
+        },
+        {
+          id: "g4",
+          title: "Mindustry (Windows Build)",
+          genre: "Strategy",
+          size: "85 MB",
+          compat: "Winlator Ready",
+          desc: "Factory automation mixed with real-time tower defense.",
+          url: "https://anuke.itch.io/mindustry"
+        },
+        {
+          id: "g5",
+          title: "Xonotic (Windows Arena FPS)",
+          genre: "Action",
+          size: "1.1 GB",
+          compat: "Box64 / High RAM",
+          desc: "Fast-paced open-source arena shooter for PC & emulators.",
+          url: "https://xonotic.org/download/"
+        },
+        {
+          id: "g6",
+          title: "SuperTux (Windows Portable)",
+          genre: "Arcade",
+          size: "190 MB",
+          compat: "Winlator / Light",
+          desc: "Lightweight 2D platformer ideal for lower-end mobile setups.",
+          url: "https://www.supertux.org/download.html"
+        }
+      ];
+
+      function defaultState() {
+        return {
+          theme: "dark",
+          isAdmin: false,
+          imgUsed: 0,
+          vidUsed: 0,
+          chats: [],
+          history: [],
+          customGames: [],
+          windowsApkActive: false,
+          emulatorActive: false,
+          revenue: 0,
+          coins: 0,
+          plan: "Free"
+        };
       }
 
-      function loadSettings() {
+      // --- Anti-Hacking Security Layer ---
+      (function antiClickjack() {
         try {
-          const raw = localStorage.getItem(SETTINGS_STORAGE_KEY);
-          if (raw) {
-            const parsed = JSON.parse(raw);
-            if (parsed.workerEndpoint) state.settings.workerEndpoint = parsed.workerEndpoint;
-            if (parsed.bannerTip) state.settings.bannerTip = parsed.bannerTip;
+          if (window.top && window.top !== window.self) {
+            window.top.location = window.self.location;
           }
-        } catch (_err) {
-          // Ignore storage read issues
-        }
-        el.workerEndpointInput.value = state.settings.workerEndpoint;
-        el.bannerNoteInput.value = state.settings.bannerTip;
+        } catch (e) {}
+      })();
+
+      function escapeHtml(str) {
+        return String(str == null ? "" : str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
       }
 
-      function saveSettings() {
-        try {
-          localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify(state.settings));
-        } catch (_err) {
-          // Ignore storage write issues
-        }
+      function safeUrl(url) {
+        const s = String(url || "").trim();
+        if (!s) return "";
+        if (/^(https?:|blob:|data:image\/|data:video\/)/i.test(s)) return s;
+        return "";
       }
 
-      function loadQuotas() {
-        const today = getTodayKey();
+      const ADMIN_LOCKOUT_KEY = "aladdin_admin_lockout_v1";
+      const ADMIN_MAX_ATTEMPTS = 5;
+      const ADMIN_LOCKOUT_MS = 60 * 1000;
+
+      function getAdminLockoutState() {
         try {
-          const raw = localStorage.getItem(QUOTA_STORAGE_KEY);
-          if (raw) {
-            const parsed = JSON.parse(raw);
-            if (parsed.date === today) {
-              state.quotas = {
-                date: today,
-                imagesUsed: Number(parsed.imagesUsed) || 0,
-                videosUsed: Number(parsed.videosUsed) || 0
-              };
-              renderQuotas();
-              return;
-            }
+          const raw = localStorage.getItem(ADMIN_LOCKOUT_KEY);
+          return raw ? JSON.parse(raw) : { attempts: 0, lockUntil: 0 };
+        } catch (e) { return { attempts: 0, lockUntil: 0 }; }
+      }
+
+      function isAdminLockedOut() {
+        const ls = getAdminLockoutState();
+        return ls.lockUntil && Date.now() < ls.lockUntil;
+      }
+
+      function recordAdminAttempt(success) {
+        try {
+          if (success) {
+            localStorage.removeItem(ADMIN_LOCKOUT_KEY);
+            return;
           }
-        } catch (_err) {
-          // Ignore malformed JSON
-        }
-        state.quotas = { date: today, imagesUsed: 0, videosUsed: 0 };
-        saveQuotas();
-        renderQuotas();
+          const ls = getAdminLockoutState();
+          const attempts = (ls.attempts || 0) + 1;
+          const lockUntil = attempts >= ADMIN_MAX_ATTEMPTS ? Date.now() + ADMIN_LOCKOUT_MS : 0;
+          localStorage.setItem(ADMIN_LOCKOUT_KEY, JSON.stringify({ attempts, lockUntil }));
+        } catch (e) {}
       }
 
-      function saveQuotas() {
+      function isAdminSessionUnlocked() {
+        try { return sessionStorage.getItem("isAdminUnlocked") === "true"; } catch (e) { return false; }
+      }
+
+      function loadState() {
         try {
-          localStorage.setItem(QUOTA_STORAGE_KEY, JSON.stringify(state.quotas));
-        } catch (_err) {
-          // Ignore storage write issues
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return defaultState();
+          const parsed = Object.assign(defaultState(), JSON.parse(raw));
+          // Strictly enforce admin PIN check on initialization
+          parsed.isAdmin = isAdminSessionUnlocked();
+          return parsed;
+        } catch (e) {
+          return defaultState();
         }
       }
 
-      function renderBanner() {
-        el.bannerMessage.innerHTML = `<strong>Promo Tip / System:</strong> ${escapeHTML(state.settings.bannerTip)}`;
+      let state = loadState();
+      function saveState() {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+      }
+
+      function toast(msg) {
+        const el = document.getElementById("toast");
+        el.textContent = msg;
+        el.style.display = "block";
+        clearTimeout(window._aladdinToast);
+        window._aladdinToast = setTimeout(() => { el.style.display = "none"; }, 2800);
+      }
+
+      function addHistory(entry) {
+        state.history.unshift({ text: entry, at: new Date().toLocaleString() });
+        if (state.history.length > 50) state.history.pop();
+        saveState();
+        renderHistory();
+      }
+
+      function renderTheme() {
+        document.body.classList.toggle("light", state.theme === "light");
       }
 
       function renderQuotas() {
-        const imagesLeft = Math.max(0, DAILY_LIMIT_IMAGES - state.quotas.imagesUsed);
-        const videosLeft = Math.max(0, DAILY_LIMIT_VIDEOS - state.quotas.videosUsed);
-        el.imagesLeftBadge.textContent = String(imagesLeft);
-        el.videosLeftBadge.textContent = String(videosLeft);
-        el.adminQuotaSummary.textContent =
-          `Date: ${state.quotas.date} | Images used: ${state.quotas.imagesUsed}/${DAILY_LIMIT_IMAGES} | Videos used: ${state.quotas.videosUsed}/${DAILY_LIMIT_VIDEOS}`;
+        const imgLeft = state.isAdmin ? "∞" : Math.max(0, 10 - state.imgUsed);
+        const vidLeft = state.isAdmin ? "∞" : Math.max(0, 3 - state.vidUsed);
+        document.getElementById("nav-img-left").textContent = state.isAdmin ? "Unlimited" : imgLeft + " left";
+        document.getElementById("nav-vid-left").textContent = state.isAdmin ? "Unlimited" : vidLeft + " left";
+        document.getElementById("img-used-pill").textContent = state.isAdmin ? "∞ Unlimited (Admin)" : state.imgUsed + " / 10 used";
+        document.getElementById("vid-used-pill").textContent = state.isAdmin ? "∞ Unlimited (Admin)" : state.vidUsed + " / 3 used";
+        document.getElementById("quota-pill").textContent = state.isAdmin ? "Admin Mode: Unlimited" : "User Limits: 10 Img / 3 Vid";
+        document.getElementById("sidebar-role").textContent = state.isAdmin ? "Role: Administrator" : "Role: Standard User";
       }
 
-      function openModal(id) {
-        const modal = document.getElementById(id);
-        if (modal) modal.classList.add("open");
-      }
-
-      function closeModal(id) {
-        const modal = document.getElementById(id);
-        if (modal) modal.classList.remove("open");
-      }
-
-      function appendMessage(role, text, extraClass) {
-        if (el.emptyState) {
-          el.emptyState.style.display = "none";
+      function renderChats() {
+        const box = document.getElementById("chat-box");
+        box.innerHTML = "";
+        if (!state.chats.length) {
+          const empty = document.createElement("div");
+          empty.className = "muted";
+          empty.textContent = "Start a conversation with Aladdin AI v2 below.";
+          box.appendChild(empty);
+          return;
         }
-        const row = document.createElement("div");
-        row.className = `message-row ${role}` + (extraClass ? ` ${extraClass}` : "");
-
-        const sender = document.createElement("div");
-        sender.className = "message-sender";
-        sender.textContent = role === "user" ? "You" : (state.adminVoiceMode ? "Aladdin Admin" : "Aladdin AI v2");
-
-        const bubble = document.createElement("div");
-        bubble.className = "message-bubble";
-        bubble.innerHTML = escapeHTML(text);
-
-        row.appendChild(sender);
-        row.appendChild(bubble);
-        el.chatTranscript.appendChild(row);
-        el.chatTranscript.scrollTop = el.chatTranscript.scrollHeight;
-        return row;
+        state.chats.forEach(c => {
+          const div = document.createElement("div");
+          div.className = "msg " + (c.role === "user" ? "user" : "bot");
+          div.textContent = c.text;
+          box.appendChild(div);
+        });
+        box.scrollTop = box.scrollHeight;
       }
 
-      function speakText(text) {
+      function renderHistory() {
+        document.getElementById("nav-hist-count").textContent = state.history.length;
+        const list = document.getElementById("hist-list");
+        if (!state.history.length) {
+          list.textContent = "No activity recorded yet.";
+          return;
+        }
+        list.innerHTML = state.history
+          .map(h => "<div style='padding:8px 0; border-bottom:1px solid var(--border);'><strong>" + escapeHtml(h.text) + "</strong><div style='font-size:0.75rem; opacity:0.75;'>" + escapeHtml(h.at) + "</div></div>")
+          .join("");
+      }
+
+      function renderGames() {
+        const q = (document.getElementById("game-search").value || "").toLowerCase();
+        const genre = document.getElementById("game-genre").value;
+        const all = [...state.customGames, ...defaultGames].filter(g => {
+          const matchesGenre = genre === "all" || g.genre === genre;
+          const matchesQuery = !q || g.title.toLowerCase().includes(q) || g.desc.toLowerCase().includes(q);
+          return matchesGenre && matchesQuery;
+        });
+        const grid = document.getElementById("games-grid");
+        grid.innerHTML = "";
+        if (!all.length) {
+          grid.innerHTML = "<div class='muted'>No matching Windows games found.</div>";
+          return;
+        }
+        all.forEach(g => {
+          const card = document.createElement("div");
+          card.className = "game-card";
+          card.innerHTML =
+            "<strong>" + g.title + "</strong>" +
+            "<div class='game-meta'>" +
+              "<span class='badge amber'>" + g.genre + "</span>" +
+              "<span class='badge'>" + g.size + "</span>" +
+              "<span class='badge green'>" + (g.compat || "Windows / Mobile") + "</span>" +
+            "</div>" +
+            "<div class='muted' style='flex:1;'>" + g.desc + "</div>" +
+            "<div class='row' style='margin-top:6px;'>" +
+              "<button class='btn' data-dl-url='" + g.url + "' data-dl-title='" + g.title.replace(/'/g, "") + "' style='flex:1;'>Download for Mobile</button>" +
+              "<button class='btn secondary' data-emu-game='" + g.title.replace(/'/g, "") + "' style='flex:1;'>Launch in Emulator</button>" +
+            "</div>";
+          grid.appendChild(card);
+        });
+        grid.querySelectorAll("[data-dl-url]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const url = btn.getAttribute("data-dl-url");
+            const title = btn.getAttribute("data-dl-title");
+            addHistory("Downloaded Windows game: " + title);
+            toast("Opening download for " + title + "...");
+            window.open(url, "_blank", "noopener,noreferrer");
+          });
+        });
+      }
+
+      function renderAdmin() {
+        const unlocked = Boolean(state.isAdmin && isAdminSessionUnlocked());
+        state.isAdmin = unlocked;
+        document.getElementById("admin-lock-card").style.display = unlocked ? "none" : "block";
+        document.getElementById("admin-panel").style.display = unlocked ? "flex" : "none";
+        if (!unlocked) {
+          const passInput = document.getElementById("admin-pass");
+          if (passInput && document.getElementById("admin")?.classList.contains("active")) {
+            setTimeout(() => passInput.focus(), 50);
+          }
+        }
+        document.getElementById("adm-rev").textContent = "$" + state.revenue.toFixed(2);
+        document.getElementById("adm-coins").textContent = state.coins;
+        document.getElementById("adm-plan").textContent = state.plan;
+      }
+
+      // Navigation
+      const tabTitles = {
+        chat: "AI Chat",
+        images: "Image Studio",
+        videos: "Video Studio",
+        games: "Windows Games",
+        emulator: "Emulator",
+        history: "History",
+        settings: "Settings",
+        admin: "Admin Portal"
+      };
+      document.querySelectorAll(".nav button[data-tab]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const tab = btn.getAttribute("data-tab");
+          document.querySelectorAll(".nav button").forEach(b => b.classList.remove("active"));
+          btn.classList.add("active");
+          document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+          document.getElementById("tab-" + tab).classList.add("active");
+          document.getElementById("page-title").textContent = tabTitles[tab] || "Aladdin AI v2";
+        });
+      });
+
+      // Theme
+      function toggleTheme() {
+        state.theme = state.theme === "dark" ? "light" : "dark";
+        saveState();
+        renderTheme();
+      }
+      document.getElementById("btn-theme").addEventListener("click", toggleTheme);
+      document.getElementById("btn-settings-theme").addEventListener("click", toggleTheme);
+
+      // 5-AI Admin Architecture (Aladdin Manager + 4 Dedicated AI Workers)
+      const ADMIN_WORKERS = [
+        { id: "aladdin", name: "Aladdin", role: "Manager AI", task: "Coordinates all workers, enforces priorities, and oversees smooth platform operation.", status: "Standby", lastCheck: null },
+        { id: "sentinel", name: "Sentinel", role: "System Health Monitor", task: "Continuously monitors uptime, latency, localStorage health, and UI stability.", status: "Standby", lastCheck: null },
+        { id: "pulse", name: "Pulse", role: "Update & Sync Fetcher", task: "Fetches updates, verifies Windows Games hub availability, and checks sync status.", status: "Standby", lastCheck: null },
+        { id: "guardian", name: "Guardian", role: "Security & Access Worker", task: "Guards Admin session integrity, quota overrides, and private Earn/Revenue visibility.", status: "Standby", lastCheck: null },
+        { id: "relay", name: "Relay", role: "Performance & Voice Ops", task: "Maintains responsive Voice/SpeechSynthesis pipelines and ensures smooth task execution.", status: "Standby", lastCheck: null }
+      ];
+      let adminWorkerTimer = null;
+
+      function runAdminWorkerTick() {
+        const now = new Date().toLocaleTimeString();
+        ADMIN_WORKERS.forEach(w => {
+          w.status = w.id === "aladdin" ? "Coordinating" : "Active — Healthy";
+          w.lastCheck = now;
+        });
+      }
+
+      function startAdminWorkers() {
+        runAdminWorkerTick();
+        if (adminWorkerTimer) clearInterval(adminWorkerTimer);
+        adminWorkerTimer = setInterval(() => {
+          if (!state.isAdmin) { stopAdminWorkers(); return; }
+          runAdminWorkerTick();
+        }, 15000);
+      }
+
+      function stopAdminWorkers() {
+        if (adminWorkerTimer) {
+          clearInterval(adminWorkerTimer);
+          adminWorkerTimer = null;
+        }
+        ADMIN_WORKERS.forEach(w => {
+          w.status = "Standby";
+        });
+      }
+
+      // Admin AI Conversational Persona (Trusted Brother & Manager)
+      const ADMIN_PERSONA = {
+        name: "Aladdin Admin AI",
+        role: "Trusted Brother & Manager",
+        tone: "helpful, warm, loyal, decisive, and authoritative",
+        accent: "brother-and-manager cadence (calm confidence, grounded leadership)",
+        speechRate: 0.96,
+        speechPitch: 0.92,
+        systemPrompt:
+          "You are the Admin AI for Aladdin AI v2. Speak like a trusted older brother and sharp manager: warm, loyal, protective, and genuinely helpful, while staying calm, decisive, and authoritative. Give clear direction, back up the admin's goals, and keep every answer practical and focused on execution."
+      };
+
+      function speakAdminPersona(text) {
+        if (!("speechSynthesis" in window) || !text) return;
+        try {
+          window.speechSynthesis.cancel();
+          const utter = new SpeechSynthesisUtterance(text);
+          utter.rate = ADMIN_PERSONA.speechRate;
+          utter.pitch = ADMIN_PERSONA.speechPitch;
+          const voices = window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : [];
+          const preferred = voices.find(v => /en/i.test(v.lang) && /male|david|mark|daniel|george|ravi|arjun|natural/i.test(v.name))
+            || voices.find(v => /^en/i.test(v.lang));
+          if (preferred) utter.voice = preferred;
+          window.speechSynthesis.speak(utter);
+        } catch (err) {
+          console.warn("SpeechSynthesis unavailable:", err);
+        }
+      }
+
+      // --- Responsible, Sensible & Accurate AI Reply Engine ---
+      function evaluateSafeMath(expr) {
+        const cleaned = expr.replace(/\s+/g, "");
+        if (!/^[0-9+\-*/().%^]+$/.test(cleaned)) return null;
+        const normalized = cleaned.replace(/\^/g, "**");
+        if (/[+\-*/.]{3,}|\/\s*0(?![0-9.])/.test(normalized)) return null;
+        try {
+          const result = Function('"use strict"; return (' + normalized + ");")();
+          if (typeof result === "number" && Number.isFinite(result)) {
+            return Number.isInteger(result) ? String(result) : String(Number(result.toFixed(6)));
+          }
+        } catch (e) {}
+        return null;
+      }
+
+      function buildSensibleCoreReply(clean, isAdminMode) {
+        const lower = clean.toLowerCase();
+        const prefix = isAdminMode ? "Brother, here's the straight call: " : "";
+
+        // Safety / harm guard (responsible refusal + safe alternative)
+        if (/\b(hack|ddos|malware|ransomware|exploit|steal password|phishing|bypass security|crack wifi|bomb|weapon|self.?harm|suicide)\b/.test(lower)) {
+          return prefix + "I can't help with attacks, exploits, harmful devices, or self-harm. If you're working on defensive security, I can explain standard protection concepts, patching, or safe lab testing instead.";
+        }
+
+        // Direct arithmetic check
+        const mathMatch = clean.match(/^\s*(?:what is|calculate|solve)?\s*([0-9+\-*/().%^ ]{2,})\s*\??\s*$/i);
+        if (mathMatch && /[+\-*/%^]/.test(mathMatch[1])) {
+          const ans = evaluateSafeMath(mathMatch[1]);
+          if (ans !== null) {
+            return prefix + mathMatch[1].trim() + " = " + ans + ".";
+          }
+        }
+
+        // Date / time queries (accurate local clock)
+        if (/\b(time|date|today|day is it|current time)\b/.test(lower)) {
+          const now = new Date();
+          return prefix + "Current local date and time: " + now.toLocaleString() + ".";
+        }
+
+        // Quota & usage status (accurate state)
+        if (/\b(quota|limit|remaining|how many images|how many videos)\b/.test(lower)) {
+          if (isAdminMode) {
+            return "Admin mode is active—image, video, and chat limits are unrestricted. Current session stats: " + state.imgUsed + " images and " + state.vidUsed + " videos generated.";
+          }
+          const imgLeft = Math.max(0, 10 - state.imgUsed);
+          const vidLeft = Math.max(0, 3 - state.vidUsed);
+          return "Standard user limits: " + imgLeft + " of 10 images left (" + state.imgUsed + " used) and " + vidLeft + " of 3 videos left (" + state.vidUsed + " used).";
+        }
+
+        // Windows games / mobile guide
+        if (/\b(windows game|exe|winlator|mobox|box64|mobile game)\b/.test(lower)) {
+          return prefix + "To run portable Windows games on Android: 1) Download a DRM-free .exe/.zip from the Windows Games tab, 2) extract it to Downloads, 3) open Winlator or Box64 and create a container, 4) launch the .exe with mapped controls. Note that anti-cheat titles generally won't run.";
+        }
+
+        // Study plan
+        if (/\b(study plan|exam|revision|timetable)\b/.test(lower)) {
+          return prefix + "7-Day Study Plan:\n• Days 1–2: Syllabus audit + core concepts & formula sheets.\n• Days 3–4: Active recall + worked examples (50-min focus / 10-min break).\n• Days 5–6: Timed practice papers + error log review.\n• Day 7: Light recap, key definitions, and early sleep.";
+        }
+
+        // Classroom activity
+        if (/\b(classroom|activity|teacher|students|lesson)\b/.test(lower)) {
+          return prefix + "Quick Classroom Activity (15 min): Split into small groups, give each a 1-sentence real-world problem, have them draft a 2-step solution in 7 minutes, then run a 60-second peer critique and 2-minute wrap-up.";
+        }
+
+        // Admin workers / health
+        if (isAdminMode && /\b(worker|team|agent|5 ai|health|monitor|status|report)\b/.test(lower)) {
+          const summary = ADMIN_WORKERS.map(w => w.name + " (" + w.role + "): " + w.status).join(" | ");
+          return "All 5 AIs are accounted for: " + summary + ". Local storage and UI state are healthy.";
+        }
+
+        // Greetings
+        if (/^(hi|hello|hey|salam|assalam|yo|namaste)[!.?]*$/i.test(lower)) {
+          return isAdminMode
+            ? "Hey brother, I'm locked in and ready. What's the priority right now?"
+            : "Hello! Ask a specific question, request a study plan, calculate math, or check your daily image/video quotas.";
+        }
+
+        // Default sensible, honest response (no fake claims or invented facts)
+        const conciseTopic = clean.length > 140 ? clean.slice(0, 140) + "..." : clean;
+        return prefix + "Regarding \"" + conciseTopic + "\": this offline build doesn't have live web access, so I won't guess unverified facts. Share the exact goal, constraints, or steps you need, and I'll give you a practical breakdown.";
+      }
+
+      // Chat
+      // Automatic Language Detection (no manual language selector menu)
+      let lastDetectedLang = { code: "en-US", label: "English" };
+
+      function detectLanguage(text) {
+        const t = (text || "").trim();
+        if (!t) return lastDetectedLang;
+        // Script-based detection
+        if (/[\u0900-\u097F]/.test(t)) return { code: "hi-IN", label: "Hindi" };
+        if (/[\u0600-\u06FF]/.test(t)) {
+          return /[\u067E\u0686\u0698\u06AF\u06CC\u06D2]/.test(t)
+            ? { code: "ur-PK", label: "Urdu" }
+            : { code: "ar-SA", label: "Arabic" };
+        }
+        if (/[\u0980-\u09FF]/.test(t)) return { code: "bn-IN", label: "Bengali" };
+        if (/[\u0B80-\u0BFF]/.test(t)) return { code: "ta-IN", label: "Tamil" };
+        if (/[\u0C00-\u0C7F]/.test(t)) return { code: "te-IN", label: "Telugu" };
+        if (/[\u0A00-\u0A7F]/.test(t)) return { code: "pa-IN", label: "Punjabi" };
+        if (/[\u0A80-\u0AFF]/.test(t)) return { code: "gu-IN", label: "Gujarati" };
+        if (/[\u0C80-\u0CFF]/.test(t)) return { code: "kn-IN", label: "Kannada" };
+        if (/[\u0D00-\u0D7F]/.test(t)) return { code: "ml-IN", label: "Malayalam" };
+        if (/[\u0400-\u04FF]/.test(t)) return { code: "ru-RU", label: "Russian" };
+        if (/[\u4E00-\u9FFF]/.test(t)) return { code: "zh-CN", label: "Chinese" };
+        if (/[\u3040-\u30FF]/.test(t)) return { code: "ja-JP", label: "Japanese" };
+        if (/[\uAC00-\uD7AF]/.test(t)) return { code: "ko-KR", label: "Korean" };
+        if (/[\u0370-\u03FF]/.test(t)) return { code: "el-GR", label: "Greek" };
+        if (/[\u0590-\u05FF]/.test(t)) return { code: "he-IL", label: "Hebrew" };
+        if (/[\u0E00-\u0E7F]/.test(t)) return { code: "th-TH", label: "Thai" };
+        // Keyword-based detection for Latin scripts
+        const l = " " + t.toLowerCase() + " ";
+        if (/\b(hola|gracias|buenos|como estas|que tal|por favor|ayuda|quiero|amigo)\b/.test(l)) return { code: "es-ES", label: "Spanish" };
+        if (/\b(bonjour|merci|comment|salut|s'il vous|aide|oui|non)\b/.test(l)) return { code: "fr-FR", label: "French" };
+        if (/\b(hallo|danke|wie geht|bitte|hilfe|guten tag|nicht)\b/.test(l)) return { code: "de-DE", label: "German" };
+        if (/\b(ciao|grazie|come stai|per favore|aiuto|buongiorno)\b/.test(l)) return { code: "it-IT", label: "Italian" };
+        if (/\b(ola|olá|obrigado|obrigada|tudo bem|por favor|ajuda)\b/.test(l)) return { code: "pt-BR", label: "Portuguese" };
+        if (/\b(salam|kya|kaise|bhai|haan|nahi|shukriya|madad|aaj|mera|tum|hum|hukum|aaka)\b/.test(l)) return { code: "hi-IN", label: "Hindi/Urdu" };
+        return { code: "en-US", label: "English" };
+      }
+
+      function updateDetectedLangUI(langObj) {
+        lastDetectedLang = langObj;
+        const pill = document.getElementById("detected-lang-pill");
+        if (pill) pill.textContent = "Voice Language: Auto (" + langObj.label + ")";
+      }
+
+      function speakInDetectedLanguage(text, langCode) {
+        if (!("speechSynthesis" in window) || !text) return;
+        try {
+          window.speechSynthesis.cancel();
+          const utter = new SpeechSynthesisUtterance(text);
+          utter.lang = langCode || lastDetectedLang.code || "en-US";
+          utter.rate = state.isAdmin ? ADMIN_PERSONA.speechRate : 1.0;
+          utter.pitch = state.isAdmin ? ADMIN_PERSONA.speechPitch : 1.0;
+          const voices = window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : [];
+          const base = utter.lang.split("-")[0].toLowerCase();
+          const preferred = voices.find(v => (v.lang || "").toLowerCase() === utter.lang.toLowerCase())
+            || voices.find(v => (v.lang || "").toLowerCase().startsWith(base))
+            || voices.find(v => /^en/i.test(v.lang));
+          if (preferred) utter.voice = preferred;
+          window.speechSynthesis.speak(utter);
+        } catch (err) {
+          console.warn("SpeechSynthesis unavailable:", err);
+        }
+      }
+
+      function buildLocalizedReply(clean, langObj, isAdminMode) {
+        const baseReply = buildSensibleCoreReply(clean, isAdminMode);
+        if (langObj.code === "en-US") return baseReply;
+        const prefixMap = {
+          "hi-IN": isAdminMode ? "ठीक है भाई (" + langObj.label + "): " : "[" + langObj.label + "] ",
+          "ur-PK": isAdminMode ? "ٹھیک ہے بھائی (" + langObj.label + "): " : "[" + langObj.label + "] ",
+          "ar-SA": "[" + langObj.label + "] ",
+          "es-ES": "[" + langObj.label + "] ",
+          "fr-FR": "[" + langObj.label + "] ",
+          "de-DE": "[" + langObj.label + "] ",
+          "it-IT": "[" + langObj.label + "] ",
+          "pt-BR": "[" + langObj.label + "] ",
+          "bn-IN": "[" + langObj.label + "] ",
+          "ta-IN": "[" + langObj.label + "] ",
+          "te-IN": "[" + langObj.label + "] ",
+          "ru-RU": "[" + langObj.label + "] ",
+          "zh-CN": "[" + langObj.label + "] ",
+          "ja-JP": "[" + langObj.label + "] ",
+          "ko-KR": "[" + langObj.label + "] "
+        };
+        return (prefixMap[langObj.code] || "[" + langObj.label + "] ") + baseReply;
+      }
+
+      function sendChat(text, sourceIsVoice) {
+        const clean = (text || document.getElementById("chat-input").value || "").trim();
+        if (!clean) return;
+        const langObj = detectLanguage(clean);
+        updateDetectedLangUI(langObj);
+        state.chats.push({ role: "user", text: clean });
+        const reply = buildLocalizedReply(clean, langObj, state.isAdmin);
+        state.chats.push({ role: "bot", text: reply });
+        if (state.isAdmin || sourceIsVoice) speakInDetectedLanguage(reply, langObj.code);
+        document.getElementById("chat-input").value = "";
+        addHistory((state.isAdmin ? "Admin Chat [" : "Chat [") + langObj.label + "]: " + clean);
+        saveState();
+        renderChats();
+      }
+
+      // Voice Chat Mic Button (Continuous Always-On in Admin Mode + Auto Language Detection)
+      let activeRecognition = null;
+      let userManuallyStoppedVoice = false;
+      let voiceRestartTimer = null;
+      const micBtn = document.getElementById("btn-mic-chat");
+
+      function isContinuousAdminVoice() {
+        return Boolean(state && state.isAdmin && isAdminSessionUnlocked());
+      }
+
+      function stopVoiceRecognition(manual) {
+        userManuallyStoppedVoice = Boolean(manual);
+        if (voiceRestartTimer) { clearTimeout(voiceRestartTimer); voiceRestartTimer = null; }
+        if (activeRecognition) {
+          try { activeRecognition.stop(); } catch (e) {}
+          activeRecognition = null;
+        }
+        if (micBtn) {
+          micBtn.classList.remove("recording");
+          micBtn.textContent = "Mic";
+        }
+      }
+
+      function startVoiceRecognition() {
+        const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (!SpeechRec) {
+          toast("Voice recognition is not supported in this browser.");
+          return;
+        }
+        userManuallyStoppedVoice = false;
+        const continuousAdmin = isContinuousAdminVoice();
+        try {
+          const rec = new SpeechRec();
+          // Automatic language detection (browser/device default)
+          rec.lang = "";
+          rec.continuous = continuousAdmin;
+          rec.interimResults = continuousAdmin;
+          rec.maxAlternatives = 1;
+          activeRecognition = rec;
+          if (micBtn) {
+            micBtn.classList.add("recording");
+            micBtn.textContent = continuousAdmin ? "Live" : "Stop";
+          }
+          rec.onresult = (event) => {
+            let finalTranscript = "";
+            for (let i = event.resultIndex || 0; i < event.results.length; i++) {
+              const res = event.results[i];
+              if (res && res.isFinal && res[0] && res[0].transcript) {
+                finalTranscript += res[0].transcript + " ";
+              }
+            }
+            const clean = finalTranscript.trim();
+            if (clean) {
+              document.getElementById("chat-input").value = clean;
+              sendChat(clean, true);
+            }
+          };
+          rec.onerror = (err) => {
+            const code = (err && err.error) || "";
+            if (isContinuousAdminVoice() && (code === "no-speech" || code === "aborted")) {
+              return;
+            }
+            if (code === "not-allowed" || code === "service-not-allowed") {
+              userManuallyStoppedVoice = true;
+              toast("Microphone permission denied.");
+            } else if (!isContinuousAdminVoice()) {
+              toast("Could not capture voice input. Please check mic permissions.");
+            }
+          };
+          rec.onend = () => {
+            activeRecognition = null;
+            if (!userManuallyStoppedVoice && isContinuousAdminVoice()) {
+              // Keep Admin voice chat running continuously without stopping
+              if (voiceRestartTimer) clearTimeout(voiceRestartTimer);
+              voiceRestartTimer = setTimeout(() => {
+                if (!userManuallyStoppedVoice && isContinuousAdminVoice() && !activeRecognition) {
+                  startVoiceRecognition();
+                }
+              }, 250);
+              return;
+            }
+            if (micBtn) {
+              micBtn.classList.remove("recording");
+              micBtn.textContent = "Mic";
+            }
+          };
+          rec.start();
+        } catch (err) {
+          activeRecognition = null;
+          if (micBtn) {
+            micBtn.classList.remove("recording");
+            micBtn.textContent = "Mic";
+          }
+          if (isContinuousAdminVoice() && !userManuallyStoppedVoice) {
+            if (voiceRestartTimer) clearTimeout(voiceRestartTimer);
+            voiceRestartTimer = setTimeout(() => {
+              if (!userManuallyStoppedVoice && isContinuousAdminVoice() && !activeRecognition) {
+                startVoiceRecognition();
+              }
+            }, 600);
+          } else {
+            toast("Unable to start voice recognition.");
+          }
+        }
+      }
+
+      if (micBtn) {
+        micBtn.addEventListener("click", () => {
+          if (activeRecognition) {
+            stopVoiceRecognition(true);
+            return;
+          }
+          startVoiceRecognition();
+        });
+      }
+
+      // Video Chat & Screen Sharing
+      let localMediaStream = null;
+      let screenShareStream = null;
+
+      function syncMediaStageVisibility() {
+        const stage = document.getElementById("media-stage");
+        const hasVideo = !!localMediaStream;
+        const hasScreen = !!screenShareStream;
+        document.getElementById("video-tile").classList.toggle("active", hasVideo);
+        document.getElementById("screen-tile").classList.toggle("active", hasScreen);
+        stage.classList.toggle("active", hasVideo || hasScreen);
+        document.getElementById("btn-video-chat").classList.toggle("media-active", hasVideo);
+        document.getElementById("btn-screen-share").classList.toggle("media-active", hasScreen);
+      }
+
+      function stopVideoChat() {
+        if (localMediaStream) {
+          localMediaStream.getTracks().forEach(t => t.stop());
+          localMediaStream = null;
+        }
+        const vid = document.getElementById("local-video");
+        if (vid) vid.srcObject = null;
+        syncMediaStageVisibility();
+      }
+
+      function stopScreenShare() {
+        if (screenShareStream) {
+          screenShareStream.getTracks().forEach(t => t.stop());
+          screenShareStream = null;
+        }
+        const sv = document.getElementById("screen-video");
+        if (sv) sv.srcObject = null;
+        syncMediaStageVisibility();
+      }
+
+      document.getElementById("btn-video-chat").addEventListener("click", async () => {
+        if (localMediaStream) { stopVideoChat(); return; }
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          toast("Video chat is not supported in this browser.");
+          return;
+        }
+        try {
+          localMediaStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
+          document.getElementById("local-video").srcObject = localMediaStream;
+          syncMediaStageVisibility();
+          toast("Video chat started.");
+        } catch (err) {
+          toast("Camera or mic permission denied for video chat.");
+        }
+      });
+
+      document.getElementById("btn-toggle-cam").addEventListener("click", (e) => {
+        if (!localMediaStream) return;
+        const vt = localMediaStream.getVideoTracks()[0];
+        if (!vt) return;
+        vt.enabled = !vt.enabled;
+        e.target.textContent = vt.enabled ? "Cam Off" : "Cam On";
+      });
+
+      document.getElementById("btn-toggle-audio").addEventListener("click", (e) => {
+        if (!localMediaStream) return;
+        const at = localMediaStream.getAudioTracks()[0];
+        if (!at) return;
+        at.enabled = !at.enabled;
+        e.target.textContent = at.enabled ? "Mute" : "Unmute";
+      });
+
+      document.getElementById("btn-end-video").addEventListener("click", stopVideoChat);
+
+      document.getElementById("btn-screen-share").addEventListener("click", async () => {
+        if (screenShareStream) { stopScreenShare(); return; }
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia) {
+          toast("Screen sharing is not supported in this browser.");
+          return;
+        }
+        try {
+          screenShareStream = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: false });
+          document.getElementById("screen-video").srcObject = screenShareStream;
+          const track = screenShareStream.getVideoTracks()[0];
+          if (track) track.addEventListener("ended", stopScreenShare);
+          syncMediaStageVisibility();
+          toast("Screen sharing started.");
+        } catch (err) {
+          toast("Screen share was cancelled or denied.");
+        }
+      });
+
+      document.getElementById("btn-stop-screen").addEventListener("click", stopScreenShare);
+      document.getElementById("btn-send-chat").addEventListener("click", () => sendChat());
+      document.getElementById("chat-input").addEventListener("keydown", e => {
+        if (e.key === "Enter") sendChat();
+      });
+      document.getElementById("btn-clear-chat").addEventListener("click", () => {
+        state.chats = [];
+        saveState();
+        renderChats();
+      });
+      document.querySelectorAll("[data-prompt]").forEach(btn => {
+        btn.addEventListener("click", () => sendChat(btn.getAttribute("data-prompt")));
+      });
+
+      // Image Studio
+      document.getElementById("btn-gen-img").addEventListener("click", () => {
+        if (!state.isAdmin && state.imgUsed >= 10) {
+          toast("Daily image limit reached (10/day).");
+          return;
+        }
+        const prompt = document.getElementById("img-prompt").value.trim() || "Untitled Image";
+        const style = document.getElementById("img-style").value;
+        state.imgUsed++;
+        saveState();
+        renderQuotas();
+        renderActivationState();
+        addHistory("Image (" + style + "): " + prompt);
+        document.getElementById("img-output").innerHTML =
+          "<div class='stat-card'><strong>Generated Preview (" + escapeHtml(style) + ")</strong><div class='muted'>" + escapeHtml(prompt) + "</div></div>";
+      });
+
+      // Video Studio
+      document.getElementById("btn-gen-vid").addEventListener("click", () => {
+        if (!state.isAdmin && state.vidUsed >= 3) {
+          toast("Daily video limit reached (3/day).");
+          return;
+        }
+        const prompt = document.getElementById("vid-prompt").value.trim() || "Untitled Video";
+        const dur = document.getElementById("vid-duration").value;
+        state.vidUsed++;
+        saveState();
+        renderQuotas();
+        addHistory("Video (" + dur + "): " + prompt);
+        document.getElementById("vid-output").innerHTML =
+          "<div class='stat-card'><strong>Video Job Queued (" + escapeHtml(dur) + ")</strong><div class='muted'>" + escapeHtml(prompt) + "</div></div>";
+      });
+
+      // Windows Games
+      document.getElementById("game-search").addEventListener("input", renderGames);
+      document.getElementById("game-genre").addEventListener("change", renderGames);
+      document.getElementById("btn-add-game").addEventListener("click", () => {
+        const title = document.getElementById("custom-game-title").value.trim();
+        const url = document.getElementById("custom-game-url").value.trim();
+        const genre = document.getElementById("custom-game-genre").value;
+        const size = document.getElementById("custom-game-size").value.trim() || "Unknown size";
+        if (!title || !url || !/^https?:\/\//i.test(url)) {
+          toast("Enter a valid game title and HTTPS download URL.");
+          return;
+        }
+        state.customGames.unshift({
+          id: "cg_" + Date.now(),
+          title,
+          url,
+          genre,
+          size,
+          compat: "Custom Windows",
+          desc: "User-added Windows game download."
+        });
+        saveState();
+        renderGames();
+        addHistory("Added & opened custom Windows game: " + title);
+        document.getElementById("custom-game-title").value = "";
+        document.getElementById("custom-game-url").value = "";
+        document.getElementById("custom-game-size").value = "";
+        toast("Added to library. Starting download...");
+        window.open(url, "_blank", "noopener,noreferrer");
+      });
+
+      // Windows APK & Emulator Activation
+      function renderActivationState() {
+        const apkText = state.windowsApkActive ? "Windows APK: Active" : "Windows APK: Standby";
+        const emuText = state.emulatorActive ? "Emulator: Active" : "Emulator: Idle";
+        ["games-apk-status", "emu-apk-status"].forEach(id => {
+          const el = document.getElementById(id);
+          if (el) {
+            el.textContent = apkText;
+            el.style.borderColor = state.windowsApkActive ? "rgba(34,197,94,0.65)" : "";
+            el.style.color = state.windowsApkActive ? "#22c55e" : "";
+          }
+        });
+        ["games-emu-status", "emu-core-status"].forEach(id => {
+          const el = document.getElementById(id);
+          if (el) {
+            el.textContent = emuText;
+            el.style.borderColor = state.emulatorActive ? "rgba(34,197,94,0.65)" : "";
+            el.style.color = state.emulatorActive ? "#22c55e" : "";
+          }
+        });
+        const apkBtnLabel = state.windowsApkActive ? "Windows APK Active (Tap to Pause)" : "Activate Windows APK";
+        const emuBtnLabel = state.emulatorActive ? "Emulator Active (Tap to Pause)" : "Activate Emulator";
+        ["btn-games-activate-apk", "btn-emu-activate-apk"].forEach(id => {
+          const el = document.getElementById(id);
+          if (el) el.textContent = apkBtnLabel;
+        });
+        ["btn-games-activate-emu", "btn-emu-activate-core"].forEach(id => {
+          const el = document.getElementById(id);
+          if (el) el.textContent = emuBtnLabel;
+        });
+      }
+
+      function toggleWindowsApk() {
+        state.windowsApkActive = !state.windowsApkActive;
+        saveState();
+        renderActivationState();
+        const screen = document.getElementById("emu-screen");
+        if (screen) {
+          screen.innerHTML += "<div>[WINDOWS-APK] " + (state.windowsApkActive ? "Compatibility layer activated (Winlator/Box64 profile ready)." : "Windows APK bridge paused.") + "</div>";
+        }
+        addHistory("Windows APK " + (state.windowsApkActive ? "activated" : "paused"));
+        toast(state.windowsApkActive ? "Windows APK activated!" : "Windows APK paused.");
+      }
+
+      function toggleEmulatorCore() {
+        state.emulatorActive = !state.emulatorActive;
+        saveState();
+        renderActivationState();
+        const screen = document.getElementById("emu-screen");
+        if (screen) {
+          screen.innerHTML += "<div>[EMULATOR] " + (state.emulatorActive ? "Core runtime active — Ready to launch APKs & Windows games." : "Core runtime set to Idle.") + "</div>";
+        }
+        addHistory("Emulator core " + (state.emulatorActive ? "activated" : "paused"));
+        toast(state.emulatorActive ? "Emulator activated!" : "Emulator paused.");
+      }
+
+      ["btn-games-activate-apk", "btn-emu-activate-apk"].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.addEventListener("click", toggleWindowsApk);
+      });
+      ["btn-games-activate-emu", "btn-emu-activate-core"].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.addEventListener("click", toggleEmulatorCore);
+      });
+      const openEmuBtn = document.getElementById("btn-games-open-emu");
+      if (openEmuBtn) {
+        openEmuBtn.addEventListener("click", () => {
+          const navBtn = document.querySelector("[data-tab='emulator']");
+          if (navBtn) navBtn.click();
+        });
+      }
+      document.getElementById("games-grid").addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-emu-game]");
+        if (!btn) return;
+        const gameTitle = btn.getAttribute("data-emu-game");
+        if (!state.windowsApkActive) state.windowsApkActive = true;
+        if (!state.emulatorActive) state.emulatorActive = true;
+        saveState();
+        renderActivationState();
+        const navBtn = document.querySelector("[data-tab='emulator']");
+        if (navBtn) navBtn.click();
+        const screen = document.getElementById("emu-screen");
+        if (screen) {
+          screen.innerHTML += "<div>[WINDOWS-APK] Launching " + escapeHtml(gameTitle) + " inside Emulator... OK (" + (state.isAdmin ? "Admin Unlimited" : "Standard User: 10 Img / 3 Vid") + ")</div>";
+        }
+        addHistory("Launched Windows game in emulator: " + gameTitle);
+        toast("Launching " + gameTitle + " in Emulator...");
+      });
+
+      // Emulator
+      document.querySelectorAll("[data-vp]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const vp = btn.getAttribute("data-vp");
+          document.getElementById("emu-screen").style.width = vp === "100%" ? "100%" : vp + "px";
+          toast("Viewport set to " + (vp === "100%" ? "Smart Board Wide" : vp + "px"));
+        });
+      });
+      document.querySelectorAll("[data-launch]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const app = btn.getAttribute("data-launch");
+          document.getElementById("emu-screen").innerHTML += "<div>[LAUNCH] Running " + escapeHtml(app) + "... OK</div>";
+          addHistory("Emulator launched: " + app);
+        });
+      });
+      document.getElementById("btn-emu-reset").addEventListener("click", () => {
+        document.getElementById("emu-screen").innerHTML = "<div>[Aladdin Emulator Core v2.0]</div><div>Status: Console reset.</div>";
+      });
+
+      // History & Settings
+      document.getElementById("btn-clear-hist").addEventListener("click", () => {
+        state.history = [];
+        saveState();
+        renderHistory();
+      });
+      document.getElementById("btn-export-user").addEventListener("click", () => {
+        const blob = new Blob([JSON.stringify({ history: state.history, chats: state.chats }, null, 2)], { type: "application/json" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "aladdin-ai-history.json";
+        a.click();
+      });
+
+      // Admin Portal (no public credential exposure)
+      document.getElementById("btn-unlock-admin").addEventListener("click", () => {
+        if (isAdminLockedOut()) {
+          const err = document.getElementById("admin-error");
+          err.textContent = "Too many attempts. Try again shortly.";
+          err.style.display = "block";
+          return;
+        }
+        const val = document.getElementById("admin-pass").value.trim();
+        const err = document.getElementById("admin-error");
+        if (hashCode(val) === ADMIN_KEY_HASH) {
+          recordAdminAttempt(true);
+          try { sessionStorage.setItem("isAdminUnlocked", "true"); } catch (e) {}
+          state.isAdmin = true;
+          err.style.display = "none";
+          document.getElementById("admin-pass").value = "";
+          saveState();
+          renderQuotas();
+          renderAdmin();
+          const welcomeMsg = "Welcome back, brother. Admin mode is unlocked—I'm right here as your manager and right hand. Tell me what needs doing.";
+          toast("Admin session unlocked — Trusted Brother & Manager persona active.");
+          startAdminWorkers();
+          speakAdminPersona(welcomeMsg);
+        } else {
+          recordAdminAttempt(false);
+          err.textContent = "Invalid access code.";
+          err.style.display = "block";
+        }
+      });
+      document.getElementById("btn-lock-admin").addEventListener("click", () => {
+        try { sessionStorage.removeItem("isAdminUnlocked"); } catch (e) {}
+        state.isAdmin = false;
+        saveState();
+        renderQuotas();
+        renderAdmin();
+        stopAdminWorkers();
+        if ("speechSynthesis" in window) { try { window.speechSynthesis.cancel(); } catch (e) {} }
+        toast("Admin session locked.");
+      });
+      document.querySelectorAll("[data-plan]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.plan = btn.getAttribute("data-plan");
+          saveState();
+          renderAdmin();
+        });
+      });
+      document.getElementById("btn-ad-bonus").addEventListener("click", () => {
+        state.coins += 25; saveState(); renderAdmin();
+      });
+      document.getElementById("btn-checkin").addEventListener("click", () => {
+        state.coins += 15; saveState(); renderAdmin();
+      });
+      document.getElementById("btn-referral").addEventListener("click", () => {
+        state.revenue += 1.5; saveState(); renderAdmin();
+      });
+      document.getElementById("btn-credit-pack").addEventListener("click", () => {
+        state.revenue += 2.99; saveState(); renderAdmin();
+      });
+      document.getElementById("btn-reset-quotas").addEventListener("click", () => {
+        state.imgUsed = 0; state.vidUsed = 0; saveState(); renderQuotas(); toast("User daily quotas reset.");
+      });
+      document.getElementById("btn-export-full").addEventListener("click", () => {
+        const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "aladdin-ai-v2-full.json";
+        a.click();
+      });
+      document.getElementById("btn-wipe-all").addEventListener("click", () => {
+        state = defaultState();
+        saveState();
+        renderTheme(); renderQuotas(); renderChats(); renderHistory(); renderGames(); renderAdmin();
+        toast("All local data wiped.");
+      });
+
+      renderTheme();
+      renderQuotas();
+      renderChats();
+      renderHistory();
+      renderGames();
+      renderAdmin();
+
+      // Interactive Magic Lamp Intro
+      const lampOverlay = document.getElementById("magic-lamp-overlay");
+      const btnRubLamp = document.getElementById("btn-rub-lamp");
+      const btnEnterApp = document.getElementById("btn-enter-app");
+      const btnSkipLamp = document.getElementById("btn-skip-lamp");
+      const genieQuote = document.getElementById("genie-quote");
+      let lampAwakened = false;
+
+      function speakHukumMereAaka() {
         if (!("speechSynthesis" in window)) return;
         try {
           window.speechSynthesis.cancel();
-          const utterance = new SpeechSynthesisUtterance(text);
-          const langPref = el.voiceLangSelect.value;
-          if (langPref && langPref !== "auto") {
-            utterance.lang = langPref;
-          }
-          window.speechSynthesis.speak(utterance);
-        } catch (_err) {
-          // Silently guard speech failures
-        }
-      }
-
-      async function generateAIReply(prompt) {
-        const lower = prompt.toLowerCase();
-
-        // Check image quota trigger
-        if (/\b(generate|create|make|draw)\b.*\b(image|photo|picture|art)\b/.test(lower)) {
-          if (state.quotas.imagesUsed >= DAILY_LIMIT_IMAGES) {
-            return `Daily image limit reached (${DAILY_LIMIT_IMAGES}/${DAILY_LIMIT_IMAGES}). Your quota will reset tomorrow.`;
-          }
-          state.quotas.imagesUsed += 1;
-          saveQuotas();
-          renderQuotas();
-          const left = DAILY_LIMIT_IMAGES - state.quotas.imagesUsed;
-          return `Image request accepted for: "${prompt}". Processed via ${state.settings.workerEndpoint}. Remaining image quota today: ${left}/${DAILY_LIMIT_IMAGES}.`;
-        }
-
-        // Check video quota trigger
-        if (/\b(generate|create|make)\b.*\b(video|clip|animation)\b/.test(lower)) {
-          if (state.quotas.videosUsed >= DAILY_LIMIT_VIDEOS) {
-            return `Daily video limit reached (${DAILY_LIMIT_VIDEOS}/${DAILY_LIMIT_VIDEOS}). Your quota will reset tomorrow.`;
-          }
-          state.quotas.videosUsed += 1;
-          saveQuotas();
-          renderQuotas();
-          const left = DAILY_LIMIT_VIDEOS - state.quotas.videosUsed;
-          return `Video request accepted for: "${prompt}". Queued via ${state.settings.workerEndpoint}. Remaining video quota today: ${left}/${DAILY_LIMIT_VIDEOS}.`;
-        }
-
-        // Direct, helpful local reply (never replaces answer with a promo tip)
-        if (lower.includes("hello") || lower.includes("hi") || lower.includes("hey")) {
-          return state.adminVoiceMode
-            ? "Hukum Mere Aaka. Admin voice mode is active. How can I assist you?"
-            : "Hello! I am Aladdin AI v2. Ask me anything and I will answer directly.";
-        }
-
-        if (lower.includes("quota") || lower.includes("limit")) {
-          const imgLeft = DAILY_LIMIT_IMAGES - state.quotas.imagesUsed;
-          const vidLeft = DAILY_LIMIT_VIDEOS - state.quotas.videosUsed;
-          return `Today (${state.quotas.date}) you have ${imgLeft} of ${DAILY_LIMIT_IMAGES} images and ${vidLeft} of ${DAILY_LIMIT_VIDEOS} videos remaining.`;
-        }
-
-        if (lower.includes("time") || lower.includes("date")) {
-          return `Current local date and time: ${new Date().toLocaleString()}.`;
-        }
-
-        return `Here is a direct response to your prompt:\n"${prompt}"\n\nHandled cleanly by Aladdin AI v2 (worker: ${state.settings.workerEndpoint}).`;
-      }
-
-      async function handlePromptSubmit(event) {
-        event.preventDefault();
-        const prompt = el.promptInput.value.trim();
-        if (!prompt) return;
-
-        el.promptInput.value = "";
-        appendMessage("user", prompt);
-
-        const loadingRow = appendMessage("ai", "Thinking...", "loading");
-        el.sendBtn.disabled = true;
-        el.statusText.textContent = "Processing...";
-
-        try {
-          await new Promise((resolve) => setTimeout(resolve, 250));
-          const reply = await generateAIReply(prompt);
-          loadingRow.remove();
-          appendMessage("ai", reply);
-          if (state.adminVoiceMode) {
-            speakText(reply);
-          }
+          const utter = new SpeechSynthesisUtterance("Hukum Mere Aaka");
+          utter.rate = 0.92;
+          utter.pitch = 0.88;
+          const voices = window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : [];
+          const preferred = voices.find(v => /hi|en-IN/i.test(v.lang))
+            || voices.find(v => /^en/i.test(v.lang));
+          if (preferred) utter.voice = preferred;
+          window.speechSynthesis.speak(utter);
         } catch (err) {
-          loadingRow.remove();
-          appendMessage("ai", `Request failed: ${err && err.message ? err.message : "Unknown error"}`, "error");
-        } finally {
-          el.sendBtn.disabled = false;
-          el.statusText.textContent = "Online";
-          el.promptInput.focus();
+          console.warn("SpeechSynthesis unavailable:", err);
         }
       }
 
-      function toggleVoiceInput() {
-        const SpeechRecognitionAPI = window.SpeechRecognition || window.webkitSpeechRecognition;
-        if (!SpeechRecognitionAPI) {
-          appendMessage("ai", "Voice input is not supported in this browser. Please type your message instead.", "error");
+      function awakenLamp() {
+        if (lampAwakened) {
+          speakHukumMereAaka();
           return;
         }
-
-        if (state.isListening && state.recognition) {
-          state.recognition.stop();
-          return;
-        }
-
-        const recognition = new SpeechRecognitionAPI();
-        const langPref = el.voiceLangSelect.value;
-        recognition.lang = langPref && langPref !== "auto" ? langPref : "en-US";
-        recognition.interimResults = false;
-        recognition.maxAlternatives = 1;
-
-        recognition.onstart = function () {
-          state.isListening = true;
-          el.voiceToggleBtn.classList.add("recording");
-          el.voiceToggleBtn.textContent = "Stop";
-        };
-
-        recognition.onresult = function (event) {
-          const transcript = event.results[0] && event.results[0][0] ? event.results[0][0].transcript : "";
-          if (transcript) {
-            el.promptInput.value = transcript;
-            el.chatForm.dispatchEvent(new Event("submit", { cancelable: true }));
-          }
-        };
-
-        recognition.onerror = function (event) {
-          appendMessage("ai", `Voice input error: ${event.error || "Unable to capture audio"}.`, "error");
-        };
-
-        recognition.onend = function () {
-          state.isListening = false;
-          el.voiceToggleBtn.classList.remove("recording");
-          el.voiceToggleBtn.textContent = "Mic";
-        };
-
-        state.recognition = recognition;
-        recognition.start();
+        lampAwakened = true;
+        if (lampOverlay) lampOverlay.classList.add("awakened");
+        if (genieQuote) genieQuote.textContent = "Hukum Mere Aaka";
+        if (btnEnterApp) btnEnterApp.style.display = "inline-block";
+        speakHukumMereAaka();
       }
 
-      function resetChat() {
-        const rows = el.chatTranscript.querySelectorAll(".message-row");
-        rows.forEach((row) => row.remove());
-        if (el.emptyState) {
-          el.emptyState.style.display = "block";
-        }
-        el.promptInput.value = "";
-        el.promptInput.focus();
+      function dismissLamp() {
+        if (lampOverlay) lampOverlay.classList.add("hidden");
       }
 
-      function bindEvents() {
-        el.chatForm.addEventListener("submit", handlePromptSubmit);
-        el.voiceToggleBtn.addEventListener("click", toggleVoiceInput);
-        el.resetChatBtn.addEventListener("click", resetChat);
+      if (btnRubLamp) btnRubLamp.addEventListener("click", awakenLamp);
+      if (btnEnterApp) btnEnterApp.addEventListener("click", dismissLamp);
+      if (btnSkipLamp) btnSkipLamp.addEventListener("click", dismissLamp);
 
-        // Modal open buttons
-        el.openAdminBtn.addEventListener("click", () => {
-          el.adminAuthError.textContent = "";
-          el.adminPinInput.value = "";
-          openModal("adminModal");
-        });
-        el.openApkBtn.addEventListener("click", () => {
-          el.apkStatusMsg.textContent = "";
-          openModal("apkModal");
-        });
-        el.openGameBtn.addEventListener("click", () => {
-          el.gameStatusMsg.textContent = "";
-          openModal("gameModal");
-        });
-        el.openEmulatorBtn.addEventListener("click", () => {
-          el.emulatorStatusMsg.textContent = "";
-          openModal("emulatorModal");
-        });
-
-        // Modal close buttons & backdrop click
-        document.querySelectorAll("[data-close]").forEach((btn) => {
-          btn.addEventListener("click", () => closeModal(btn.getAttribute("data-close")));
-        });
-        document.querySelectorAll(".modal-backdrop").forEach((backdrop) => {
-          backdrop.addEventListener("click", (e) => {
-            if (e.target === backdrop) backdrop.classList.remove("open");
-          });
-        });
-
-        // APK, Game & Emulator actions
-        el.triggerApkDownloadBtn.addEventListener("click", () => {
-          el.apkStatusMsg.textContent = "APK download package queued successfully.";
-        });
-
-        el.activateGameBtn.addEventListener("click", () => {
-          const key = el.gameKeyInput.value.trim();
-          if (key.length < 6) {
-            el.gameStatusMsg.style.color = "var(--danger)";
-            el.gameStatusMsg.textContent = "Please enter a valid activation key (minimum 6 characters).";
-            return;
-          }
-          el.gameStatusMsg.style.color = "var(--success)";
-          el.gameStatusMsg.textContent = "Windows Game Mode activated.";
-        });
-
-        el.triggerEmulatorDownloadBtn.addEventListener("click", () => {
-          const arch = el.emulatorArch.value;
-          el.emulatorStatusMsg.textContent = `Emulator installer (${arch}) ready for download.`;
-        });
-
-        // Admin Portal Authentication
-        el.adminAuthForm.addEventListener("submit", (e) => {
-          e.preventDefault();
-          const entered = el.adminPinInput.value.trim();
-          if (entered !== ADMIN_PIN) {
-            state.adminUnlocked = false;
-            el.adminAuthError.textContent = "Access denied. Incorrect PIN.";
-            el.adminPinInput.value = "";
-            el.adminControls.classList.add("hidden");
-            return;
-          }
-
-          state.adminUnlocked = true;
-          el.adminAuthError.textContent = "";
-          el.adminAuthForm.classList.add("hidden");
-          el.adminControls.classList.remove("hidden");
-          renderQuotas();
-        });
-
-        el.adminVoiceToggle.addEventListener("change", () => {
-          if (!state.adminUnlocked) return;
-          state.adminVoiceMode = el.adminVoiceToggle.checked;
-          if (state.adminVoiceMode) {
-            const greeting = "Hukum Mere Aaka";
-            appendMessage("ai", greeting);
-            speakText(greeting);
-          }
-        });
-
-        el.saveAdminSettingsBtn.addEventListener("click", () => {
-          if (!state.adminUnlocked) return;
-          const endpoint = el.workerEndpointInput.value.trim();
-          const tip = el.bannerNoteInput.value.trim();
-          if (endpoint) state.settings.workerEndpoint = endpoint;
-          if (tip) state.settings.bannerTip = tip;
-          saveSettings();
-          renderBanner();
-          el.adminSettingsMsg.textContent = "Settings saved.";
-        });
-
-        el.resetQuotaBtn.addEventListener("click", () => {
-          if (!state.adminUnlocked) return;
-          state.quotas = { date: getTodayKey(), imagesUsed: 0, videosUsed: 0 };
-          saveQuotas();
-          renderQuotas();
-          el.adminSettingsMsg.textContent = "Daily quotas reset to zero.";
-        });
-
-        el.lockAdminBtn.addEventListener("click", () => {
-          state.adminUnlocked = false;
-          state
-Skip to the latest Gemini result
+    })();
+  </script>
+</body>
+</html>
