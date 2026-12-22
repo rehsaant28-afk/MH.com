@@ -1,16 +1,19 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Aladdin AI v2</title>
+  <title>Aladdin AI v2 — Voice, Video &amp; Screen Share</title>
   <style>
     :root {
       --bg: #0b0f1a;
       --card: #131a2a;
+      --card-2: #0e1424;
       --border: #24304a;
       --accent: #f5b942;
       --accent-2: #6366f1;
+      --sky: #38bdf8;
       --text: #e8eefc;
       --muted: #93a3c4;
       --ok: #22c55e;
@@ -18,7 +21,6 @@
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
     body { background: var(--bg); color: var(--text); min-height: 100vh; }
-
     /* Intro Screen (NO PIN DISPLAY) */
     #introScreen {
       position: fixed; inset: 0; z-index: 100;
@@ -27,26 +29,16 @@
       text-align: center; padding: 24px;
     }
     .lamp-stage {
-      position: relative;
-      width: 240px;
-      height: 180px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      margin-bottom: 12px;
+      position: relative; width: 240px; height: 180px;
+      display: flex; align-items: center; justify-content: center; margin-bottom: 12px;
     }
     .lamp-glow {
-      position: absolute;
-      width: 190px;
-      height: 190px;
-      border-radius: 50%;
+      position: absolute; width: 190px; height: 190px; border-radius: 50%;
       background: radial-gradient(circle, rgba(245,197,66,0.45) 0%, rgba(56,189,248,0.14) 45%, transparent 72%);
       animation: pulseGlow 2s ease-in-out infinite;
     }
     .lamp-svg {
-      position: relative;
-      width: 170px;
-      height: 130px;
+      position: relative; width: 170px; height: 130px;
       filter: drop-shadow(0 0 22px rgba(245, 197, 66, 0.75));
       animation: floatLamp 2.2s ease-in-out infinite;
       will-change: transform;
@@ -66,34 +58,73 @@
       padding: 10px 18px; font-weight: 700; cursor: pointer; font-size: 14px; transition: opacity .15s;
     }
     .btn:hover { opacity: 0.9; }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
     .btn-secondary { background: #1e293b; color: var(--text); border: 1px solid var(--border); }
+    .btn-ok { background: var(--ok); color: #052e16; }
     .btn-danger { background: var(--danger); color: #fff; }
     .btn-sm { padding: 7px 12px; font-size: 13px; border-radius: 8px; }
-
     /* Top Bar */
     header {
       display: flex; align-items: center; justify-content: space-between;
       padding: 14px 20px; background: #0f1524; border-bottom: 1px solid var(--border);
-      position: sticky; top: 0; z-index: 50;
+      position: sticky; top: 0; z-index: 50; flex-wrap: wrap; gap: 10px;
     }
-    .header-left, .header-right { display: flex; align-items: center; gap: 10px; }
+    .header-left, .header-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
     .brand { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 18px; color: var(--accent); }
     .badge {
       padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 600;
       background: rgba(34, 197, 94, 0.15); color: var(--ok); border: 1px solid rgba(34, 197, 94, 0.35);
     }
-
-    main { max-width: 1100px; margin: 0 auto; padding: 24px 20px; display: none; }
+    .badge-off {
+      background: rgba(148, 163, 184, 0.15); color: var(--muted); border: 1px solid var(--border);
+    }
+    .badge-live {
+      background: rgba(239, 68, 68, 0.18); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.45);
+    }
+    main { max-width: 1120px; margin: 0 auto; padding: 24px 20px; display: none; }
     main.active { display: block; }
-
     .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; margin-top: 16px; }
     .card {
       background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 18px;
     }
-    .card h2, .card h3 { margin-bottom: 10px; font-size: 17px; }
+    .card h2, .card h3 { margin-bottom: 8px; font-size: 17px; }
     .muted { color: var(--muted); font-size: 13px; }
     .stat-value { font-size: 28px; font-weight: 800; color: var(--accent); margin: 6px 0; }
-
+    .controls-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; align-items: center; }
+    /* Media previews (Video Call & Screen Share) */
+    .media-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; margin-top: 14px;
+    }
+    .media-box {
+      background: #070b14; border: 1px solid var(--border); border-radius: 12px; overflow: hidden;
+      display: flex; flex-direction: column;
+    }
+    .media-box-header {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 8px 12px; background: #0e1424; border-bottom: 1px solid var(--border); font-size: 12px;
+    }
+    .media-box video {
+      width: 100%; height: 200px; object-fit: cover; background: #050811; display: block;
+    }
+    .media-placeholder {
+      height: 200px; display: flex; align-items: center; justify-content: center;
+      color: var(--muted); font-size: 13px; padding: 12px; text-align: center;
+    }
+    /* Transcript & Activity Log */
+    .log-box {
+      max-height: 180px; overflow-y: auto; background: #090d16; border: 1px solid var(--border);
+      border-radius: 10px; padding: 12px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px; color: #cbd5e1; margin-top: 10px;
+    }
+    .log-line { margin-bottom: 6px; line-height: 1.4; }
+    .meter-wrap {
+      height: 8px; width: 100%; background: #090d16; border: 1px solid var(--border);
+      border-radius: 999px; overflow: hidden; margin-top: 10px;
+    }
+    .meter-bar {
+      height: 100%; width: 0%; background: linear-gradient(90deg, var(--ok), var(--accent));
+      transition: width 80ms linear;
+    }
     /* Modal */
     .modal-backdrop {
       position: fixed; inset: 0; background: rgba(0, 0, 0, 0.72); z-index: 200;
@@ -111,29 +142,19 @@
     }
     .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
     .error-text { color: var(--danger); font-size: 13px; min-height: 18px; }
-
     /* Jinn List */
     .jinn-row {
       display: flex; align-items: center; justify-content: space-between;
       padding: 12px; border: 1px solid var(--border); border-radius: 10px; margin-top: 10px;
-      background: #0e1424;
+      background: var(--card-2);
     }
     .jinn-status { font-weight: 700; font-size: 13px; }
     .jinn-status.on { color: var(--ok); }
     .jinn-status.off { color: var(--danger); }
-
-    /* Log */
-    #activityLog {
-      max-height: 180px; overflow-y: auto; background: #090d16; border: 1px solid var(--border);
-      border-radius: 10px; padding: 12px; font-family: monospace; font-size: 12px; color: #cbd5e1;
-      margin-top: 10px;
-    }
-    .log-line { margin-bottom: 6px; }
     .hidden { display: none !important; }
   </style>
 </head>
 <body>
-
   <!-- Intro Screen: PIN intentionally removed, original golden magic lamp SVG restored -->
   <section id="introScreen">
     <div class="lamp-stage" aria-label="Magic Lamp">
@@ -141,27 +162,22 @@
       <svg class="lamp-svg" viewBox="0 0 220 150" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
         <defs>
           <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stop-color="#fff4b8"/>
-            <stop offset="45%" stop-color="#f5c542"/>
-            <stop offset="100%" stop-color="#9a6408"/>
+            <stop offset="0%" stop-color="#fff4b8" />
+            <stop offset="45%" stop-color="#f5c542" />
+            <stop offset="100%" stop-color="#9a6408" />
           </linearGradient>
         </defs>
-        <!-- Handle -->
-        <path d="M55 82 C20 65, 22 108, 60 105" fill="none" stroke="url(#goldGrad)" stroke-width="11" stroke-linecap="round"/>
-        <!-- Body -->
-        <path d="M58 95 C72 68, 128 66, 152 92 L192 70 C198 67, 202 74, 195 80 L158 106 C140 124, 78 126, 58 95 Z" fill="url(#goldGrad)"/>
-        <!-- Lid -->
-        <path d="M90 73 C102 52, 124 52, 134 73 Z" fill="url(#goldGrad)"/>
-        <circle cx="112" cy="48" r="6" fill="#fff4b8"/>
-        <!-- Base -->
-        <path d="M92 118 L132 118 L142 132 L82 132 Z" fill="url(#goldGrad)"/>
+        <path d="M55 82 C20 65, 22 108, 60 105" fill="none" stroke="url(#goldGrad)" stroke-width="11" stroke-linecap="round" />
+        <path d="M58 95 C72 68, 128 66, 152 92 L192 70 C198 67, 202 74, 195 80 L158 106 C140 124, 78 126, 58 95 Z" fill="url(#goldGrad)" />
+        <path d="M90 73 C102 52, 124 52, 134 73 Z" fill="url(#goldGrad)" />
+        <circle cx="112" cy="48" r="6" fill="#fff4b8" />
+        <path d="M92 118 L132 118 L142 132 L82 132 Z" fill="url(#goldGrad)" />
       </svg>
     </div>
     <h1>Aladdin AI v2</h1>
     <p>Rubbing the Magic Lamp… Awakening 5 Autonomous Worker Jinns</p>
     <button id="btnEnterApp" class="btn">Enter Dashboard</button>
   </section>
-
   <!-- Main Header -->
   <header>
     <div class="header-left">
@@ -173,20 +189,13 @@
       <span id="osBadge" class="badge">Platform Ready</span>
     </div>
   </header>
-
   <!-- Default User Interface -->
   <main id="userView" class="active">
     <div class="card">
       <h2>User Workspace</h2>
-      <p class="muted">Welcome to Aladdin AI v2. Use the voice assistant, view worker status, or sign in as Admin from the top-left corner.</p>
+      <p class="muted">Welcome to Aladdin AI v2. Use live voice chat, video calling, screen sharing, or sign in as Admin for always-on voice chat and worker controls.</p>
     </div>
-
     <div class="grid">
-      <div class="card">
-        <h3>Available Balance</h3>
-        <div id="userBalance" class="stat-value">$0.00</div>
-        <p class="muted">Auto-ad &amp; compute credits</p>
-      </div>
       <div class="card">
         <h3>Completed Tasks</h3>
         <div id="userTasks" class="stat-value">0</div>
@@ -198,47 +207,108 @@
         <p class="muted">All autonomous workers active</p>
       </div>
     </div>
-
+    <!-- NEW: User Voice Chat, Video Calling & Screen Sharing -->
+    <div id="userCommsCard" class="card" style="margin-top:16px;">
+      <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px;">
+        <div>
+          <h3>🎧 Live Communication Hub</h3>
+          <p class="muted">Push-to-talk / session voice chat, camera video calling, and screen sharing for users.</p>
+        </div>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <span id="userVoiceBadge" class="badge badge-off">Voice: OFF</span>
+          <span id="videoBadge" class="badge badge-off">Video: OFF</span>
+          <span id="screenBadge" class="badge badge-off">Screen: OFF</span>
+        </div>
+      </div>
+      <div class="controls-row">
+        <button id="btnUserVoiceToggle" class="btn btn-sm">🎙️ Start Voice Chat</button>
+        <button id="btnUserMicMute" class="btn btn-secondary btn-sm" disabled>Mute Mic</button>
+        <button id="btnVideoToggle" class="btn btn-sm">📹 Start Video Call</button>
+        <button id="btnCamToggle" class="btn btn-secondary btn-sm" disabled>Camera Off</button>
+        <button id="btnScreenToggle" class="btn btn-secondary btn-sm">🖥️ Share Screen</button>
+      </div>
+      <div class="media-grid">
+        <div class="media-box">
+          <div class="media-box-header">
+            <span>Video Call Preview</span>
+            <span id="videoMeta" class="muted">Idle</span>
+          </div>
+          <video id="localVideo" class="hidden" autoplay muted playsinline></video>
+          <div id="videoPlaceholder" class="media-placeholder">Click “Start Video Call” to enable your camera and microphone.</div>
+        </div>
+        <div class="media-box">
+          <div class="media-box-header">
+            <span>Screen Share Preview</span>
+            <span id="screenMeta" class="muted">Idle</span>
+          </div>
+          <video id="screenPreview" class="hidden" autoplay muted playsinline></video>
+          <div id="screenPlaceholder" class="media-placeholder">Click “Share Screen” to share a window, tab, or display.</div>
+        </div>
+      </div>
+      <div class="muted" style="margin-top:12px;">User Voice Transcript</div>
+      <div id="userVoiceLog" class="log-box">
+        <div class="log-line">[System] Voice chat ready. Tap “Start Voice Chat” to speak.</div>
+      </div>
+    </div>
     <div class="grid">
       <div class="card">
-        <h3>🎙️ Always-On Voice Assistant</h3>
+        <h3>🎙️ Quick Assistant Controls</h3>
         <p class="muted">Shortcut: Ctrl + Space</p>
-        <div style="margin-top: 12px; display: flex; gap: 8px; flex-wrap: wrap;">
+        <div class="controls-row">
           <button id="btnVoiceSim" class="btn btn-sm">Speak Command</button>
+          <button id="btnReplayGreeting" class="btn btn-secondary btn-sm">Replay Greeting</button>
           <button id="btnAdSim" class="btn btn-secondary btn-sm">Simulate Ad Impression (+$0.02)</button>
         </div>
       </div>
       <div class="card">
         <h3>Activity Log</h3>
-        <div id="activityLog"></div>
+        <div id="activityLog" class="log-box"></div>
       </div>
     </div>
   </main>
-
   <!-- Admin Portal (Protected by PIN 3238) -->
   <main id="adminView">
     <div class="card" style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px;">
       <div>
         <h2>🛡️ Admin Portal — Mohsin</h2>
-        <p class="muted">All 5 worker jinns are active by default. Manage worker status, exports, and system state.</p>
+        <p class="muted">All 5 worker jinns are active by default. Admin includes continuous Always-On Voice Chat.</p>
       </div>
       <div style="display:flex; gap:8px;">
         <button id="btnBackToUser" class="btn btn-secondary btn-sm">User Interface</button>
         <button id="btnLockAdmin" class="btn btn-danger btn-sm">Lock Admin</button>
       </div>
     </div>
-
+    <!-- NEW: Admin Always-On Voice Chat -->
+    <div id="adminAlwaysOnCard" class="card" style="margin-top:16px;">
+      <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px;">
+        <div>
+          <h3>🟢 Admin Always-On Voice Chat</h3>
+          <p class="muted">Continuously listens while enabled (auto-restarts on silence). Automatically stops when Admin is locked.</p>
+        </div>
+        <span id="adminVoiceBadge" class="badge badge-off">Always-On: OFF</span>
+      </div>
+      <div class="controls-row">
+        <button id="btnAdminAlwaysOn" class="btn btn-sm">Enable Always-On Voice</button>
+        <button id="btnAdminTtsToggle" class="btn btn-secondary btn-sm">TTS Reply: ON</button>
+        <button id="btnAdminClearVoiceLog" class="btn btn-secondary btn-sm">Clear Transcript</button>
+      </div>
+      <div class="meter-wrap" title="Live Microphone Level">
+        <div id="adminMicMeter" class="meter-bar"></div>
+      </div>
+      <div id="adminVoiceStatus" class="muted" style="margin-top:8px;">Standby — Unlock Admin and enable Always-On Voice.</div>
+      <div id="adminVoiceLog" class="log-box">
+        <div class="log-line">[Admin Voice] Ready.</div>
+      </div>
+    </div>
     <div class="card" style="margin-top:16px;">
       <h3>Autonomous Worker Jinns (<span id="adminActiveCount">5</span> / 5 Active)</h3>
       <div id="jinnList"></div>
     </div>
-
     <div class="card" style="margin-top:16px; display:flex; gap:10px; flex-wrap:wrap;">
       <button id="btnExportJson" class="btn btn-secondary btn-sm">Export State JSON</button>
       <button id="btnResetState" class="btn btn-danger btn-sm">Reset Earnings &amp; Tasks</button>
     </div>
   </main>
-
   <!-- Admin PIN Modal -->
   <div id="pinModal" class="modal-backdrop">
     <div class="modal">
@@ -252,7 +322,6 @@
       </div>
     </div>
   </div>
-
   <!-- Worker Status Modal for Regular Users -->
   <div id="workerModal" class="modal-backdrop">
     <div class="modal">
@@ -273,16 +342,35 @@
       </div>
     </div>
   </div>
-
   <script>
     (() => {
       const ADMIN_PIN = "3238";
+      const GREETING_TEXT = "Welcome to Aladdin AI v2. All 5 autonomous worker jinns are active and ready.";
       const $ = (id) => document.getElementById(id);
-
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition || null;
       const state = {
         adminUnlocked: false,
         balance: 0,
         tasks: 0,
+        greetingPlayed: false,
+        audioUnlocked: false,
+        // User communications state
+        userVoiceActive: false,
+        userMicMuted: false,
+        userVoiceStream: null,
+        userRecognition: null,
+        videoActive: false,
+        camEnabled: true,
+        videoStream: null,
+        screenActive: false,
+        screenStream: null,
+        // Admin always-on voice chat state
+        adminAlwaysOn: false,
+        adminTtsEnabled: true,
+        adminRecognition: null,
+        adminMicStream: null,
+        adminMeterRaf: null,
+        adminAudioCtx: null,
         jinns: [
           { id: 1, name: "Safi", role: "Security & Admin Guard", active: true },
           { id: 2, name: "Zara", role: "Voice & NLP Engine", active: true },
@@ -291,23 +379,339 @@
           { id: 5, name: "Kadir", role: "Task Scheduler & Sync", active: true },
         ],
       };
-
-      function log(msg) {
+      function appendLog(boxId, msg) {
         const line = document.createElement("div");
         line.className = "log-line";
         line.textContent = "[" + new Date().toLocaleTimeString() + "] " + msg;
-        $("activityLog").prepend(line);
+        $(boxId).prepend(line);
       }
-
+      const log = (msg) => appendLog("activityLog", msg);
+      // ===== AUDIO GREETING =====
+      function pickEnglishVoice() {
+        if (!("speechSynthesis" in window)) return null;
+        const voices = window.speechSynthesis.getVoices() || [];
+        return (
+          voices.find((v) => v.lang && v.lang.toLowerCase().startsWith("en-us")) ||
+          voices.find((v) => v.lang && v.lang.toLowerCase().startsWith("en")) ||
+          voices[0] ||
+          null
+        );
+      }
+      function unlockAudio() {
+        state.audioUnlocked = true;
+        try {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) {
+            const ctx = new AudioCtx();
+            if (ctx.state === "suspended") ctx.resume();
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            gain.gain.value = 0;
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start();
+            osc.stop(ctx.currentTime + 0.01);
+          }
+        } catch (_) {}
+      }
+      function speakText(text, force = false) {
+        if (!("speechSynthesis" in window)) return;
+        try {
+          if (force) window.speechSynthesis.cancel();
+          const utterance = new SpeechSynthesisUtterance(text);
+          utterance.lang = "en-US";
+          utterance.rate = 1.0;
+          utterance.pitch = 1.0;
+          utterance.volume = 1.0;
+          const voice = pickEnglishVoice();
+          if (voice) utterance.voice = voice;
+          window.speechSynthesis.speak(utterance);
+          if (window.speechSynthesis.paused) window.speechSynthesis.resume();
+        } catch (err) {
+          log("TTS error: " + (err && err.message ? err.message : "unknown"));
+        }
+      }
+      function speakGreeting(text, force = false) {
+        if (!force && state.greetingPlayed) return;
+        state.greetingPlayed = true;
+        speakText(text, true);
+        log("Audio greeting triggered.");
+      }
+      function setupAutoGreetingUnlock() {
+        const onFirstGesture = () => {
+          unlockAudio();
+          if (!state.greetingPlayed) speakGreeting(GREETING_TEXT);
+          document.removeEventListener("pointerdown", onFirstGesture);
+          document.removeEventListener("touchstart", onFirstGesture);
+          document.removeEventListener("keydown", onFirstGesture);
+        };
+        document.addEventListener("pointerdown", onFirstGesture, { once: true, passive: true });
+        document.addEventListener("touchstart", onFirstGesture, { once: true, passive: true });
+        document.addEventListener("keydown", onFirstGesture, { once: true });
+        if ("speechSynthesis" in window && "onvoiceschanged" in window.speechSynthesis) {
+          window.speechSynthesis.onvoiceschanged = () => {
+            if (state.audioUnlocked && !state.greetingPlayed) speakGreeting(GREETING_TEXT);
+          };
+        }
+      }
+      // ===== USER VOICE CHAT =====
+      function setBadge(id, text, mode) {
+        const el = $(id);
+        el.textContent = text;
+        el.className = "badge" + (mode === "live" ? " badge-live" : mode === "off" ? " badge-off" : "");
+      }
+      async function startUserVoiceChat() {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          appendLog("userVoiceLog", "Microphone API unavailable in this browser.");
+          return;
+        }
+        try {
+          state.userVoiceStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          state.userVoiceActive = true;
+          state.userMicMuted = false;
+          setBadge("userVoiceBadge", "Voice: ON", "on");
+          $("btnUserVoiceToggle").textContent = "🛑 Stop Voice Chat";
+          $("btnUserVoiceToggle").className = "btn btn-danger btn-sm";
+          $("btnUserMicMute").disabled = false;
+          $("btnUserMicMute").textContent = "Mute Mic";
+          appendLog("userVoiceLog", "Voice chat session started.");
+          log("User voice chat started.");
+          if (SpeechRec) {
+            const rec = new SpeechRec();
+            rec.continuous = true;
+            rec.interimResults = false;
+            rec.lang = "en-US";
+            rec.onresult = (event) => {
+              const res = event.results[event.results.length - 1];
+              if (res && res[0]) {
+                const transcript = res[0].transcript.trim();
+                appendLog("userVoiceLog", "You: " + transcript);
+                state.tasks += 1;
+                updateUI();
+              }
+            };
+            rec.onerror = (e) => appendLog("userVoiceLog", "Speech recognition notice: " + (e.error || "error"));
+            rec.onend = () => {
+              if (state.userVoiceActive && !state.userMicMuted) {
+                try { rec.start(); } catch (_) {}
+              }
+            };
+            state.userRecognition = rec;
+            try { rec.start(); } catch (_) {}
+          } else {
+            appendLog("userVoiceLog", "Live microphone active (SpeechRecognition not supported here).");
+          }
+        } catch (err) {
+          appendLog("userVoiceLog", "Could not access microphone: " + (err && err.message ? err.message : "permission denied"));
+        }
+      }
+      function stopUserVoiceChat() {
+        state.userVoiceActive = false;
+        state.userMicMuted = false;
+        if (state.userRecognition) {
+          try { state.userRecognition.stop(); } catch (_) {}
+          state.userRecognition = null;
+        }
+        if (state.userVoiceStream) {
+          state.userVoiceStream.getTracks().forEach((t) => t.stop());
+          state.userVoiceStream = null;
+        }
+        setBadge("userVoiceBadge", "Voice: OFF", "off");
+        $("btnUserVoiceToggle").textContent = "🎙️ Start Voice Chat";
+        $("btnUserVoiceToggle").className = "btn btn-sm";
+        $("btnUserMicMute").disabled = true;
+        $("btnUserMicMute").textContent = "Mute Mic";
+        appendLog("userVoiceLog", "Voice chat session ended.");
+        log("User voice chat stopped.");
+      }
+      // ===== USER VIDEO CALLING =====
+      async function startVideoCall() {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          log("Camera/video calling API unavailable in this browser.");
+          return;
+        }
+        try {
+          state.videoStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
+          state.videoActive = true;
+          state.camEnabled = true;
+          const videoEl = $("localVideo");
+          videoEl.srcObject = state.videoStream;
+          videoEl.classList.remove("hidden");
+          $("videoPlaceholder").classList.add("hidden");
+          $("videoMeta").textContent = "Live";
+          setBadge("videoBadge", "Video: LIVE", "live");
+          $("btnVideoToggle").textContent = "📴 End Video Call";
+          $("btnVideoToggle").className = "btn btn-danger btn-sm";
+          $("btnCamToggle").disabled = false;
+          $("btnCamToggle").textContent = "Camera Off";
+          log("User video call started.");
+        } catch (err) {
+          log("Video call failed: " + (err && err.message ? err.message : "permission denied"));
+        }
+      }
+      function stopVideoCall() {
+        state.videoActive = false;
+        if (state.videoStream) {
+          state.videoStream.getTracks().forEach((t) => t.stop());
+          state.videoStream = null;
+        }
+        const videoEl = $("localVideo");
+        videoEl.srcObject = null;
+        videoEl.classList.add("hidden");
+        $("videoPlaceholder").classList.remove("hidden");
+        $("videoMeta").textContent = "Idle";
+        setBadge("videoBadge", "Video: OFF", "off");
+        $("btnVideoToggle").textContent = "📹 Start Video Call";
+        $("btnVideoToggle").className = "btn btn-sm";
+        $("btnCamToggle").disabled = true;
+        $("btnCamToggle").textContent = "Camera Off";
+        log("User video call ended.");
+      }
+      // ===== USER SCREEN SHARING =====
+      async function startScreenShare() {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia) {
+          log("Screen sharing API (getDisplayMedia) unavailable in this browser.");
+          return;
+        }
+        try {
+          state.screenStream = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: true });
+          state.screenActive = true;
+          const screenEl = $("screenPreview");
+          screenEl.srcObject = state.screenStream;
+          screenEl.classList.remove("hidden");
+          $("screenPlaceholder").classList.add("hidden");
+          $("screenMeta").textContent = "Sharing";
+          setBadge("screenBadge", "Screen: LIVE", "live");
+          $("btnScreenToggle").textContent = "⏹️ Stop Sharing";
+          $("btnScreenToggle").className = "btn btn-danger btn-sm";
+          const [videoTrack] = state.screenStream.getVideoTracks();
+          if (videoTrack) {
+            videoTrack.addEventListener("ended", () => stopScreenShare());
+          }
+          log("Screen sharing started.");
+        } catch (err) {
+          log("Screen sharing cancelled or unavailable: " + (err && err.message ? err.message : "denied"));
+        }
+      }
+      function stopScreenShare() {
+        state.screenActive = false;
+        if (state.screenStream) {
+          state.screenStream.getTracks().forEach((t) => t.stop());
+          state.screenStream = null;
+        }
+        const screenEl = $("screenPreview");
+        screenEl.srcObject = null;
+        screenEl.classList.add("hidden");
+        $("screenPlaceholder").classList.remove("hidden");
+        $("screenMeta").textContent = "Idle";
+        setBadge("screenBadge", "Screen: OFF", "off");
+        $("btnScreenToggle").textContent = "🖥️ Share Screen";
+        $("btnScreenToggle").className = "btn btn-secondary btn-sm";
+        log("Screen sharing stopped.");
+      }
+      // ===== ADMIN ALWAYS-ON VOICE CHAT =====
+      async function enableAdminAlwaysOn() {
+        if (!state.adminUnlocked) return openPinModal();
+        if (!SpeechRec) {
+          $("adminVoiceStatus").textContent = "SpeechRecognition is not supported in this browser; try Chrome or Edge.";
+          appendLog("adminVoiceLog", "Always-On Voice unavailable: SpeechRecognition unsupported.");
+          return;
+        }
+        state.adminAlwaysOn = true;
+        setBadge("adminVoiceBadge", "Always-On: LISTENING", "live");
+        $("btnAdminAlwaysOn").textContent = "Disable Always-On Voice";
+        $("btnAdminAlwaysOn").className = "btn btn-danger btn-sm";
+        $("adminVoiceStatus").textContent = "Listening continuously for Admin commands…";
+        appendLog("adminVoiceLog", "Admin Always-On Voice Chat ENABLED.");
+        // Optional live level meter
+        if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+          try {
+            state.adminMicStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (AudioCtx) {
+              const ctx = new AudioCtx();
+              state.adminAudioCtx = ctx;
+              const src = ctx.createMediaStreamSource(state.adminMicStream);
+              const analyser = ctx.createAnalyser();
+              analyser.fftSize = 256;
+              src.connect(analyser);
+              const data = new Uint8Array(analyser.frequencyBinCount);
+              const tick = () => {
+                if (!state.adminAlwaysOn) return;
+                analyser.getByteFrequencyData(data);
+                const avg = data.reduce((a, b) => a + b, 0) / data.length;
+                $("adminMicMeter").style.width = Math.min(100, Math.round((avg / 128) * 100)) + "%";
+                state.adminMeterRaf = requestAnimationFrame(tick);
+              };
+              tick();
+            }
+          } catch (_) {
+            appendLog("adminVoiceLog", "Level meter mic access skipped.");
+          }
+        }
+        const rec = new SpeechRec();
+        rec.continuous = true;
+        rec.interimResults = true;
+        rec.lang = "en-US";
+        rec.onresult = (event) => {
+          const res = event.results[event.results.length - 1];
+          if (!res || !res[0]) return;
+          const text = res[0].transcript.trim();
+          if (res.isFinal && text) {
+            appendLog("adminVoiceLog", "Admin: " + text);
+            state.tasks += 1;
+            updateUI();
+            if (state.adminTtsEnabled) {
+              speakText("Command received: " + text);
+            }
+          } else if (text) {
+            $("adminVoiceStatus").textContent = "Hearing: " + text;
+          }
+        };
+        rec.onerror = (e) => {
+          appendLog("adminVoiceLog", "Recognition event: " + (e.error || "error"));
+        };
+        rec.onend = () => {
+          if (state.adminAlwaysOn && state.adminUnlocked) {
+            try { rec.start(); } catch (_) {}
+          }
+        };
+        state.adminRecognition = rec;
+        try { rec.start(); } catch (_) {}
+      }
+      function disableAdminAlwaysOn() {
+        state.adminAlwaysOn = false;
+        if (state.adminRecognition) {
+          try { state.adminRecognition.stop(); } catch (_) {}
+          state.adminRecognition = null;
+        }
+        if (state.adminMeterRaf) {
+          cancelAnimationFrame(state.adminMeterRaf);
+          state.adminMeterRaf = null;
+        }
+        if (state.adminMicStream) {
+          state.adminMicStream.getTracks().forEach((t) => t.stop());
+          state.adminMicStream = null;
+        }
+        if (state.adminAudioCtx) {
+          try { state.adminAudioCtx.close(); } catch (_) {}
+          state.adminAudioCtx = null;
+        }
+        $("adminMicMeter").style.width = "0%";
+        setBadge("adminVoiceBadge", "Always-On: OFF", "off");
+        $("btnAdminAlwaysOn").textContent = "Enable Always-On Voice";
+        $("btnAdminAlwaysOn").className = "btn btn-sm";
+        $("adminVoiceStatus").textContent = "Standby — Always-On Voice disabled.";
+        appendLog("adminVoiceLog", "Admin Always-On Voice Chat DISABLED.");
+      }
+      // ===== WORKERS & UI =====
       function getWorkerCounts() {
         const total = state.jinns.length;
         const active = state.jinns.filter((j) => j.active).length;
         return { active, total, inactive: total - active };
       }
-
       function updateUI() {
         const { active, total, inactive } = getWorkerCounts();
-        $("userBalance").textContent = "$" + state.balance.toFixed(2);
         $("userTasks").textContent = String(state.tasks);
         $("userWorkerSummary").textContent = active + " / " + total;
         $("adminActiveCount").textContent = String(active);
@@ -315,7 +719,6 @@
         $("modalTotalCount").textContent = String(total);
         $("workerModalText").textContent =
           active + " of " + total + " worker jinns are currently active (" + inactive + " paused).";
-
         const jinnList = $("jinnList");
         jinnList.innerHTML = "";
         state.jinns.forEach((jinn) => {
@@ -336,31 +739,26 @@
           jinnList.appendChild(row);
         });
       }
-
       function showUserView() {
         $("userView").classList.add("active");
         $("adminView").classList.remove("active");
         $("btnAdminLoginTopLeft").textContent = state.adminUnlocked ? "🛡️ Admin Portal" : "🔒 Admin Login";
       }
-
       function showAdminView() {
         if (!state.adminUnlocked) return openPinModal();
         $("userView").classList.remove("active");
         $("adminView").classList.add("active");
         $("btnAdminLoginTopLeft").textContent = "🛡️ Admin Portal";
       }
-
       function openPinModal() {
         $("pinInput").value = "";
         $("pinError").textContent = "";
         $("pinModal").classList.add("open");
         setTimeout(() => $("pinInput").focus(), 50);
       }
-
       function closePinModal() {
         $("pinModal").classList.remove("open");
       }
-
       function verifyPin() {
         const entered = $("pinInput").value.trim();
         if (entered === ADMIN_PIN) {
@@ -372,7 +770,6 @@
           $("pinError").textContent = "Incorrect PIN. Please try again.";
         }
       }
-
       function detectOS() {
         const ua = navigator.userAgent || "";
         let os = "Desktop";
@@ -382,64 +779,119 @@
         else if (/Mac/i.test(ua)) os = "macOS";
         $("osBadge").textContent = os + " • Ready";
       }
-
-      // Event bindings
+      // ===== EVENT BINDINGS =====
       $("btnEnterApp").addEventListener("click", () => {
         $("introScreen").classList.add("hidden");
         showUserView();
+        unlockAudio();
+        speakGreeting(GREETING_TEXT, true);
         log("Entered default User Interface.");
       });
-
+      $("btnReplayGreeting").addEventListener("click", () => {
+        unlockAudio();
+        speakGreeting(GREETING_TEXT, true);
+      });
       $("btnAdminLoginTopLeft").addEventListener("click", () => {
         if (state.adminUnlocked) showAdminView();
         else openPinModal();
       });
-
       $("btnWorkerStatus").addEventListener("click", () => {
         updateUI();
         $("workerModal").classList.add("open");
       });
-
-      $("btnWorkerClose").addEventListener("click", () => {
-        $("workerModal").classList.remove("open");
-      });
-
+      $("btnWorkerClose").addEventListener("click", () => $("workerModal").classList.remove("open"));
       $("btnPinCancel").addEventListener("click", closePinModal);
       $("btnPinSubmit").addEventListener("click", verifyPin);
       $("pinInput").addEventListener("keydown", (e) => {
         if (e.key === "Enter") verifyPin();
         if (e.key === "Escape") closePinModal();
       });
-
       $("btnBackToUser").addEventListener("click", showUserView);
       $("btnLockAdmin").addEventListener("click", () => {
+        disableAdminAlwaysOn();
         state.adminUnlocked = false;
         log("Admin portal locked.");
         showUserView();
       });
-
+      // User Comms Bindings
+      $("btnUserVoiceToggle").addEventListener("click", () => {
+        if (state.userVoiceActive) stopUserVoiceChat();
+        else startUserVoiceChat();
+      });
+      $("btnUserMicMute").addEventListener("click", () => {
+        if (!state.userVoiceStream) return;
+        state.userMicMuted = !state.userMicMuted;
+        state.userVoiceStream.getAudioTracks().forEach((t) => { t.enabled = !state.userMicMuted; });
+        $("btnUserMicMute").textContent = state.userMicMuted ? "Unmute Mic" : "Mute Mic";
+        setBadge("userVoiceBadge", state.userMicMuted ? "Voice: MUTED" : "Voice: ON", state.userMicMuted ? "off" : "on");
+        appendLog("userVoiceLog", state.userMicMuted ? "Microphone muted." : "Microphone unmuted.");
+      });
+      $("btnVideoToggle").addEventListener("click", () => {
+        if (state.videoActive) stopVideoCall();
+        else startVideoCall();
+      });
+      $("btnCamToggle").addEventListener("click", () => {
+        if (!state.videoStream) return;
+        state.camEnabled = !state.camEnabled;
+        state.videoStream.getVideoTracks().forEach((t) => { t.enabled = state.camEnabled; });
+        $("btnCamToggle").textContent = state.camEnabled ? "Camera Off" : "Camera On";
+        log(state.camEnabled ? "Camera enabled." : "Camera disabled.");
+      });
+      $("btnScreenToggle").addEventListener("click", () => {
+        if (state.screenActive) stopScreenShare();
+        else startScreenShare();
+      });
+      // Admin Always-On Voice Bindings
+      $("btnAdminAlwaysOn").addEventListener("click", () => {
+        if (state.adminAlwaysOn) disableAdminAlwaysOn();
+        else enableAdminAlwaysOn();
+      });
+      $("btnAdminTtsToggle").addEventListener("click", () => {
+        state.adminTtsEnabled = !state.adminTtsEnabled;
+        $("btnAdminTtsToggle").textContent = "TTS Reply: " + (state.adminTtsEnabled ? "ON" : "OFF");
+      });
+      $("btnAdminClearVoiceLog").addEventListener("click", () => {
+        $("adminVoiceLog").innerHTML = "";
+      });
+      // Keyboard shortcut: Ctrl + Space for voice chat toggle
+      document.addEventListener("keydown", (e) => {
+        if (e.ctrlKey && e.code === "Space") {
+          e.preventDefault();
+          if (state.adminUnlocked && $("adminView").classList.contains("active")) {
+            if (state.adminAlwaysOn) disableAdminAlwaysOn();
+            else enableAdminAlwaysOn();
+          } else {
+            if (state.userVoiceActive) stopUserVoiceChat();
+            else startUserVoiceChat();
+          }
+        }
+      });
       $("btnVoiceSim").addEventListener("click", () => {
         state.tasks += 1;
         log("Voice command processed. Total tasks: " + state.tasks);
         updateUI();
       });
-
       $("btnAdSim").addEventListener("click", () => {
         state.balance += 0.02;
         log("Ad impression simulated (+$0.02).");
         updateUI();
       });
-
       $("btnExportJson").addEventListener("click", () => {
         if (!state.adminUnlocked) return openPinModal();
-        const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+        const exportObj = {
+          adminUnlocked: state.adminUnlocked,
+          balance: state.balance,
+          tasks: state.tasks,
+          jinns: state.jinns,
+          adminAlwaysOn: state.adminAlwaysOn,
+        };
+        const blob = new Blob([JSON.stringify(exportObj, null, 2)], { type: "application/json" });
         const a = document.createElement("a");
         a.href = URL.createObjectURL(blob);
         a.download = "aladdin-ai-v2-state.json";
         a.click();
         log("State JSON exported.");
       });
-
       $("btnResetState").addEventListener("click", () => {
         if (!state.adminUnlocked) return openPinModal();
         state.balance = 0;
@@ -447,11 +899,11 @@
         log("Earnings and tasks reset.");
         updateUI();
       });
-
       // Bootstrap
       detectOS();
       updateUI();
-      log("Aladdin AI v2 initialized. All 5 worker jinns active by default.");
+      setupAutoGreetingUnlock();
+      log("Aladdin AI v2 initialized with Voice Chat, Video Calling, Screen Sharing, and Admin Always-On Voice.");
     })();
   </script>
 </body>
