@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -827,6 +828,7 @@
     $("lampIntro").classList.add("hide");
     $("app").classList.add("ready");
     showToast("Magic Lamp sequence complete. Dashboard ready.");
+    speakText("Assalamu Alaikum! Hukum Mere Aaka! Aladdin AI v2 is ready.");
   }
 
   $("btnSkipIntro").addEventListener("click", finishIntro);
@@ -983,7 +985,7 @@
     rec.onend = () => {
       orb.classList.remove("listening");
       if (state.alwaysOn) setTimeout(startVoiceCapture, 900);
-      else $("voiceStatus").textContent = "Voice Ready — Say "Aladdin" or tap orb (Shortcut: Ctrl + Space)";
+      else $("voiceStatus").textContent = "Voice Ready — Say \"Aladdin\" or tap orb (Shortcut: Ctrl + Space)";
     };
     try { rec.start(); } catch (_) { orb.classList.remove("listening"); }
   }
@@ -1151,3 +1153,4 @@
 </body>
 </html>
 ```
+
