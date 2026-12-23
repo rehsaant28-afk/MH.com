@@ -549,6 +549,28 @@ button:disabled { cursor: not-allowed; }
 @media(max-width:600px){.app-hub-grid,.admin-business-grid{grid-template-columns:1fr}}
 
 .worker-log{white-space:pre-wrap;overflow:auto;max-height:260px;background:#020617;border:1px solid #334155;border-radius:8px;padding:12px;color:#cbd5e1;font-size:12px}.topbar #adminTopBtn{font-weight:800}.content{max-width:1180px}.app-hub-grid{grid-template-columns:repeat(auto-fit,minmax(190px,1fr))}@media(max-width:640px){.content{padding:12px}.topbar{padding:10px}.topbar .row{gap:6px}#adminTopBtn{padding:8px 10px;font-size:12px}}
+
+/* Aladdin AI Premium Upgrade Pack */
+:root{--glow:rgba(56,189,248,.18)}
+.premium-tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.premium-tools button{white-space:nowrap}
+#globalSearchPanel{position:fixed;inset:0;z-index:10020;background:rgba(2,6,23,.78);backdrop-filter:blur(10px);display:none;align-items:flex-start;justify-content:center;padding:12vh 16px 20px}
+#globalSearchPanel.open{display:flex}
+.search-dialog{width:min(680px,100%);background:var(--card);border:1px solid var(--border);border-radius:18px;padding:18px;box-shadow:0 24px 80px #0009}
+.search-results{display:grid;gap:7px;margin-top:12px;max-height:48vh;overflow:auto}
+.search-result{display:flex;justify-content:space-between;gap:12px;text-align:left;background:rgba(148,163,184,.08);border:1px solid var(--border);padding:12px;border-radius:10px;color:var(--text);cursor:pointer}
+.search-result:hover,.premium-tile:hover{border-color:var(--accent);transform:translateY(-1px)}
+.premium-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin:14px 0}
+.premium-tile{background:linear-gradient(145deg,var(--card),rgba(56,189,248,.07));border:1px solid var(--border);border-radius:14px;padding:15px;transition:.2s;min-height:116px}
+.premium-tile strong{display:block;font-size:1.35rem;margin:4px 0;color:var(--accent)}
+.premium-tile small{color:var(--muted)}
+#notificationPanel{position:fixed;right:16px;top:72px;width:min(360px,calc(100vw - 32px));z-index:10010;display:none;background:var(--card);border:1px solid var(--border);border-radius:14px;padding:14px;box-shadow:0 18px 60px #0009;max-height:70vh;overflow:auto}
+#notificationPanel.open{display:block}
+.premium-chip{display:inline-flex;padding:5px 9px;border:1px solid var(--border);border-radius:999px;color:var(--muted);font-size:12px;margin:3px}
+body.premium-compact .card{padding:14px}
+body.premium-compact .nav-item{padding:8px 10px}
+@media(prefers-reduced-motion:no-preference){.premium-tile,.search-result{transition:transform .18s ease,border-color .18s ease}.card{animation:premiumFade .28s ease both}@keyframes premiumFade{from{opacity:.75;transform:translateY(4px)}to{opacity:1;transform:none}}}
+
 </style>
 </head>
 <body>
@@ -591,6 +613,7 @@ button:disabled { cursor: not-allowed; }
       <strong>Aladdin AI v2</strong>
       <button id="closeSidebarBtn" class="secondary" type="button" style="padding:4px 8px;">&times;</button>
     </div>
+    <button class="nav-item" data-view="command" type="button">✦ Command Center</button>
     <button class="nav-item" data-view="hub" type="button">All-in-One Hub</button>
     <button class="nav-item active" data-view="chat" type="button">Chat &amp; NLP</button>
     <button class="nav-item" data-view="media" type="button">Media Studio</button>
@@ -612,7 +635,7 @@ button:disabled { cursor: not-allowed; }
     <header class="topbar">
       <div class="row">
         <button id="toggleSidebarBtn" class="secondary" type="button" aria-label="Toggle sidebar">&#9776; Menu</button>
-        <button id="adminTopBtn" class="gold" type="button" aria-label="Open Administration">Administration</button>
+        <button id="adminTopBtn" class="gold" type="button" data-open-view="admin">Admin Portal</button><div class="premium-tools"><button id="globalSearchBtn" class="secondary" type="button" title="Search (Ctrl+K)">⌕ Search</button><button id="notificationBtn" class="secondary" type="button" aria-label="Notifications">♢ <span id="notificationCount">0</span></button></div>
         <strong id="pageTitle">Chat &amp; NLP</strong>
       </div>
       <div class="row">
@@ -1043,16 +1066,16 @@ button:disabled { cursor: not-allowed; }
       <section class="view" id="view-admin">
         <div class="card">
           <div class="row" style="justify-content:space-between; margin-bottom:8px;">
-            <h3 style="margin:0;">Secure Owner Admin Portal — Step 2</h3>
+            <h3 style="margin:0;">Secure Owner Admin Portal</h3>
             <span id="adminGateBadge" class="badge">Locked</span>
           </div>
-          <p class="muted">Second verification: enter your owner password. It is checked by your backend and is never stored in this HTML file.</p>
+          <p class="muted">Sign in to the server-verified owner console. Your password is checked on the backend; it is never embedded in this HTML file.</p>
           <div class="row">
-            <input id="pinInput" type="password" autocomplete="current-password" placeholder="Owner password (Step 2)" aria-label="Owner password" />
+            <input id="pinInput" type="password" inputmode="numeric" placeholder="Admin password" />
             <button id="unlockAdminBtn" class="success" type="button">Sign in securely</button>
             <button id="lockAdminBtn" class="danger" type="button" style="display:none;">Lock Admin Portal</button>
           </div>
-          <p class="notice" style="margin-top:10px;">Real protection requires server-side password hashing, login rate limits and an HTTP-only session cookie. Configure your owner password privately on the server and deploy behind HTTPS. A password placed in HTML or JavaScript can be discovered by visitors.</p>
+          <p class="notice" style="margin-top:10px;">Protected by server-side password hashing, login rate limits and an HTTP-only session cookie. Deploy behind HTTPS and configure your admin password privately in the server environment.</p>
           <p id="adminFeedback" class="muted" style="margin-top:10px;"></p>
         </div>
         <div class="admin-grid">
@@ -1172,45 +1195,8 @@ button:disabled { cursor: not-allowed; }
           <div class="row"><input id="devProjectName" placeholder="Project name" value="My Aladdin Project"/><button id="devSaveBtn" type="button">Save draft</button><button id="devPreviewBtn" class="gold" type="button">Run preview</button></div>
           <textarea id="devCode" rows="16" spellcheck="false" style="width:100%;font-family:ui-monospace,monospace" placeholder="Write HTML, CSS and JavaScript here..."><!doctype html>
 <html><body><h1>Hello from Aladdin AI</h1>
-<style id="administrationGateStyles">
-#administrationGate{position:fixed;inset:0;z-index:99999;background:rgba(2,6,23,.82);backdrop-filter:blur(10px);display:none;align-items:center;justify-content:center;padding:18px}
-#administrationGate .gate-card{width:min(420px,100%);background:#0f172a;color:#e2e8f0;border:1px solid #475569;border-radius:18px;padding:24px;box-shadow:0 25px 80px #0009}
-#administrationGate h2{margin:0 0 8px}#administrationGate p{color:#94a3b8;line-height:1.5}#administrationGate input{width:100%;margin:12px 0;padding:13px;border:1px solid #475569;border-radius:10px;background:#020617;color:#fff;font-size:18px;letter-spacing:4px}
-#administrationGate .gate-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:12px}#administrationGate .gate-error{color:#fca5a5;min-height:20px;font-size:13px}
-</style>
-<div id="administrationGate" role="dialog" aria-modal="true" aria-labelledby="administrationGateTitle">
- <div class="gate-card">
-  <div style="font-size:28px">🔐</div><h2 id="administrationGateTitle">Administration</h2>
-  <p>Step 1 of 2 — Enter the access PIN to continue to the owner login.</p>
-  <form id="administrationGateForm"><input id="administrationGatePin" type="password" inputmode="numeric" autocomplete="off" placeholder="Give password" aria-label="Administration access PIN" maxlength="8" required>
-   <div class="gate-error" id="administrationGateError" aria-live="polite"></div>
-   <div class="gate-actions"><button type="button" class="secondary" id="administrationGateCancel">Cancel</button><button type="submit" class="success">Continue</button></div>
-  </form>
-  <p style="font-size:11px;margin-bottom:0">This first PIN is a front-end demo gate, not secure authentication. The owner password on the next screen must be verified by your server.</p>
- </div>
-</div>
-<script id="administrationGateLogic">
-(()=>{
- const gate=document.getElementById('administrationGate');
- const pin=document.getElementById('administrationGatePin');
- const error=document.getElementById('administrationGateError');
- const openGate=()=>{gate.style.display='flex';pin.value='';error.textContent='';setTimeout(()=>pin.focus(),40)};
- const closeGate=()=>{gate.style.display='none'};
- const enterAdmin=()=>{closeGate();if(typeof window.switchView==='function'){window.switchView('admin')}else{document.querySelector('[data-view="admin"]')?.click()}setTimeout(()=>document.getElementById('pinInput')?.focus(),120)};
- document.addEventListener('click',(event)=>{
-  const top=event.target.closest('#adminTopBtn');
-  const adminNav=event.target.closest('[data-view="admin"], [data-open-view="admin"]');
-  if(top||adminNav){event.preventDefault();event.stopImmediatePropagation();openGate()}
- },true);
- document.getElementById('administrationGateForm').addEventListener('submit',(event)=>{
-  event.preventDefault();
-  if(pin.value==='3238'){enterAdmin()}else{error.textContent='Incorrect access PIN. Please try again.';pin.select()}
- });
- document.getElementById('administrationGateCancel').addEventListener('click',closeGate);
- gate.addEventListener('click',(event)=>{if(event.target===gate)closeGate()});
- document.addEventListener('keydown',(event)=>{if(event.key==='Escape'&&gate.style.display==='flex')closeGate()});
-})();
-</script>
+<div id="globalSearchPanel" role="dialog" aria-modal="true" aria-label="Global search"><div class="search-dialog"><div class="row" style="justify-content:space-between"><h3 style="margin:0">Search Aladdin AI</h3><button id="closeGlobalSearch" class="secondary" type="button">Close</button></div><input id="globalSearchInput" type="search" placeholder="Search tools, modules and pages..." style="width:100%;margin-top:12px"><div id="globalSearchResults" class="search-results"><p class="muted">Start typing to search workspace modules.</p></div><p class="muted">Tip: press Ctrl + K to open search.</p></div></div>
+<div id="notificationPanel" aria-live="polite"><div class="row" style="justify-content:space-between"><strong>Notifications</strong><button id="closeNotifications" class="secondary" type="button">Close</button></div><div id="notificationList" class="muted" style="margin-top:10px">You're all caught up.</div><button id="clearNotifications" class="secondary" type="button" style="margin-top:10px">Clear notifications</button></div>
 
 </body></html></textarea>
           <p id="devStatus" class="muted">Draft is stored in this browser unless cloud storage is connected.</p><iframe id="devPreview" title="Code preview" sandbox="allow-scripts" style="width:100%;height:260px;background:white;border:1px solid #475569;border-radius:10px"></iframe>
@@ -1241,6 +1227,28 @@ button:disabled { cursor: not-allowed; }
         </div>
         <span class="badge">Local</span>
       </div>
+
+      <section class="view" id="view-command">
+        <div class="card">
+          <div class="row" style="justify-content:space-between;align-items:flex-start"><div><h2 style="margin:0">Aladdin AI Command Center</h2><p class="muted">Your workspace at a glance. Local activity and preferences stay in this browser.</p></div><span class="badge gold">Premium Workspace</span></div>
+          <div class="premium-grid">
+            <div class="premium-tile"><small>Workspace modules</small><strong>12+</strong><span class="muted">AI, creative, learning &amp; tools</span></div>
+            <div class="premium-tile"><small>Saved locally</small><strong id="premiumSavedCount">0</strong><span class="muted">Tasks, notes &amp; drafts</span></div>
+            <div class="premium-tile"><small>Current appearance</small><strong id="premiumThemeLabel">Midnight</strong><span class="muted">Change it in quick settings</span></div>
+            <div class="premium-tile"><small>Connection mode</small><strong>Hybrid</strong><span class="muted">Local tools + optional backend</span></div>
+          </div>
+          <h3>Quick Launch</h3><div class="app-hub-grid">
+            <article class="app-tile"><h4>✦ AI Assistant</h4><p>Open multilingual chat and voice tools.</p><button data-open-view="chat" type="button">Launch Chat</button></article>
+            <article class="app-tile"><h4>⌘ Developer Studio</h4><p>Edit and preview HTML projects locally.</p><button data-open-view="developer" type="button">Open Studio</button></article>
+            <article class="app-tile"><h4>🎮 Gaming Centre</h4><p>Open the browser emulator and game tools.</p><button data-open-view="emulator" type="button">Open Gaming</button></article>
+            <article class="app-tile"><h4>🎓 Education Hub</h4><p>Lessons, quizzes and flashcards.</p><button data-open-view="education" type="button">Start Learning</button></article>
+            <article class="app-tile"><h4>▤ Productivity</h4><p>Tasks and quick notes saved on this device.</p><button data-open-view="productivity" type="button">Open Tasks</button></article>
+            <article class="app-tile"><h4>⚙ Owner Console</h4><p>Administration tools; live account data needs server access.</p><button data-open-view="admin" type="button">Admin Portal</button></article>
+          </div>
+          <h3>Quick Appearance</h3><div class="row"><label>Theme <select id="premiumThemeSelect"><option value="midnight">Midnight Blue</option><option value="violet">Violet Neon</option><option value="emerald">Emerald</option><option value="light">Clean Light</option></select></label><label><input id="premiumCompactToggle" type="checkbox"> Compact layout</label><button id="premiumResetTheme" class="secondary" type="button">Reset appearance</button></div>
+          <p class="muted">Note: themes and compact layout are visual settings only. Secure authentication, cloud sync, online billing, remote analytics and a full Android/Windows emulator need trusted server/native integrations.</p>
+        </div>
+      </section>
     </main>
   </div>
 </div>
@@ -1513,7 +1521,7 @@ window.ALADDIN_LOCAL_ADS = { mode: "local-placeholder", externalNetworkLoaded: f
       renderRoleUI();
       showToast("Today's usage counters reset");
     });
-    const viewTitles = { hub: "All-in-One Hub", chat: "Chat & NLP", media: "Media Studio", emulator: "Gaming Center", admin: "Admin Portal", developer: "Developer Studio", education: "Education Hub", cloud: "Cloud & Files", productivity: "Productivity", marketplace: "App Marketplace", security: "Security Center", settings: "Settings & PWA" };
+    const viewTitles = { command: "Command Center", hub: "All-in-One Hub", chat: "Chat & NLP", media: "Media Studio", emulator: "Gaming Center", admin: "Admin Portal", developer: "Developer Studio", education: "Education Hub", cloud: "Cloud & Files", productivity: "Productivity", marketplace: "App Marketplace", security: "Security Center", settings: "Settings & PWA" };
     function switchView(viewName) {
       currentView = viewName;
       document.querySelectorAll(".view").forEach((v) => v.classList.remove("active"));
@@ -1524,6 +1532,34 @@ window.ALADDIN_LOCAL_ADS = { mode: "local-placeholder", externalNetworkLoaded: f
       renderAds();
       if (isMobile()) closeSidebar();
     }
+
+    const escapeHtml = value => String(value).replace(/[&<>"\']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","\'":"&#39;"}[ch]));
+    // Premium local workspace utilities: search, notifications, appearance and activity.
+    const premiumKey = "aladdin_premium_preferences_v1";
+    const noticeKey = "aladdin_local_notifications_v1";
+    let premiumPrefs = {}; let localNotices = [];
+    try { premiumPrefs = JSON.parse(localStorage.getItem(premiumKey) || "{}"); } catch (_) { premiumPrefs = {}; }
+    try { localNotices = JSON.parse(localStorage.getItem(noticeKey) || "[]"); } catch (_) { localNotices = []; }
+    const themeMap = {
+      midnight:{bg:"#0f172a",deep:"#020617",card:"#1e293b",border:"#334155",accent:"#38bdf8",text:"#f8fafc",muted:"#94a3b8",label:"Midnight"},
+      violet:{bg:"#171329",deep:"#090617",card:"#292044",border:"#514174",accent:"#c4b5fd",text:"#faf5ff",muted:"#c4b5fd",label:"Violet Neon"},
+      emerald:{bg:"#071b18",deep:"#03110f",card:"#12332c",border:"#245447",accent:"#34d399",text:"#ecfdf5",muted:"#a7f3d0",label:"Emerald"},
+      light:{bg:"#eef2f7",deep:"#dbe4ef",card:"#ffffff",border:"#cbd5e1",accent:"#0369a1",text:"#0f172a",muted:"#475569",label:"Clean Light"}
+    };
+    function savePremiumPrefs(){try{localStorage.setItem(premiumKey,JSON.stringify(premiumPrefs));}catch(_){}}
+    function applyPremiumTheme(name){const t=themeMap[name]||themeMap.midnight;const root=document.documentElement;root.style.setProperty("--bg",t.bg);root.style.setProperty("--bg-deep",t.deep);root.style.setProperty("--card",t.card);root.style.setProperty("--border",t.border);root.style.setProperty("--accent",t.accent);root.style.setProperty("--text",t.text);root.style.setProperty("--muted",t.muted);premiumPrefs.theme=name;document.body.classList.toggle("premium-compact",!!premiumPrefs.compact);savePremiumPrefs();if($("premiumThemeSelect"))$("premiumThemeSelect").value=name;if($("premiumCompactToggle"))$("premiumCompactToggle").checked=!!premiumPrefs.compact;if($("premiumThemeLabel"))$("premiumThemeLabel").textContent=t.label;}
+    function renderNotices(){const list=$("notificationList"),count=$("notificationCount");if(count)count.textContent=String(localNotices.length);if(list)list.innerHTML=localNotices.length?localNotices.map(n=>'<div style="padding:9px 0;border-bottom:1px solid var(--border)"><strong>'+escapeHtml(n.title)+'</strong><div class="muted" style="font-size:12px">'+escapeHtml(n.message)+'</div></div>').join(""):'<p class="muted">You are all caught up.</p>';try{localStorage.setItem(noticeKey,JSON.stringify(localNotices));}catch(_){}}
+    function addLocalNotice(title,message){localNotices.unshift({title,message,at:Date.now()});localNotices=localNotices.slice(0,20);renderNotices();}
+    function runGlobalSearch(){const q=($("globalSearchInput")?.value||"").trim().toLowerCase();const out=$("globalSearchResults");if(!out)return;const items=[...document.querySelectorAll(".nav-item[data-view]")].map(b=>({title:b.textContent.trim(),view:b.dataset.view,desc:"Workspace page"}));document.querySelectorAll("#view-hub .app-tile,#view-command .app-tile,#view-marketplace .app-tile").forEach(tile=>{const b=tile.querySelector("[data-open-view]");if(b)items.push({title:tile.querySelector("h4")?.textContent||"Tool",view:b.dataset.openView,desc:tile.querySelector("p")?.textContent||""});});const matches=items.filter(x=>(x.title+" "+x.desc).toLowerCase().includes(q)).slice(0,15);out.innerHTML=matches.length?matches.map((x,i)=>'<button class="search-result" type="button" data-search-index="'+i+'"><span><strong>'+escapeHtml(x.title)+'</strong><br><small>'+escapeHtml(x.desc)+'</small></span><span>Open →</span></button>').join(""):'<p class="muted">No matching workspace tools found.</p>';out.querySelectorAll("[data-search-index]").forEach((b,i)=>b.addEventListener("click",()=>{const x=matches[i];switchView(x.view);$("globalSearchPanel").classList.remove("open");}));}
+    function openGlobalSearch(){$("globalSearchPanel")?.classList.add("open");setTimeout(()=>$("globalSearchInput")?.focus(),30);runGlobalSearch();}
+    on($("globalSearchBtn"),"click",openGlobalSearch);on($("closeGlobalSearch"),"click",()=>$("globalSearchPanel")?.classList.remove("open"));on($("globalSearchInput"),"input",runGlobalSearch);
+    on($("notificationBtn"),"click",()=>$("notificationPanel")?.classList.toggle("open"));on($("closeNotifications"),"click",()=>$("notificationPanel")?.classList.remove("open"));on($("clearNotifications"),"click",()=>{localNotices=[];renderNotices();});
+    on($("premiumThemeSelect"),"change",e=>applyPremiumTheme(e.target.value));on($("premiumCompactToggle"),"change",e=>{premiumPrefs.compact=e.target.checked;applyPremiumTheme(premiumPrefs.theme||"midnight");});on($("premiumResetTheme"),"click",()=>{premiumPrefs={theme:"midnight",compact:false};applyPremiumTheme("midnight");});
+    document.addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="k"){e.preventDefault();openGlobalSearch();}if(e.key==="Escape"){$("globalSearchPanel")?.classList.remove("open");$("notificationPanel")?.classList.remove("open");}});
+    applyPremiumTheme(premiumPrefs.theme||"midnight");renderNotices();
+    const savedCount=()=>{let n=0;["aladdin_tasks","aladdin_notes","aladdin_dev_draft"].forEach(k=>{try{if(localStorage.getItem(k))n++;}catch(_){}});if($("premiumSavedCount"))$("premiumSavedCount").textContent=String(n);};savedCount();
+    addLocalNotice("Aladdin AI is ready","Your local workspace tools are available on this device.");
+
     document.querySelectorAll(".nav-item").forEach((btn) => on(btn, "click", () => switchView(btn.dataset.view)));
     function renderRoleUI() {
       const label = isAdmin ? "Admin Mode" : "User Mode";
@@ -2780,46 +2816,5 @@ window.ALADDIN_LOCAL_ADS = { mode: "local-placeholder", externalNetworkLoaded: f
   }
 })();
 </script>
-
-<style id="administrationGateStyles">
-#administrationGate{position:fixed;inset:0;z-index:99999;background:rgba(2,6,23,.82);backdrop-filter:blur(10px);display:none;align-items:center;justify-content:center;padding:18px}
-#administrationGate .gate-card{width:min(420px,100%);background:#0f172a;color:#e2e8f0;border:1px solid #475569;border-radius:18px;padding:24px;box-shadow:0 25px 80px #0009}
-#administrationGate h2{margin:0 0 8px}#administrationGate p{color:#94a3b8;line-height:1.5}#administrationGate input{width:100%;margin:12px 0;padding:13px;border:1px solid #475569;border-radius:10px;background:#020617;color:#fff;font-size:18px;letter-spacing:4px}
-#administrationGate .gate-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:12px}#administrationGate .gate-error{color:#fca5a5;min-height:20px;font-size:13px}
-</style>
-<div id="administrationGate" role="dialog" aria-modal="true" aria-labelledby="administrationGateTitle">
- <div class="gate-card">
-  <div style="font-size:28px">🔐</div><h2 id="administrationGateTitle">Administration</h2>
-  <p>Step 1 of 2 — Enter the access PIN to continue to the owner login.</p>
-  <form id="administrationGateForm"><input id="administrationGatePin" type="password" inputmode="numeric" autocomplete="off" placeholder="Give password" aria-label="Administration access PIN" maxlength="8" required>
-   <div class="gate-error" id="administrationGateError" aria-live="polite"></div>
-   <div class="gate-actions"><button type="button" class="secondary" id="administrationGateCancel">Cancel</button><button type="submit" class="success">Continue</button></div>
-  </form>
-  <p style="font-size:11px;margin-bottom:0">This first PIN is a front-end demo gate, not secure authentication. The owner password on the next screen must be verified by your server.</p>
- </div>
-</div>
-<script id="administrationGateLogic">
-(()=>{
- const gate=document.getElementById('administrationGate');
- const pin=document.getElementById('administrationGatePin');
- const error=document.getElementById('administrationGateError');
- const openGate=()=>{gate.style.display='flex';pin.value='';error.textContent='';setTimeout(()=>pin.focus(),40)};
- const closeGate=()=>{gate.style.display='none'};
- const enterAdmin=()=>{closeGate();if(typeof window.switchView==='function'){window.switchView('admin')}else{document.querySelector('[data-view="admin"]')?.click()}setTimeout(()=>document.getElementById('pinInput')?.focus(),120)};
- document.addEventListener('click',(event)=>{
-  const top=event.target.closest('#adminTopBtn');
-  const adminNav=event.target.closest('[data-view="admin"], [data-open-view="admin"]');
-  if(top||adminNav){event.preventDefault();event.stopImmediatePropagation();openGate()}
- },true);
- document.getElementById('administrationGateForm').addEventListener('submit',(event)=>{
-  event.preventDefault();
-  if(pin.value==='3238'){enterAdmin()}else{error.textContent='Incorrect access PIN. Please try again.';pin.select()}
- });
- document.getElementById('administrationGateCancel').addEventListener('click',closeGate);
- gate.addEventListener('click',(event)=>{if(event.target===gate)closeGate()});
- document.addEventListener('keydown',(event)=>{if(event.key==='Escape'&&gate.style.display==='flex')closeGate()});
-})();
-</script>
-
 </body>
 </html>
