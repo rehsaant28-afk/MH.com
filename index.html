@@ -1,860 +1,960 @@
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<meta name="theme-color" content="#0f172a" />
-<title>Aladdin AI v2 Master</title>
-<style>
-:root {
---bg: #0f172a;
---bg-deep: #020617;
---card: #1e293b;
---border: #334155;
---accent: #38bdf8;
---gold: #fbbf24;
---purple: #8b5cf6;
---ok: #22c55e;
---warn: #f59e0b;
---danger: #ef4444;
---text: #f8fafc;
---muted: #94a3b8;
---sidebar-w: 260px;
-}
-* { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
-body { margin: 0; background: var(--bg); color: var(--text); min-height: 100vh; overflow-x: hidden; }
-/* Magic Lamp Intro Screen with Animated Smoke & Jinni */
-#introScreen {
-position: fixed; inset: 0; z-index: 9999;
-background: radial-gradient(circle at 50% 42%, #1e1b4b 0%, #090d24 55%, #020617 100%);
-display: flex; flex-direction: column; align-items: center; justify-content: center;
-text-align: center; padding: 24px;
-transition: opacity 0.65s ease, visibility 0.65s ease;
-overflow: hidden;
-}
-#introScreen.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
-.intro-stage {
-position: relative; width: 240px; height: 220px;
-display: flex; align-items: flex-end; justify-content: center;
-margin-bottom: 10px;
-}
-.jinni-wrap {
-position: absolute; bottom: 72px; left: 50%;
-transform: translateX(-50%) scale(0.95);
-opacity: 0.92;
-transition: opacity 0.7s ease, transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
-filter: drop-shadow(0 0 24px rgba(56, 189, 248, 0.7));
-pointer-events: none;
-animation: jinniFloat 3s ease-in-out infinite;
-}
-#introScreen.awakened .jinni-wrap,
-.intro-stage:hover .jinni-wrap {
-opacity: 1;
-transform: translateX(-50%) translateY(-18px) scale(1.06);
-filter: drop-shadow(0 0 36px rgba(56, 189, 248, 0.95));
-}
-@keyframes jinniFloat {
-0%, 100% { transform: translateX(-50%) translateY(-10px) scale(0.96); }
-50% { transform: translateX(-50%) translateY(-24px) scale(1.04); }
-}
-.smoke-layer {
-position: absolute; bottom: 68px; left: 50%; transform: translateX(-50%);
-width: 120px; height: 120px; pointer-events: none;
-}
-.smoke {
-position: absolute; bottom: 0; left: 50%;
-width: 34px; height: 34px; border-radius: 50%;
-background: radial-gradient(circle, rgba(125,211,252,0.55) 0%, rgba(139,92,246,0.28) 55%, rgba(2,6,23,0) 75%);
-animation: smokeRise 3.2s ease-out infinite;
-opacity: 0;
-}
-.smoke.s2 { width: 42px; height: 42px; animation-delay: 0.9s; left: 42%; }
-.smoke.s3 { width: 38px; height: 38px; animation-delay: 1.8s; left: 58%; }
-.smoke.s4 { width: 50px; height: 50px; animation-delay: 2.5s; left: 50%; }
-@keyframes smokeRise {
-0% { transform: translate(-50%, 10px) scale(0.4); opacity: 0; }
-25% { opacity: 0.75; }
-70% { opacity: 0.35; }
-100% { transform: translate(-50%, -115px) scale(2.2); opacity: 0; }
-}
-.lamp-wrap {
-position: relative; z-index: 2; cursor: pointer;
-animation: lampFloat 3s ease-in-out infinite;
-filter: drop-shadow(0 0 28px rgba(251, 191, 36, 0.55));
-}
-@keyframes lampFloat {
-0%, 100% { transform: translateY(0); }
-50% { transform: translateY(-9px); }
-}
-.intro-title { font-size: 2rem; margin: 8px 0 6px; color: var(--gold); letter-spacing: 0.5px; }
-.intro-sub { color: var(--muted); max-width: 440px; margin: 0 0 18px; font-size: 0.95rem; }
-.intro-quote {
-color: #7dd3fc; font-weight: 700; font-size: 1.15rem; margin-bottom: 18px;
-letter-spacing: 0.5px; min-height: 24px;
-}
-.intro-actions { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
-/* Controls */
-button, input, select, textarea {
-border-radius: 8px; border: 1px solid #475569; padding: 9px 14px;
-background: var(--bg); color: var(--text); font-size: 14px;
-}
-button { background: var(--accent); color: #0f172a; font-weight: 600; border: none; cursor: pointer; transition: filter 0.15s; }
-button:hover:not(:disabled) { filter: brightness(1.08); }
-button.secondary { background: #334155; color: var(--text); }
-button.gold { background: var(--gold); color: #0f172a; }
-button.danger { background: var(--danger); color: #fff; }
-button.success { background: var(--ok); color: #052e16; }
-button:disabled { opacity: 0.5; cursor: not-allowed; }
-/* Layout & Full Collapsible Sidebar */
-.layout { display: flex; min-height: 100vh; }
-.sidebar {
-width: var(--sidebar-w); background: var(--bg-deep); border-right: 1px solid var(--border);
-display: flex; flex-direction: column; padding: 16px 12px; gap: 6px;
-position: fixed; top: 0; left: 0; bottom: 0; z-index: 100;
-transition: transform 0.25s ease;
-}
-.sidebar.collapsed { transform: translateX(-100%); }
-.sidebar-brand {
-display: flex; align-items: center; justify-content: space-between;
-padding: 6px 8px 14px; border-bottom: 1px solid var(--border); margin-bottom: 6px;
-}
-.sidebar-brand strong { color: var(--gold); font-size: 1.05rem; }
-.nav-item {
-display: flex; align-items: center; gap: 10px; width: 100%;
-background: transparent; color: var(--text); border: 1px solid transparent;
-padding: 11px 12px; border-radius: 8px; text-align: left; font-weight: 500;
-}
-.nav-item:hover { background: #1e293b; }
-.nav-item.active { background: #1e293b; border-color: var(--accent); color: var(--accent); }
-.sidebar-footer { margin-top: auto; border-top: 1px solid var(--border); padding-top: 12px; display: grid; gap: 8px; }
-.main {
-flex: 1; margin-left: var(--sidebar-w); padding: 16px;
-transition: margin-left 0.25s ease;
-}
-.main.expanded { margin-left: 0; }
-.topbar {
-display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
-background: var(--card); border: 1px solid var(--border); border-radius: 12px;
-padding: 12px 16px; margin-bottom: 16px;
-}
-.row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
-.card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin-bottom: 16px; }
-.badge { padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; background: #334155; }
-.badge.admin { background: var(--ok); color: #052e16; }
-.badge.lamp { background: #312e81; color: #e0e7ff; border: 1px solid #6366f1; }
-.badge.lamp.speaking { background: var(--warn); color: #0f172a; animation: pulse 1s infinite; }
-@keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.65; } }
-.muted { color: var(--muted); font-size: 13px; }
-.panel { display: none; }
-.panel.active { display: block; }
-/* Chat */
-.synth-bar { background: #0f172a; border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; margin-top: 10px; font-size: 12px; }
-.chat-box {
-height: 320px; overflow-y: auto; background: var(--bg-deep); border: 1px solid var(--border);
-border-radius: 8px; padding: 12px; margin: 10px 0; display: flex; flex-direction: column; gap: 8px;
-}
-.msg { padding: 9px 12px; border-radius: 10px; max-width: 85%; font-size: 14px; line-height: 1.45; }
-.msg.user { align-self: flex-end; background: #1d4ed8; color: #fff; }
-.msg.bot { align-self: flex-start; background: #1e293b; border: 1px solid var(--border); }
-.msg .meta { font-size: 11px; color: var(--muted); margin-top: 4px; }
-.msg.rtl { direction: rtl; text-align: right; }
-/* Android Emulator PWA / Page Download Shell */
-.phone-frame {
-width: 100%; max-width: 340px; border: 3px solid var(--accent);
-border-radius: 26px; background: var(--bg-deep); padding: 16px;
-box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
-}
-.phone-notch {
-width: 88px; height: 10px; border-radius: 999px; background: #1e293b;
-margin: 0 auto 14px;
-}
-.phone-screen {
-background: #0f172a; border: 1px solid var(--border); border-radius: 16px;
-padding: 16px; display: grid; gap: 12px; text-align: center;
-}
-.steps { text-align: left; padding-left: 18px; margin: 0; color: var(--muted); font-size: 13px; line-height: 1.6; }
-@media (max-width: 768px) {
-.main { margin-left: 0; }
-.sidebar { box-shadow: 4px 0 24px rgba(0, 0, 0, 0.65); }
-}
-</style>
-</head>
-<body>
-<!-- 1. Magic Lamp Intro Screen with Animated Smoke, Jinni Appearance & Spoken "Hukum Mere Aaka" -->
-<section id="introScreen" aria-label="Magic Lamp Intro">
-<div class="intro-stage" id="lampTrigger" title="Rub the Magic Lamp">
-<div class="jinni-wrap" aria-hidden="true">
-<svg width="110" height="115" viewBox="0 0 110 115" fill="none" xmlns="http://www.w3.org/2000/svg">
-<ellipse cx="55" cy="96" rx="18" ry="12" fill="rgba(56,189,248,0.45)"/>
-<path d="M55 108C44 98 34 86 38 70C26 64 24 46 38 40C38 22 46 12 55 12C64 12 72 22 72 40C86 46 84 64 72 70C76 86 66 98 55 108Z" fill="#38bdf8" fill-opacity="0.88" stroke="#e0f2fe" stroke-width="2"/>
-<circle cx="48" cy="30" r="3" fill="#0f172a"/>
-<circle cx="62" cy="30" r="3" fill="#0f172a"/>
-<path d="M47 39C51 43 59 43 63 39" stroke="#0f172a" stroke-width="2.5" stroke-linecap="round"/>
-<path d="M55 12L58 4" stroke="#fbbf24" stroke-width="3" stroke-linecap="round"/>
-<circle cx="58" cy="4" r="3.5" fill="#fbbf24"/>
-</svg>
-</div>
-<div class="smoke-layer" aria-hidden="true">
-<span class="smoke s1"></span>
-<span class="smoke s2"></span>
-<span class="smoke s3"></span>
-<span class="smoke s4"></span>
-</div>
-<div class="lamp-wrap">
-<svg width="160" height="106" viewBox="0 0 160 110" fill="none" xmlns="http://www.w3.org/2000/svg">
-<ellipse cx="80" cy="98" rx="46" ry="7" fill="rgba(251,191,36,0.28)"/>
-<path d="M22 52C14 52 10 46 14 40C18 34 26 42 36 46L52 54C60 44 74 38 92 38C110 38 124 46 132 58L142 54C148 52 152 58 146 64C138 72 126 70 118 68C108 82 94 90 78 90C60 90 46 80 40 64L22 52Z" fill="#fbbf24" stroke="#f59e0b" stroke-width="3"/>
-<path d="M78 38C78 24 88 18 88 10" stroke="#38bdf8" stroke-width="4" stroke-linecap="round"/>
-<circle cx="88" cy="10" r="5" fill="#7dd3fc"/>
-</svg>
-</div>
-</div>
-<h1 class="intro-title">Aladdin AI v2 Master</h1>
-<div id="introQuote" class="intro-quote">&ldquo;Hukum Mere Aaka&rdquo;</div>
-<p class="intro-sub">Rub the Magic Lamp to summon the Jinni with animated smoke and spoken synthesis.</p>
-<div class="intro-actions">
-<button id="awakenBtn" class="gold" type="button">Rub Lamp &amp; Enter (&ldquo;Hukum Mere Aaka&rdquo;)</button>
-<button id="skipIntroBtn" class="secondary" type="button" onclick="(function(){var el=document.getElementById('introScreen');if(el){el.classList.add('awakened','hidden');}if(typeof window.enterApp==='function'){window.enterApp(false);}})()">Skip Intro</button>
-</div>
-</section>
-<div class="layout">
-<!-- 3. Full Collapsible Sidebar Menu -->
-<aside id="sidebar" class="sidebar" aria-label="Sidebar Menu">
-<div class="sidebar-brand">
-<strong>Aladdin AI v2</strong>
-<button id="closeSidebarBtn" class="secondary" type="button" onclick="window.toggleSidebar(true)" style="padding:4px 9px;" aria-label="Close sidebar">&times;</button>
-</div>
-<button class="nav-item active" data-target="panel-chat" type="button" onclick="window.switchPanel('panel-chat', this)">&#128172; AI Chat (Default)</button>
-<button class="nav-item" data-target="panel-workspace" type="button" onclick="window.switchPanel('panel-workspace', this)">&#128194; Workspace</button>
-<button class="nav-item" data-target="panel-worker" type="button" onclick="window.switchPanel('panel-worker', this)">&#129502; Worker Jinning (Admin PIN)</button>
-<button class="nav-item" data-target="panel-emu" type="button" onclick="window.switchPanel('panel-emu', this)">&#128241; Android Emulator (PWA Install)</button>
-<div class="sidebar-footer">
-<button id="replayIntroBtn" class="secondary" type="button" onclick="(function(){var el=document.getElementById('introScreen');if(el){el.classList.remove('hidden','awakened');}if(typeof window.replayIntro==='function'){window.replayIntro();}})()">&#10024; Replay Lamp Intro</button>
-<button id="sidebarInstallBtn" type="button" onclick="window.installPwa()">&#128242; Install PWA</button>
-</div>
-</aside>
-<!-- Main Container -->
-<main id="mainContent" class="main">
-<header class="topbar">
-<div class="row">
-<button id="toggleSidebarBtn" class="secondary" type="button" onclick="window.toggleSidebar()" aria-label="Toggle Menu">&#9776; Menu</button>
-<div>
-<strong style="font-size:1.1rem;">Aladdin AI v2 Master</strong>
-<div class="muted">Standalone Edition &bull; Magic Lamp Synth + Multilingual NLP</div>
-</div>
-</div>
-<div class="row">
-<span id="roleBadge" class="badge">User Mode</span>
-</div>
-</header>
-<!-- 2. Default AI Chat Interface -->
-<section id="panel-chat" class="panel active">
-<div class="card">
-<div class="row" style="justify-content:space-between;">
-<div class="row">
-<h3 style="margin:0;">Multilingual AI Chat</h3>
-<span id="nlpBadge" class="badge">Auto NLP</span>
-</div>
-<select id="langSelect" aria-label="Language">
-<option value="auto">Auto Detect (Recommended)</option>
-<option value="en">English</option>
-<option value="hi">Hindi (हिन्दी)</option>
-<option value="hi-rom">Roman Hindi (Hinglish)</option>
-<option value="ur">Urdu (اردو)</option>
-<option value="ur-rom">Roman Urdu</option>
-<option value="es">Spanish (Español)</option>
-<option value="ar">Arabic (العربية)</option>
-</select>
-</div>
-<div class="row synth-bar" style="justify-content:space-between;">
-<div class="row">
-<span id="lampStatus" class="badge lamp">Magic Lamp Ready</span>
-<label class="row" style="gap:4px; cursor:pointer;">
-<input id="voiceAutoToggle" type="checkbox" checked />
-<span>Auto-Speak</span>
-</label>
-</div>
-<div class="row">
-<button id="speakLastBtn" class="secondary" type="button">Speak Last</button>
-<button id="stopVoiceBtn" class="secondary" type="button">Stop</button>
-<button id="clearChatBtn" class="secondary" type="button">Clear</button>
-</div>
-</div>
-<div id="chatBox" class="chat-box"></div>
-<div class="row">
-<input id="chatInput" type="text" placeholder="Type in English, Roman Urdu, Hindi, or Urdu..." style="flex:1; min-width:180px;" />
-<button id="sendChatBtn" type="button">Send</button>
-</div>
-</div>
-</section>
-<!-- Workspace Panel -->
-<section id="panel-workspace" class="panel">
-<div class="card">
-<h3 style="margin-top:0;">Workspace &amp; Media Generators</h3>
-<p id="quotaStatus" style="font-weight:600;"></p>
-<div class="row">
-<button id="genVideoBtn" type="button">Generate Video</button>
-<button id="genImageBtn" type="button">Generate Image</button>
-</div>
-<p id="workspaceMsg" class="muted" style="min-height:18px;"></p>
-</div>
-<div class="card">
-<h3 style="margin-top:0;">Quick Scratchpad</h3>
-<textarea id="workspaceNotes" rows="4" style="width:100%;" placeholder="Write prompts, ideas, or task notes (saved locally)..."></textarea>
-</div>
-</section>
-<!-- Worker Jinning Panel (Admin PIN 3238) -->
-<section id="panel-worker" class="panel">
-<div class="card">
-<h3 style="margin-top:0;">Worker Jinning &amp; Admin PIN Gate</h3>
-<p class="muted">Enter Admin PIN to unlock unlimited video and image quota and manage Worker Jinning tasks.</p>
-<form id="adminPinForm" class="row" autocomplete="off">
-<input id="pinInput" type="password" inputmode="numeric" autocomplete="off" placeholder="Enter Admin PIN" />
-<button id="unlockAdminBtn" type="submit">Unlock Admin</button>
-<button id="logoutAdminBtn" class="danger" type="button" style="display:none;">Lock Admin</button>
-<button id="resetQuotaBtn" class="secondary" type="button" style="display:none;">Reset User Quota</button>
-</form>
-<p id="pinMessage" class="muted" style="min-height:18px;"></p>
-</div>
-</section>
-<!-- Android Emulator Panel (Direct Page Download & PWA Install) -->
-<section id="panel-emu" class="panel">
-<div class="card">
-<h3 style="margin-top:0;">Android Emulator &mdash; PWA Install</h3>
-<p class="muted">Configured for Android Emulator preview and PWA installation (Add to Home Screen).</p>
-<div class="row" style="align-items:flex-start; gap:24px;">
-<div class="phone-frame">
-<div class="phone-notch"></div>
-<div class="phone-screen">
-<strong style="color:var(--gold); font-size:1.05rem;">Aladdin AI v2 Mobile</strong>
-<div class="muted" id="pwaStatus">Ready for Android PWA install.</div>
-<button id="installPwaBtn" class="success" type="button" onclick="window.installPwa()">Install Android PWA</button>
-</div>
-</div>
-<div style="flex:1; min-width:220px;">
-<h4 style="margin-top:0;">How to install on Android:</h4>
-<ol class="steps">
-<li>Tap <strong>Install Android PWA</strong> above if your browser supports direct installation.</li>
-<li>Otherwise, open your browser menu (&#8942;) and tap <strong>Install app</strong> or <strong>Add to Home screen</strong>.</li>
-</ol>
-</div>
-</div>
-</div>
-</section>
-</main>
-</div>
-<script>
-window.__deferredPwaPrompt = null;
-window.addEventListener("beforeinstallprompt", function (e) {
-e.preventDefault();
-window.__deferredPwaPrompt = e;
-var st = document.getElementById("pwaStatus");
-if (st) st.textContent = "Direct PWA install is ready!";
-});
-window.toggleSidebar = function (forceCollapse) {
-var sb = document.getElementById("sidebar");
-var mc = document.getElementById("mainContent");
-if (!sb) return;
-var collapse = typeof forceCollapse === "boolean" ? forceCollapse : !sb.classList.contains("collapsed");
-sb.classList.toggle("collapsed", collapse);
-if (mc) mc.classList.toggle("expanded", collapse);
-};
-window.switchPanel = function (targetId, clickedBtn) {
-var navItems = document.querySelectorAll(".nav-item");
-for (var i = 0; i < navItems.length; i++) {
-navItems[i].classList.remove("active");
-}
-var panels = document.querySelectorAll(".panel");
-for (var j = 0; j < panels.length; j++) {
-panels[j].classList.remove("active");
-}
-if (clickedBtn) {
-clickedBtn.classList.add("active");
-} else {
-var match = document.querySelector('.nav-item[data-target="' + targetId + '"]');
-if (match) match.classList.add("active");
-}
-var target = document.getElementById(targetId);
-if (target) target.classList.add("active");
-if (window.innerWidth <= 768) window.toggleSidebar(true);
-};
-window.installPwa = function () {
-var st = document.getElementById("pwaStatus");
-if (window.__deferredPwaPrompt) {
-window.__deferredPwaPrompt.prompt();
-window.__deferredPwaPrompt.userChoice.finally(function () {
-window.__deferredPwaPrompt = null;
-});
-} else {
-if (st) st.textContent = "Use your browser menu and select 'Install app' or 'Add to Home screen'.";
-}
-};
-</script>
-<script>
-function safeBind(id, evt, handler) {
-try {
-var el = document.getElementById(id);
-if (el) el.addEventListener(evt, handler);
-} catch (e) {}
-}
-function initAladdinApp() {
-const ADMIN_PIN = "3238";
-const DAILY_LIMITS = { videos: 3, images: 10 };
-const STORAGE_KEY = "aladdin_ai_v2_quota";
-const NOTES_KEY = "aladdin_ai_v2_notes";
-const todayKey = new Date().toISOString().slice(0, 10);
-let isAdmin = false;
-let deferredPrompt = null;
-function loadQuota() {
-try {
-const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
-if (raw.date === todayKey) return { date: raw.date, videos: raw.videos || 0, images: raw.images || 0 };
-} catch (e) {}
-return { date: todayKey, videos: 0, images: 0 };
-}
-function saveQuota(q) {
-try { localStorage.setItem(STORAGE_KEY, JSON.stringify(q)); } catch (e) {}
-}
-let quota = loadQuota();
-// Magic Lamp Voice Synth
-const lampStatus = document.getElementById("lampStatus");
-const voiceAutoToggle = document.getElementById("voiceAutoToggle");
-let lastBotReply = { text: "Hukum Mere Aaka", lang: "hi-rom" };
-const VOICE_LANG_MAP = {
-en: "en-IN",
-hi: "hi-IN",
-"hi-rom": "hi-IN",
-ur: "ur-PK",
-"ur-rom": "ur-PK",
-es: "es-ES",
-ar: "ar-SA"
-};
-function stopSpeaking() {
-if ("speechSynthesis" in window) window.speechSynthesis.cancel();
-lampStatus.textContent = "Magic Lamp Ready";
-lampStatus.classList.remove("speaking");
-}
-function playLampChime() {
-try {
-const AudioCtx = window.AudioContext || window.webkitAudioContext;
-if (!AudioCtx) return;
-const ctx = new AudioCtx();
-const osc = ctx.createOscillator();
-const gain = ctx.createGain();
-osc.type = "sine";
-osc.frequency.setValueAtTime(523.25, ctx.currentTime);
-osc.frequency.exponentialRampToValueAtTime(783.99, ctx.currentTime + 0.14);
-gain.gain.setValueAtTime(0.05, ctx.currentTime);
-[Truncated "aladdin-ai-v2-master-fresh-fixed.html": showing chars 0..19983 of 37029 (truncated=true, totalChars=37029, nextOffset=19983). Pass {offset: 19983} to file.read() for the next page.]tialRampToValueAtTime(0.001, ctx.currentTime + 0.25);
-osc.connect(gain);
-gain.connect(ctx.destination);
-osc.start();
-osc.stop(ctx.currentTime + 0.25);
-} catch (e) {}
-}
-function speakWithLamp(text, lang) {
-if (!("speechSynthesis" in window) || !text) return;
-stopSpeaking();
-playLampChime();
-const utter = new SpeechSynthesisUtterance(text);
-const targetLocale = VOICE_LANG_MAP[lang] || "en-IN";
-utter.lang = targetLocale;
-utter.rate = 0.96;
-utter.pitch = 1.05;
-const voices = window.speechSynthesis.getVoices() || [];
-const match =
-voices.find(function (v) { return v.lang && v.lang.toLowerCase() === targetLocale.toLowerCase(); }) ||
-voices.find(function (v) { return v.lang && v.lang.toLowerCase().startsWith(targetLocale.slice(0, 2)); }) ||
-voices[0];
-if (match) utter.voice = match;
-utter.onstart = function () {
-lampStatus.textContent = "Magic Lamp Speaking...";
-lampStatus.classList.add("speaking");
-};
-utter.onend = stopSpeaking;
-utter.onerror = stopSpeaking;
-window.speechSynthesis.speak(utter);
-}
-// Intro Screen
-const introScreen = document.getElementById("introScreen");
-function enterApp(withVoice) {
-introScreen.classList.add("awakened");
-if (withVoice) {
-speakWithLamp("Hukum Mere Aaka", "hi-rom");
-setTimeout(function () { introScreen.classList.add("hidden"); }, 850);
-} else {
-introScreen.classList.add("hidden");
-}
-}
-function replayIntro() {
-if (introScreen) {
-introScreen.classList.remove("hidden");
-introScreen.classList.remove("awakened");
-}
-}
-window.enterApp = enterApp;
-window.replayIntro = replayIntro;
-safeBind("awakenBtn", "click", function () { enterApp(true); });
-safeBind("lampTrigger", "click", function () { enterApp(true); });
-safeBind("skipIntroBtn", "click", function () { enterApp(false); });
-safeBind("replayIntroBtn", "click", replayIntro);
-// Collapsible Sidebar
-const sidebar = document.getElementById("sidebar");
-const mainContent = document.getElementById("mainContent");
-function toggleSidebar(forceCollapse) {
-const collapse = typeof forceCollapse === "boolean" ? forceCollapse : !sidebar.classList.contains("collapsed");
-sidebar.classList.toggle("collapsed", collapse);
-mainContent.classList.toggle("expanded", collapse);
-}
-document.getElementById("toggleSidebarBtn").addEventListener("click", function () { toggleSidebar(); });
-document.getElementById("closeSidebarBtn").addEventListener("click", function () { toggleSidebar(true); });
-document.querySelectorAll(".nav-item").forEach(function (btn) {
-btn.addEventListener("click", function () {
-document.querySelectorAll(".nav-item").forEach(function (b) { b.classList.remove("active"); });
-document.querySelectorAll(".panel").forEach(function (p) { p.classList.remove("active"); });
-btn.classList.add("active");
-document.getElementById(btn.dataset.target).classList.add("active");
-if (window.innerWidth <= 768) toggleSidebar(true);
-});
-});
-// Admin PIN (3238) & Quota
-const roleBadge = document.getElementById("roleBadge");
-const quotaStatus = document.getElementById("quotaStatus");
-const pinInput = document.getElementById("pinInput");
-const pinMessage = document.getElementById("pinMessage");
-const unlockAdminBtn = document.getElementById("unlockAdminBtn");
-const logoutAdminBtn = document.getElementById("logoutAdminBtn");
-const resetQuotaBtn = document.getElementById("resetQuotaBtn");
-const genVideoBtn = document.getElementById("genVideoBtn");
-const genImageBtn = document.getElementById("genImageBtn");
-const workspaceMsg = document.getElementById("workspaceMsg");
-function updateUI() {
-if (isAdmin) {
-if (roleBadge) { roleBadge.textContent = "Admin Mode (Unlimited)"; roleBadge.classList.add("admin"); }
-if (quotaStatus) quotaStatus.textContent = "Admin quota: Unlimited videos and images.";
-if (unlockAdminBtn) unlockAdminBtn.style.display = "none";
-if (pinInput) pinInput.style.display = "none";
-if (logoutAdminBtn) logoutAdminBtn.style.display = "inline-block";
-if (resetQuotaBtn) resetQuotaBtn.style.display = "inline-block";
-if (genVideoBtn) genVideoBtn.disabled = false;
-if (genImageBtn) genImageBtn.disabled = false;
-} else {
-const vLeft = Math.max(0, DAILY_LIMITS.videos - quota.videos);
-const iLeft = Math.max(0, DAILY_LIMITS.images - quota.images);
-if (roleBadge) { roleBadge.textContent = "User Mode"; roleBadge.classList.remove("admin"); }
-if (quotaStatus) quotaStatus.textContent = "Daily remaining — Videos: " + vLeft + "/" + DAILY_LIMITS.videos + " | Images: " + iLeft + "/" + DAILY_LIMITS.images;
-if (unlockAdminBtn) unlockAdminBtn.style.display = "inline-block";
-if (pinInput) pinInput.style.display = "inline-block";
-if (logoutAdminBtn) logoutAdminBtn.style.display = "none";
-if (resetQuotaBtn) resetQuotaBtn.style.display = "none";
-if (genVideoBtn) genVideoBtn.disabled = vLeft === 0;
-if (genImageBtn) genImageBtn.disabled = iLeft === 0;
-}
-}
-function handleUnlockAdmin(e) {
-if (e && typeof e.preventDefault === "function") e.preventDefault();
-const entered = pinInput ? pinInput.value.trim() : "";
-if (entered === ADMIN_PIN) {
-isAdmin = true;
-if (pinInput) pinInput.value = "";
-if (pinMessage) pinMessage.textContent = "Admin mode unlocked. Unlimited quota enabled.";
-if (typeof addMessage === "function") addMessage("bot", "Worker Jinning Admin unlocked. Unlimited quota enabled.", "System", "en", true);
-} else {
-if (pinMessage) pinMessage.textContent = "Invalid Admin PIN.";
-if (typeof addMessage === "function") addMessage("bot", "Invalid Admin PIN.", "System", "en", false);
-}
-updateUI();
-return false;
-}
-function handleLogoutAdmin() {
-isAdmin = false;
-if (pinMessage) pinMessage.textContent = "Admin locked. Switched back to User Mode.";
-updateUI();
-}
-function handleResetQuota() {
-quota = { date: todayKey, videos: 0, images: 0 };
-saveQuota(quota);
-if (pinMessage) pinMessage.textContent = "User daily quota reset.";
-updateUI();
-}
-window.unlockAdmin = handleUnlockAdmin;
-window.lockAdmin = handleLogoutAdmin;
-window.resetUserQuota = handleResetQuota;
-safeBind("adminPinForm", "submit", handleUnlockAdmin);
-safeBind("unlockAdminBtn", "click", handleUnlockAdmin);
-safeBind("pinInput", "keydown", function (e) { if (e.key === "Enter") handleUnlockAdmin(e); });
-safeBind("logoutAdminBtn", "click", handleLogoutAdmin);
-safeBind("resetQuotaBtn", "click", handleResetQuota);
-genVideoBtn.addEventListener("click", function () {
-if (!isAdmin && quota.videos >= DAILY_LIMITS.videos) {
-workspaceMsg.textContent = "Daily video limit reached (3/3). Unlock Worker Jinning with Admin PIN.";
-return;
-}
-if (!isAdmin) { quota.videos += 1; saveQuota(quota); }
-workspaceMsg.textContent = isAdmin ? "Video generated (Admin Unlimited)." : "Video generated (" + quota.videos + "/3 today).";
-updateUI();
-});
-genImageBtn.addEventListener("click", function () {
-if (!isAdmin && quota.images >= DAILY_LIMITS.images) {
-workspaceMsg.textContent = "Daily image limit reached (10/10). Unlock Worker Jinning with Admin PIN.";
-return;
-}
-if (!isAdmin) { quota.images += 1; saveQuota(quota); }
-workspaceMsg.textContent = isAdmin ? "Image generated (Admin Unlimited)." : "Image generated (" + quota.images + "/10 today).";
-updateUI();
-});
-// Workspace Notes
-const workspaceNotes = document.getElementById("workspaceNotes");
-try { workspaceNotes.value = localStorage.getItem(NOTES_KEY) || ""; } catch (e) {}
-workspaceNotes.addEventListener("input", function () {
-try { localStorage.setItem(NOTES_KEY, workspaceNotes.value); } catch (e) {}
-});
-// Multilingual NLP Chat
-const chatBox = document.getElementById("chatBox");
-const chatInput = document.getElementById("chatInput");
-const langSelect = document.getElementById("langSelect");
-const nlpBadge = document.getElementById("nlpBadge");
-const LANG_LABELS = {
-en: "English",
-hi: "Hindi (हिन्दी)",
-"hi-rom": "Roman Hindi",
-ur: "Urdu (اردو)",
-"ur-rom": "Roman Urdu",
-es: "Spanish",
-ar: "Arabic"
-};
-const UR_ROM_WORDS = ["assalam","salam","walaikum","shukriya","meharbani","theek","kya","kaise","aap","mera","meri","tum","hain","hoon","nahi","haan","ji","madad","batao","karna","waqt","khuda","allah","mazrat","janab","hukum","aaka"];
-const HI_ROM_WORDS = ["namaste","dhanyavad","shukriya","kaise","aap","kya","bhai","dost","madad","chahiye","mera","meri","karo","nahi","haan","samay","bataiye","theek","accha","banao","chalao"];
-const chatHistory = [];
-function detectLanguage(text) {
-const selected = langSelect.value;
-if (selected && selected !== "auto") return selected;
-if (/[ऀ-ॿ]/.test(text)) return "hi";
-if (/[؀-ۿ]/.test(text)) return "ur";
-const tokens = text.toLowerCase().split(/[^a-z]+/).filter(Boolean);
-let urScore = 0, hiScore = 0;
-for (let i = 0; i < tokens.length; i++) {
-if (UR_ROM_WORDS.indexOf(tokens[i]) !== -1) urScore++;
-if (HI_ROM_WORDS.indexOf(tokens[i]) !== -1) hiScore++;
-}
-if (urScore > 0 && urScore >= hiScore) return "ur-rom";
-if (hiScore > urScore) return "hi-rom";
-return "en";
-}
-function detectIntent(text) {
-const t = text.toLowerCase();
-if (/(hello|hi|hey|salam|assalam|namaste|hola|hukum|مرحبا|नमस्ते|السلام)/.test(t)) return "greeting";
-if (/(quota|limit|remaining|baqi|kitna|कितना|باقی)/.test(t)) return "quota";
-if (/(video|vid|ویڈیو|वीडियो)/.test(t)) return "video";
-if (/(image|photo|pic|tasveer|تصویر|तस्वीर|फोटो)/.test(t)) return "image";
-if (/(download|pwa|install|android|app)/.test(t)) return "download";
-if (/(time|waqt|samay|date|وقت|समय)/.test(t)) return "time";
-if (/(admin|pin|unlock|worker|jinning|एडमिन|ایڈمن)/.test(t)) return "admin";
-if (/(help|madad|sahayata|ayuda|مساعدة|مدد|मदद)/.test(t)) return "help";
-if (/(thank|shukriya|dhanyavad|gracias|شکریہ|धन्यवाद)/.test(t)) return "thanks";
-return "general";
-}
-function buildSmartReply(text, lang, intent) {
-  const vLeft = isAdmin ? "Unlimited" : Math.max(0, DAILY_LIMITS.videos - quota.videos) + "/" + DAILY_LIMITS.videos;
-  const iLeft = isAdmin ? "Unlimited" : Math.max(0, DAILY_LIMITS.images - quota.images) + "/" + DAILY_LIMITS.images;
-  const nowStr = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-  const dateStr = new Date().toLocaleDateString([], { weekday: "long", year: "numeric", month: "long", day: "numeric" });
-  const trimmed = String(text || "").trim();
-  // Direct math evaluation (safe arithmetic only)
-  const mathMatch = trimmed.match(/^(?:what is |calculate |solve )?([0-9.+\-*/()\s]{2,40})\??$/i);
-  if (mathMatch && /[+\-*/]/.test(mathMatch[1]) && /^[0-9.+\-*/()\s]+$/.test(mathMatch[1])) {
-    try {
-      const val = Function('"use strict";return (' + mathMatch[1] + ')')();
-      if (typeof val === "number" && Number.isFinite(val)) {
-        return mathMatch[1].trim() + " = " + val;
-      }
-    } catch (_) {}
-  }
-  const byLang = {
-    en: {
-      greeting: "Hukum Mere Aaka! Aladdin AI is ready. What would you like to do today?",
-      quota: "Remaining quota — Videos: " + vLeft + ", Images: " + iLeft + ".",
-      video: "Open Workspace from the sidebar to generate a video. Remaining: " + vLeft + ".",
-      image: "Open Workspace from the sidebar to generate an image. Remaining: " + iLeft + ".",
-      download: "Open Android Emulator in the sidebar to preview the mobile interface and install the Android PWA.",
-      time: "It is currently " + nowStr + " on " + dateStr + ".",
-      admin: isAdmin ? "Admin Mode is active with unlimited access." : "Open Worker Jinning in the sidebar and enter the Admin PIN to unlock unlimited quota.",
-      help: "I can answer questions, calculate math, show your remaining video/image quota, guide you to Workspace generators, Worker Jinning Admin PIN, and Android Emulator PWA install.",
-      thanks: "You're welcome! Let me know if you need anything else.",
-      general: "I'm ready to help. You can ask me a direct question, a math calculation, the current time, your remaining quota, or open Workspace / Worker Jinning / Android Emulator from the sidebar."
-    },
-    "ur-rom": {
-      greeting: "Hukum Mere Aaka! Aladdin AI tayar hai. Main aap ki kya madad kar sakta hoon?",
-      quota: "Aap ka baqi quota — Videos: " + vLeft + ", Images: " + iLeft + ".",
-      download: "Sidebar mein Android Emulator kholein aur Android PWA install karein.",
-      time: "Abhi ka waqt " + nowStr + " hai (" + dateStr + ").",
-      general: "Main seedha jawab dene ke liye tayar hoon. Aap sawal, hisaab, waqt, ya apna quota pooch sakte hain."
-    },
-    ur: {
-      greeting: "حکم میرے آقا! الہ دین AI تیار ہے۔ میں آپ کی کیا مدد کر سکتا ہوں؟",
-      quota: "آپ کا باقی کوٹہ — ویڈیوز: " + vLeft + "، تصاویر: " + iLeft + "۔",
-      download: "سائیڈبار میں Android Emulator کھولیں اور PWA انسٹال کریں۔",
-      time: "ابھی کا وقت " + nowStr + " ہے۔",
-      general: "میں براہ راست جواب دینے کے لیے تیار ہوں۔ آپ سوال، حساب، وقت یا کوٹہ پوچھ سکتے ہیں۔"
-    },
-    "hi-rom": {
-      greeting: "Hukum Mere Aaka! Aladdin AI taiyaar hai. Main aapki kya madad kar sakta hoon?",
-      quota: "Aapka baaki quota — Videos: " + vLeft + ", Images: " + iLeft + ".",
-      download: "Sidebar mein Android Emulator kholein aur Android PWA install karein.",
-      time: "Abhi ka samay " + nowStr + " hai (" + dateStr + ").",
-      general: "Main seedha jawab dene ke liye taiyaar hoon. Aap sawaal, ganit, samay, ya quota pooch sakte hain."
-    },
-    hi: {
-      greeting: "हुकुम मेरे आका! अलादीन AI तैयार है। मैं आपकी कैसे मदद कर सकता हूँ?",
-      quota: "आपका शेष कोटा — वीडियो: " + vLeft + ", इमेज: " + iLeft + "।",
-      download: "साइडबार में Android Emulator खोलें और PWA इंस्टॉल करें।",
-      time: "अभी का समय " + nowStr + " है।",
-      general: "मैं सीधे जवाब देने के लिए तैयार हूँ। आप सवाल, गणित, समय या कोटा पूछ सकते हैं।"
-    },
-    es: {
-      greeting: "¡Hola! Aladdin AI está listo. ¿Cómo puedo ayudarte?",
-      time: "La hora actual es " + nowStr + ".",
-      general: "Estoy listo para responder directamente. Puedes preguntarme la hora, cálculos, tu cuota o abrir Workspace y Android Emulator."
-    },
-    ar: {
-      greeting: "مرحباً! علاء الدين AI جاهز. كيف يمكنني مساعدتك؟",
-      time: "الوقت الحالي هو " + nowStr + ".",
-      general: "أنا جاهز للإجابة مباشرة. يمكنك السؤال عن الوقت أو الحسابات أو الحصة المتبقية."
-    }
-  };
-  const pack = byLang[lang] || byLang.en;
-  return pack[intent] || pack.general || byLang.en.general;
-},
-"ur-rom": {
-greeting: "Hukum Mere Aaka! Aladdin AI tayar hai. Main aap ki kya madad kar sakta hoon?",
-quota: "Aap ka baqi quota — Videos: " + vLeft + ", Images: " + iLeft + ".",
-download: "Sidebar mein Android Emulator kholein aur direct HTML download ya PWA install karein.",
-time: "Abhi ka waqt " + nowStr + " hai.",
-general: "Samajh gaya: \\\"" + text + "\\\". Aage kya madad karoon?"
-},
-ur: {
-greeting: "حکم میرے آقا! الہ دین AI تیار ہے۔ میں آپ کی کیا مدد کر سکتا ہوں؟",
-quota: "آپ کا باقی کوٹہ — ویڈیوز: " + vLeft + "، تصاویر: " + iLeft + "۔",
-general: "سمجھ گیا: \\\"" + text + "\\\"۔ میں آگے آپ کی کیا مدد کروں؟"
-},
-"hi-rom": {
-greeting: "Hukum Mere Aaka! Aladdin AI taiyaar hai. Main aapki kya madad kar sakta hoon?",
-quota: "Aapka baaki quota — Videos: " + vLeft + ", Images: " + iLeft + ".",
-general: "Samajh gaya: \\\"" + text + "\\\". Aage kya madad chahiye?"
-},
-hi: {
-greeting: "हुकुम मेरे आका! अलादीन AI तैयार है। मैं आपकी कैसे मदद कर सकता हूँ?",
-quota: "आपका शेष कोटा — वीडियो: " + vLeft + ", इमेज: " + iLeft + "।",
-general: "समझ गया: \\\"" + text + "\\\"। मैं आगे क्या मदद करूँ?"
-},
-es: {
-greeting: "¡Hola! Aladdin AI está listo. ¿Cómo puedo ayudarte?",
-general: "Entendido: \\\"" + text + "\\\"."
-},
-ar: {
-greeting: "مرحباً! علاء الدين AI جاهز. كيف يمكنني مساعدتك؟",
-general: "فهمت: \\\"" + text + "\\\"."
-}
-};
-const pack = byLang[lang] || byLang.en;
-return pack[intent] || pack.general || byLang.en.general;
-}
-const greetings = {
-en: "Hukum Mere Aaka! Aladdin AI ready with Magic Lamp voice & auto-language NLP.",
-hi: "हुकुम मेरे आका! अलादीन AI मैजिक लैंप आवाज़ के साथ तैयार है।",
-"hi-rom": "Hukum Mere Aaka! Aladdin AI Magic Lamp voice ke saath taiyaar hai.",
-ur: "حکم میرے آقا! الہ دین AI میجک لیمپ آواز کے ساتھ تیار ہے۔",
-"ur-rom": "Hukum Mere Aaka! Aladdin AI Magic Lamp voice ke saath tayar hai.",
-es: "Aladdin AI listo. ¿Cómo puedo ayudarte?",
-ar: "علاء الدين AI جاهز. كيف يمكنني مساعدتك؟"
-};
-function addMessage(sender, text, metaInfo, lang, shouldSpeak) {
-const div = document.createElement("div");
-div.className = "msg " + sender;
-if (lang === "ur" || lang === "ar") div.classList.add("rtl");
-const body = document.createElement("div");
-body.textContent = text;
-div.appendChild(body);
-if (metaInfo) {
-const meta = document.createElement("div");
-meta.className = "meta";
-meta.textContent = metaInfo;
-div.appendChild(meta);
-}
-chatBox.appendChild(div);
-chatBox.scrollTop = chatBox.scrollHeight;
-if (sender === "bot") {
-lastBotReply = { text: text, lang: lang || "en" };
-if (shouldSpeak && voiceAutoToggle.checked) speakWithLamp(text, lang || "en");
-}
-}
-function handleChatSend() {
-const text = chatInput.value.trim();
-if (!text) return;
-const lang = detectLanguage(text);
-const intent = detectIntent(text);
-nlpBadge.textContent = (LANG_LABELS[lang] || lang) + " • " + intent;
-chatHistory.push({ role: "user", text: text, lang: lang, intent: intent });
-if (chatHistory.length > 20) chatHistory.shift();
-addMessage("user", text, LANG_LABELS[lang] || lang, lang, false);
-chatInput.value = "";
-const reply = buildSmartReply(text, lang, intent);
-chatHistory.push({ role: "bot", text: reply, lang: lang, intent: intent });
-if (chatHistory.length > 20) chatHistory.shift();
-addMessage("bot", reply, (LANG_LABELS[lang] || lang) + " • Instant NLP", lang, true);
-}
-document.getElementById("sendChatBtn").addEventListener("click", handleChatSend);
-chatInput.addEventListener("keydown", function (e) { if (e.key === "Enter") handleChatSend(); });
-langSelect.addEventListener("change", function () {
-const lang = langSelect.value === "auto" ? "en" : langSelect.value;
-nlpBadge.textContent = langSelect.value === "auto" ? "Auto NLP" : (LANG_LABELS[lang] || lang);
-addMessage("bot", greetings[lang] || greetings.en, "Language switched", lang, true);
-});
-document.getElementById("speakLastBtn").addEventListener("click", function () {
-speakWithLamp(lastBotReply.text, lastBotReply.lang);
-});
-document.getElementById("stopVoiceBtn").addEventListener("click", stopSpeaking);
-document.getElementById("clearChatBtn").addEventListener("click", function () {
-chatBox.innerHTML = "";
-chatHistory.length = 0;
-addMessage("bot", greetings.en, "Chat cleared", "en", false);
-});
-// PWA Install
-);
-const url = URL.createObjectURL(blob);
-const a = document.createElement("a");
-a.href = url;
-a.download = "aladdin-ai-v2-master-fresh.html";
-a.click();
-URL.revokeObjectURL(url);
-document.getElementById("pwaStatus").textContent = "Download started: aladdin-ai-v2-master-fresh.html";
-}
-function installPwa() {
-const pwaStatus = document.getElementById("pwaStatus");
-if (deferredPrompt) {
-deferredPrompt.prompt();
-deferredPrompt.userChoice.finally(function () { deferredPrompt = null; });
-} else {
-pwaStatus.textContent = "Use your browser menu and select 'Install app' or 'Add to Home screen'.";
-addMessage("bot", "To install as a PWA, use your browser menu and select 'Add to Home screen' or 'Install app'.", "PWA", "en", false);
-}
-}
-document.getElementById("installPwaBtn").addEventListener("click", installPwa);
-document.getElementById("sidebarInstallBtn").addEventListener("click", installPwa);
-window.addEventListener("beforeinstallprompt", function (e) {
-e.preventDefault();
-deferredPrompt = e;
-document.getElementById("pwaStatus").textContent = "Direct PWA install is ready!";
-});
-addMessage("bot", greetings.en, "Ready", "en", false);
-updateUI();
-}
-if (document.readyState === "loading") {
-document.addEventListener("DOMContentLoaded", initAladdinApp);
-} else {
-initAladdinApp();
-}
-</script>
-</body>
-</html>
+\<\!DOCTYPE html\>  
+\<html lang="en"\>  
+\<head\>  
+\<meta charset="UTF-8" /\>  
+\<meta name="viewport" content="width=device-width, initial-scale=1.0" /\>  
+\<title\>Aladdin AI v2 Master (Standalone)\</title\>  
+\<script id="localAdPlaceholderConfig" type="application/json"\>  
+{"provider":"local-placeholder","externalScripts":false,"hideInViews":\["chat"\]}  
+\</script\>  
+\<style\>  
+:root {  
+ --bg: \#0f172a;  
+ --bg-deep: \#020617;  
+ --card: \#1e293b;  
+ --border: \#334155;  
+ --accent: \#38bdf8;  
+ --gold: \#fbbf24;  
+ --purple: \#8b5cf6;  
+ --ok: \#22c55e;  
+ --warn: \#f59e0b;  
+ --danger: \#ef4444;  
+ --text: \#f8fafc;  
+ --muted: \#94a3b8;  
+ --sidebar-w: 260px;  
+}  
+\* { box-sizing: border-box; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }  
+body { margin: 0; background: var(--bg); color: var(--text); min-height: 100vh; overflow-x: hidden; }  
+  
+\#introScreen {  
+ position: fixed; inset: 0; z-index: 9999;  
+ background: radial-gradient(circle at 50% 42%, \#1e1b4b 0%, \#090d24 55%, \#020617 100%);  
+ display: flex; flex-direction: column; align-items: center; justify-content: center;  
+ text-align: center; padding: 24px;  
+ transition: opacity 0.45s ease, visibility 0.45s ease;  
+}  
+\#introScreen.hidden { opacity: 0; visibility: hidden; pointer-events: none; }  
+.intro-lamp { font-size: 64px; margin-bottom: 12px; filter: drop-shadow(0 0 24px rgba(251, 191, 36, 0.6)); animation: floatLamp 3s ease-in-out infinite; cursor: pointer; }  
+@keyframes floatLamp { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }  
+.intro-title { font-size: 2rem; margin: 4px 0 8px; color: var(--gold); }  
+.intro-sub { color: var(--muted); max-width: 420px; margin: 0 0 22px; font-size: 0.95rem; line-height: 1.5; }  
+  
+button, input, select, textarea {  
+ border-radius: 8px; border: 1px solid \#475569; padding: 9px 14px;  
+ background: var(--bg); color: var(--text); font-size: 14px;  
+}  
+button { background: var(--accent); color: \#0f172a; font-weight: 600; border: none; cursor: pointer; transition: filter 0.15s; }  
+button:hover:not(:disabled) { filter: brightness(1.08); }  
+button.secondary { background: \#334155; color: var(--text); }  
+button.gold { background: var(--gold); color: \#0f172a; }  
+button.danger { background: var(--danger); color: \#fff; }  
+button.success { background: var(--ok); color: \#052e16; }  
+button:disabled { opacity: 0.5; cursor: not-allowed; }  
+  
+.layout { display: flex; min-height: 100vh; }  
+.sidebar {  
+ width: var(--sidebar-w); background: var(--bg-deep); border-right: 1px solid var(--border);  
+ display: flex; flex-direction: column; padding: 16px 12px; gap: 6px;  
+ position: fixed; top: 0; left: 0; bottom: 0; z-index: 100;  
+ transition: transform 0.25s ease;  
+}  
+.sidebar.collapsed { transform: translateX(-100%); }  
+.sidebar-brand {  
+ display: flex; align-items: center; justify-content: space-between;  
+ padding: 6px 8px 14px; border-bottom: 1px solid var(--border); margin-bottom: 6px;  
+}  
+.sidebar-brand strong { color: var(--gold); font-size: 1.05rem; }  
+.nav-item {  
+ display: flex; align-items: center; gap: 10px; width: 100%;  
+ background: transparent; color: var(--text); border: 1px solid transparent;  
+ padding: 11px 12px; border-radius: 8px; text-align: left; font-weight: 500;  
+}  
+.nav-item:hover { background: \#1e293b; }  
+.nav-item.active { background: \#1e293b; border-color: var(--accent); color: var(--accent); font-weight: 600; }  
+.sidebar-footer { margin-top: auto; padding-top: 12px; border-top: 1px solid var(--border); display: grid; gap: 8px; }  
+  
+.backdrop { display: none; position: fixed; inset: 0; background: rgba(2, 6, 23, 0.65); z-index: 90; }  
+.backdrop.show { display: block; }  
+  
+.main-wrap {  
+ flex: 1; margin-left: var(--sidebar-w); display: flex; flex-direction: column;  
+ transition: margin-left 0.25s ease; min-width: 0;  
+}  
+.main-wrap.expanded { margin-left: 0; }  
+  
+.topbar {  
+ position: sticky; top: 0; z-index: 50;  
+ display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;  
+ padding: 12px 18px; background: rgba(15, 23, 42, 0.92); backdrop-filter: blur(8px);  
+ border-bottom: 1px solid var(--border);  
+}  
+.row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }  
+.badge { padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; background: \#334155; color: var(--text); }  
+.badge.admin { background: var(--ok); color: \#052e16; }  
+.badge.gold { background: rgba(251, 191, 36, 0.16); color: var(--gold); border: 1px solid rgba(251, 191, 36, 0.4); }  
+  
+.content { padding: 20px; max-width: 980px; width: 100%; margin: 0 auto; display: grid; gap: 16px; }  
+.view { display: none; gap: 16px; }  
+.view.active { display: grid; }  
+  
+.card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 18px; }  
+.card h2, .card h3 { margin-top: 0; }  
+.muted { color: var(--muted); font-size: 13px; }  
+  
+.admin-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }  
+.stat-pill { background: var(--bg-deep); border: 1px solid var(--border); border-radius: 10px; padding: 10px 14px; display: flex; justify-content: space-between; align-items: center; }  
+  
+.ad-slot {  
+ display: none; background: \#0f172a; border: 1px dashed \#475569; border-radius: 10px;  
+ padding: 12px 16px; color: var(--muted); font-size: 13px;  
+ align-items: center; justify-content: space-between; gap: 12px;  
+}  
+.ad-slot.visible { display: flex; }  
+.ad-slot.format-compact { padding: 8px 12px; font-size: 12px; }  
+.ad-slot.format-notice { background: transparent; border-style: solid; border-color: var(--border); }  
+  
+.chat-box {  
+ height: 320px; overflow-y: auto; background: var(--bg-deep); border: 1px solid var(--border);  
+ border-radius: 8px; padding: 12px; display: flex; flex-direction: column; gap: 10px; margin: 12px 0;  
+}  
+.msg { padding: 10px 13px; border-radius: 10px; max-width: 86%; font-size: 14px; line-height: 1.5; white-space: pre-wrap; }  
+.msg.user { align-self: flex-end; background: \#1d4ed8; color: \#f8fafc; }  
+.msg.bot { align-self: flex-start; background: \#1e293b; border: 1px solid var(--border); }  
+.msg-header { font-weight: 700; color: var(--gold); margin-bottom: 4px; font-size: 13px; }  
+.msg-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }  
+.chip-btn {  
+ padding: 5px 10px; border-radius: 999px; font-size: 12px; font-weight: 500;  
+ background: rgba(56, 189, 248, 0.14); color: var(--accent); border: 1px solid rgba(56, 189, 248, 0.4);  
+ cursor: pointer;  
+}  
+.chip-btn:hover { background: rgba(56, 189, 248, 0.25); }  
+  
+canvas { width: 100%; max-width: 420px; height: 220px; background: var(--bg-deep); border: 2px solid var(--accent); border-radius: 8px; display: block; margin-top: 12px; }  
+  
+\#toast {  
+ position: fixed; bottom: 20px; right: 20px; z-index: 9999;  
+ background: var(--card); border: 1px solid var(--accent); color: var(--text);  
+ padding: 10px 16px; border-radius: 10px; font-size: 13px; font-weight: 600;  
+ opacity: 0; pointer-events: none; transition: opacity 0.25s ease;  
+}  
+\#toast.show { opacity: 1; }  
+  
+@media (max-width: 820px) {  
+ .main-wrap { margin-left: 0; }  
+ .sidebar { transform: translateX(-100%); }  
+ .sidebar.open { transform: translateX(0); }  
+}  
+\</style\>  
+\</head\>  
+\<body\>  
+\<div id="introScreen"\>  
+ \<div class="intro-lamp" id="introLamp" title="Click to enter"\>&\#x1FA94;\</div\>  
+ \<h1 class="intro-title"\>Aladdin AI v2 Master\</h1\>  
+ \<p class="intro-sub"\>Standalone edition with a dedicated dynamic conversational response engine, context memory, quick-reply chips, fixed sidebar navigation, PWA install support, and a dedicated Admin Portal for zero-reload unlimited quota and local Ad Management.\</p\>  
+ \<div class="row"\>  
+ \<button id="enterAppBtn" class="gold" type="button"\>Enter Aladdin AI\</button\>  
+ \</div\>  
+\</div\>  
+  
+\<div class="backdrop" id="backdrop"\>\</div\>  
+  
+\<div class="layout"\>  
+ \<aside class="sidebar" id="sidebar"\>  
+ \<div class="sidebar-brand"\>  
+ \<strong\>Aladdin AI v2\</strong\>  
+ \<button id="closeSidebarBtn" class="secondary" type="button" style="padding:4px 8px;"\>\&times;\</button\>  
+ \</div\>  
+ \<button class="nav-item active" data-view="chat" type="button"\>Chat \&amp; NLP\</button\>  
+ \<button class="nav-item" data-view="media" type="button"\>Media Studio\</button\>  
+ \<button class="nav-item" data-view="emulator" type="button"\>Mini-Emulator\</button\>  
+ \<button class="nav-item" data-view="admin" type="button"\>Admin Portal\</button\>  
+ \<button class="nav-item" data-view="settings" type="button"\>Settings \&amp; PWA\</button\>  
+  
+ \<div class="sidebar-footer"\>  
+ \<span id="sidebarRoleBadge" class="badge"\>User Mode\</span\>  
+ \<button id="installPwaBtn" type="button"\>Install PWA\</button\>  
+ \</div\>  
+ \</aside\>  
+  
+ \<div class="main-wrap" id="mainWrap"\>  
+ \<header class="topbar"\>  
+ \<div class="row"\>  
+ \<button id="toggleSidebarBtn" class="secondary" type="button" aria-label="Toggle sidebar"\>&\#9776; Menu\</button\>  
+ \<strong id="pageTitle"\>Chat \&amp; NLP\</strong\>  
+ \</div\>  
+ \<div class="row"\>  
+ \<span id="roleBadge" class="badge"\>User Mode\</span\>  
+ \<span id="pwaStatusBadge" class="badge gold"\>PWA Ready\</span\>  
+ \</div\>  
+ \</header\>  
+  
+ \<main class="content"\>  
+ \<section class="view active" id="view-chat"\>  
+ \<div class="card"\>  
+ \<div class="row" style="justify-content:space-between;"\>  
+ \<h3 style="margin:0;"\>Multilingual Assistant\</h3\>  
+ \<div class="row"\>  
+ \<select id="langSelect" aria-label="Language"\>  
+ \<option value="auto"\>Auto Detect\</option\>  
+ \<option value="en"\>English\</option\>  
+ \<option value="hi"\>Hindi\</option\>  
+ \<option value="ur"\>Urdu\</option\>  
+ \<option value="es"\>Spanish\</option\>  
+ \<option value="ar"\>Arabic\</option\>  
+ \</select\>  
+ \<button id="clearChatBtn" class="secondary" type="button" style="padding:7px 10px; font-size:12px;"\>Clear\</button\>  
+ \</div\>  
+ \</div\>  
+ \<div id="chatBox" class="chat-box"\>  
+ \<div class="msg bot"\>  
+ \<div class="msg-header"\>Aladdin\</div\>  
+ \<div\>Welcome to Aladdin AI v2\! Ask me anything and I will give you a direct answer immediately, followed by helpful quick-reply chips.\</div\>  
+ \</div\>  
+ \</div\>  
+ \<div class="row"\>  
+ \<input id="chatInput" type="text" placeholder="Ask Aladdin anything..." style="flex:1;" /\>  
+ \<button id="sendChatBtn" type="button"\>Send\</button\>  
+ \</div\>  
+ \</div\>  
+ \</section\>  
+  
+ \<section class="view" id="view-media"\>  
+ \<div class="card"\>  
+ \<h3\>Media Generation Studio\</h3\>  
+ \<p id="quotaStatus" class="muted"\>Daily Quota: Loading...\</p\>  
+ \<div class="row" style="margin-bottom:12px;"\>  
+ \<input id="mediaPrompt" type="text" placeholder="Describe an image or video..." style="flex:1;" /\>  
+ \</div\>  
+ \<div class="row"\>  
+ \<button id="genImageBtn" type="button"\>Generate Image\</button\>  
+ \<button id="genVideoBtn" class="gold" type="button"\>Generate Video\</button\>  
+ \</div\>  
+ \<p id="mediaOutput" class="muted" style="margin-top:12px;"\>\</p\>  
+ \</div\>  
+ \</section\>  
+  
+ \<section class="view" id="view-emulator"\>  
+ \<div class="card"\>  
+ \<h3\>Android Mini-Runner Emulator\</h3\>  
+ \<div class="row"\>  
+ \<button id="startGameBtn" type="button"\>Start / Restart\</button\>  
+ \<button id="jumpBtn" class="secondary" type="button"\>Jump (Space)\</button\>  
+ \<span id="scoreText" class="badge"\>Score: 0\</span\>  
+ \</div\>  
+ \<canvas id="emuCanvas" width="420" height="220"\>\</canvas\>  
+ \<p class="muted"\>Tap Jump or press Spacebar to leap over obstacles.\</p\>  
+ \</div\>  
+ \</section\>  
+  
+ \<section class="view" id="view-admin"\>  
+ \<div class="card"\>  
+ \<div class="row" style="justify-content:space-between; margin-bottom:8px;"\>  
+ \<h3 style="margin:0;"\>Admin Portal — Gate (Zero Reload)\</h3\>  
+ \<span id="adminGateBadge" class="badge"\>Locked\</span\>  
+ \</div\>  
+ \<p class="muted"\>Enter the Admin PIN to unlock dedicated unlimited quota controls and the local Ad Management dashboard instantaneously without reloading the page.\</p\>  
+ \<div class="row"\>  
+ \<input id="pinInput" type="password" inputmode="numeric" placeholder="Enter Admin PIN" /\>  
+ \<button id="unlockAdminBtn" class="success" type="button"\>Unlock Admin Portal\</button\>  
+ \<button id="lockAdminBtn" class="danger" type="button" style="display:none;"\>Lock Admin Portal\</button\>  
+ \</div\>  
+ \<p id="adminFeedback" class="muted" style="margin-top:10px;"\>\</p\>  
+ \</div\>  
+  
+ \<div class="admin-grid"\>  
+ \<div class="card" id="quotaManagementCard" style="display:none;"\>  
+ \<h3\>Unlimited Quota Control\</h3\>  
+ \<p class="muted"\>Control daily generation limits and monitor usage live without page reloads.\</p\>  
+ \<div class="row" style="margin-bottom:12px;"\>  
+ \<label class="row" style="gap:8px; cursor:pointer;"\>  
+ \<input id="unlimitedQuotaToggle" type="checkbox" checked /\>  
+ \<span\>Enforce Unlimited Quotas\</span\>  
+ \</label\>  
+ \</div\>  
+ \<div style="display:grid; gap:8px; margin-bottom:12px;"\>  
+ \<div class="stat-pill"\>  
+ \<span class="muted"\>Images Used Today\</span\>  
+ \<strong id="adminImageUsage"\>0\</strong\>  
+ \</div\>  
+ \<div class="stat-pill"\>  
+ \<span class="muted"\>Videos Used Today\</span\>  
+ \<strong id="adminVideoUsage"\>0\</strong\>  
+ \</div\>  
+ \</div\>  
+ \<div class="row"\>  
+ \<button id="resetQuotaBtn" class="secondary" type="button"\>Reset Today's Usage\</button\>  
+ \</div\>  
+ \<p id="quotaAdminStatus" class="muted" style="margin-top:10px;"\>\</p\>  
+ \</div\>  
+  
+ \<div class="card" id="adManagementCard" style="display:none;"\>  
+ \<h3\>Ad Control Dashboard\</h3\>  
+ \<p class="muted"\>Manage safe, local ad placeholder slots with zero external ad network scripts. Ads remain hidden during Chat \&amp; NLP.\</p\>  
+ \<div class="row" style="margin-bottom:10px;"\>  
+ \<label class="row" style="gap:8px; cursor:pointer;"\>  
+ \<input id="adsEnabledToggle" type="checkbox" /\>  
+ \<span\>Enable Local Ad Placeholders (non-chat views)\</span\>  
+ \</label\>  
+ \</div\>  
+ \<div class="row" style="margin-bottom:10px;"\>  
+ \<input id="adSlotLabelInput" type="text" placeholder="Placeholder label text..." style="flex:1;" /\>  
+ \<select id="adFormatSelect" aria-label="Ad Format"\>  
+ \<option value="banner"\>Banner\</option\>  
+ \<option value="compact"\>Compact Card\</option\>  
+ \<option value="notice"\>Text Notice\</option\>  
+ \</select\>  
+ \</div\>  
+ \<div class="row"\>  
+ \<button id="saveAdSettingsBtn" class="success" type="button"\>Save Ad Settings\</button\>  
+ \<button id="resetAdSettingsBtn" class="secondary" type="button"\>Reset Defaults\</button\>  
+ \</div\>  
+ \<p id="adAdminStatus" class="muted" style="margin-top:10px;"\>\</p\>  
+ \</div\>  
+ \</div\>  
+ \</section\>  
+  
+ \<section class="view" id="view-settings"\>  
+ \<div class="card"\>  
+ \<h3\>PWA \&amp; Intro Controls\</h3\>  
+ \<p class="muted"\>Install Aladdin AI as an offline-ready Progressive Web App or replay the intro screen.\</p\>  
+ \<div class="row" style="margin-bottom:10px;"\>  
+ \<button id="installPwaBtn2" type="button"\>Install PWA\</button\>  
+ \<button id="showIntroBtn" class="secondary" type="button"\>Replay Intro\</button\>  
+ \</div\>  
+ \</div\>  
+ \</section\>  
+  
+ \<div id="adSlotBanner" class="ad-slot" aria-label="Local ad placeholder"\>  
+ \<div\>  
+ \<strong style="color:var(--gold);"\>Local Ad Placeholder\</strong\>  
+ \<span id="adSlotLabelText" style="margin-left:8px;"\>Safe local sponsor slot (no external scripts)\</span\>  
+ \</div\>  
+ \<span class="badge"\>Local\</span\>  
+ \</div\>  
+ \</main\>  
+ \</div\>  
+\</div\>  
+  
+\<div id="toast"\>\</div\>  
+  
+\<script id="localAdPlaceholderScript"\>  
+window.ALADDIN\_LOCAL\_ADS = { mode: "local-placeholder", externalNetworkLoaded: false, hiddenInViews: \["chat"\] };  
+\</script\>  
+  
+\<script\>  
+(function () {  
+ "use strict";  
+  
+ const ADMIN\_PIN = "3238";  
+ const STORAGE\_KEY = "aladdin\_ai\_v2\_state";  
+ const DAILY\_LIMITS = { images: 10, videos: 3 };  
+ const DEFAULT\_ADS = { enabled: true, label: "Safe local sponsor slot (no external scripts)", format: "banner" };  
+ const todayKey = new Date().toISOString().slice(0, 10);  
+  
+ let isAdmin = false;  
+ let currentView = "chat";  
+ let deferredPrompt = null;  
+  
+ const $ = (id) =\> document.getElementById(id);  
+  
+ function showToast(msg) {  
+ const el = $("toast");  
+ el.textContent = msg;  
+ el.classList.add("show");  
+ clearTimeout(el.\_t);  
+ el.\_t = setTimeout(() =\> el.classList.remove("show"), 2600);  
+ }  
+  
+ function loadState() {  
+ try {  
+ const parsed = JSON.parse(localStorage.getItem(STORAGE\_KEY) || "{}");  
+ if (parsed.date === todayKey) {  
+ parsed.ads = Object.assign({}, DEFAULT\_ADS, parsed.ads || {});  
+ if (typeof parsed.unlimitedQuota \!== "boolean") parsed.unlimitedQuota = true;  
+ return parsed;  
+ }  
+ } catch (e) {}  
+ return { date: todayKey, images: 0, videos: 0, admin: false, unlimitedQuota: true, persona: "Aladdin", ads: Object.assign({}, DEFAULT\_ADS) };  
+ }  
+  
+ function saveState(nextState) {  
+ try { localStorage.setItem(STORAGE\_KEY, JSON.stringify(nextState)); } catch (e) {}  
+ }  
+  
+ let state = loadState();  
+ isAdmin = Boolean(state.admin);  
+  
+ $("enterAppBtn").addEventListener("click", () =\> $("introScreen").classList.add("hidden"));  
+ $("introLamp").addEventListener("click", () =\> $("introScreen").classList.add("hidden"));  
+ $("showIntroBtn").addEventListener("click", () =\> $("introScreen").classList.remove("hidden"));  
+  
+ const sidebar = $("sidebar");  
+ const mainWrap = $("mainWrap");  
+ const backdrop = $("backdrop");  
+  
+ function isMobile() { return window.innerWidth \<= 820; }  
+ function openSidebar() {  
+ if (isMobile()) { sidebar.classList.add("open"); backdrop.classList.add("show"); }  
+ else { sidebar.classList.remove("collapsed"); mainWrap.classList.remove("expanded"); }  
+ }  
+ function closeSidebar() {  
+ if (isMobile()) { sidebar.classList.remove("open"); backdrop.classList.remove("show"); }  
+ else { sidebar.classList.add("collapsed"); mainWrap.classList.add("expanded"); }  
+ }  
+  
+ $("toggleSidebarBtn").addEventListener("click", () =\> {  
+ if (isMobile()) sidebar.classList.contains("open") ? closeSidebar() : openSidebar();  
+ else sidebar.classList.contains("collapsed") ? openSidebar() : closeSidebar();  
+ });  
+ $("closeSidebarBtn").addEventListener("click", closeSidebar);  
+ backdrop.addEventListener("click", closeSidebar);  
+ document.addEventListener("keydown", (e) =\> { if (e.key === "Escape") closeSidebar(); });  
+  
+ function hasUnlimitedQuota() {  
+ return isAdmin && state.unlimitedQuota \!== false;  
+ }  
+  
+ function renderAds() {  
+ const slot = $("adSlotBanner");  
+ const ads = state.ads || DEFAULT\_ADS;  
+ $("adSlotLabelText").textContent = ads.label || DEFAULT\_ADS.label;  
+ slot.classList.remove("visible", "format-compact", "format-notice");  
+ if (ads.format === "compact") slot.classList.add("format-compact");  
+ if (ads.format === "notice") slot.classList.add("format-notice");  
+ if (ads.enabled && currentView \!== "chat") slot.classList.add("visible");  
+ const adminStatus = $("adAdminStatus");  
+ if (adminStatus) adminStatus.textContent = "Status: " + (ads.enabled ? "Enabled on non-chat views" : "Disabled") + " • Hidden in Chat & NLP • Format: " + ads.format;  
+ }  
+  
+ function syncAdDashboardInputs() {  
+ const ads = state.ads || DEFAULT\_ADS;  
+ $("adsEnabledToggle").checked = Boolean(ads.enabled);  
+ $("adSlotLabelInput").value = ads.label || DEFAULT\_ADS.label;  
+ $("adFormatSelect").value = ads.format || "banner";  
+ }  
+  
+ $("saveAdSettingsBtn").addEventListener("click", () =\> {  
+ state.ads = { enabled: $("adsEnabledToggle").checked, label: $("adSlotLabelInput").value.trim() || DEFAULT\_ADS.label, format: $("adFormatSelect").value || "banner" };  
+ saveState(state); renderAds(); showToast("Ad settings applied live");  
+ });  
+ $("resetAdSettingsBtn").addEventListener("click", () =\> {  
+ state.ads = Object.assign({}, DEFAULT\_ADS);  
+ saveState(state); syncAdDashboardInputs(); renderAds(); showToast("Ad settings reset to defaults");  
+ });  
+  
+ $("unlimitedQuotaToggle").addEventListener("change", () =\> {  
+ state.unlimitedQuota = $("unlimitedQuotaToggle").checked;  
+ saveState(state);  
+ renderRoleUI();  
+ showToast(state.unlimitedQuota ? "Unlimited quota enabled" : "Standard quota limits enforced");  
+ });  
+  
+ $("resetQuotaBtn").addEventListener("click", () =\> {  
+ state.images = 0;  
+ state.videos = 0;  
+ saveState(state);  
+ renderRoleUI();  
+ showToast("Today's usage counters reset");  
+ });  
+  
+ const viewTitles = { chat: "Chat & NLP", media: "Media Studio", emulator: "Mini-Emulator", admin: "Admin Portal", settings: "Settings & PWA" };  
+ function switchView(viewName) {  
+ currentView = viewName;  
+ document.querySelectorAll(".view").forEach((v) =\> v.classList.remove("active"));  
+ document.querySelectorAll(".nav-item").forEach((btn) =\> btn.classList.toggle("active", btn.dataset.view === viewName));  
+ const target = $("view-" + viewName);  
+ if (target) target.classList.add("active");  
+ $("pageTitle").textContent = viewTitles\[viewName\] || "Aladdin AI v2";  
+ renderAds();  
+ if (isMobile()) closeSidebar();  
+ }  
+ document.querySelectorAll(".nav-item").forEach((btn) =\> btn.addEventListener("click", () =\> switchView(btn.dataset.view)));  
+  
+ function renderRoleUI() {  
+ const label = isAdmin ? "Admin Mode" : "User Mode";  
+ \["roleBadge", "sidebarRoleBadge"\].forEach((id) =\> {  
+ const el = $(id); el.textContent = label; el.classList.toggle("admin", isAdmin);  
+ });  
+ $("adminGateBadge").textContent = isAdmin ? "Unlocked" : "Locked";  
+ $("adminGateBadge").classList.toggle("admin", isAdmin);  
+ $("lockAdminBtn").style.display = isAdmin ? "inline-flex" : "none";  
+ $("unlockAdminBtn").style.display = isAdmin ? "none" : "inline-flex";  
+ $("pinInput").style.display = isAdmin ? "none" : "inline-flex";  
+ $("quotaManagementCard").style.display = isAdmin ? "block" : "none";  
+ $("adManagementCard").style.display = isAdmin ? "block" : "none";  
+  
+ $("unlimitedQuotaToggle").checked = state.unlimitedQuota \!== false;  
+ $("adminImageUsage").textContent = state.images + (hasUnlimitedQuota() ? " / Unlimited" : " / " + DAILY\_LIMITS.images);  
+ $("adminVideoUsage").textContent = state.videos + (hasUnlimitedQuota() ? " / Unlimited" : " / " + DAILY\_LIMITS.videos);  
+ $("quotaAdminStatus").textContent = hasUnlimitedQuota()  
+ ? "Unlimited quotas active (zero reload)."  
+ : "Standard daily limits active.";  
+  
+ $("quotaStatus").textContent = hasUnlimitedQuota()  
+ ? "Daily Quota: UNLIMITED (Admin Portal active)"  
+ : "Daily Quota Remaining — Images: " + Math.max(0, DAILY\_LIMITS.images - state.images) + "/" + DAILY\_LIMITS.images + " • Videos: " + Math.max(0, DAILY\_LIMITS.videos - state.videos) + "/" + DAILY\_LIMITS.videos;  
+ syncAdDashboardInputs(); renderAds();  
+ }  
+  
+ function unlockAdmin() {  
+ if ($("pinInput").value.trim() === ADMIN\_PIN) {  
+ isAdmin = true; state.admin = true; saveState(state); $("pinInput").value = "";  
+ $("adminFeedback").textContent = "Admin Portal unlocked without reload.";  
+ renderRoleUI(); showToast("Admin Portal unlocked");  
+ } else {  
+ $("adminFeedback").textContent = "Incorrect PIN. Please try again."; showToast("Incorrect Admin PIN");  
+ }  
+ }  
+ function lockAdmin() {  
+ isAdmin = false; state.admin = false; saveState(state);  
+ $("adminFeedback").textContent = "Admin Portal locked. Standard daily quotas restored.";  
+ renderRoleUI(); showToast("Admin Portal locked");  
+ }  
+ $("unlockAdminBtn").addEventListener("click", unlockAdmin);  
+ $("pinInput").addEventListener("keydown", (e) =\> { if (e.key === "Enter") unlockAdmin(); });  
+ $("lockAdminBtn").addEventListener("click", lockAdmin);  
+  
+ const manifest = { name: "Aladdin AI v2 Master", short\_name: "Aladdin AI", start\_url: ".", display: "standalone", background\_color: "\#0f172a", theme\_color: "\#0f172a" };  
+ const manifestLink = document.createElement("link");  
+ manifestLink.rel = "manifest";  
+ manifestLink.href = "data:application/manifest+json," + encodeURIComponent(JSON.stringify(manifest));  
+ document.head.appendChild(manifestLink);  
+  
+ window.addEventListener("beforeinstallprompt", (e) =\> { e.preventDefault(); deferredPrompt = e; $("pwaStatusBadge").textContent = "Install Available"; });  
+ window.addEventListener("appinstalled", () =\> { deferredPrompt = null; $("pwaStatusBadge").textContent = "Installed"; showToast("Aladdin AI installed as PWA"); });  
+  
+ async function triggerPwaInstall() {  
+ if (\!deferredPrompt) { showToast("Use your browser menu → Add to Home Screen / Install app"); return; }  
+ deferredPrompt.prompt();  
+ const choice = await deferredPrompt.userChoice;  
+ if (choice && choice.outcome === "accepted") showToast("Installing Aladdin AI...");  
+ deferredPrompt = null;  
+ }  
+ $("installPwaBtn").addEventListener("click", triggerPwaInstall);  
+ $("installPwaBtn2").addEventListener("click", triggerPwaInstall);  
+  
+ // Dedicated Dynamic Conversational Response Engine (Direct-Answer First, Anti-Loop)  
+ const AladdinResponseEngine = {  
+ history: \[\],  
+ lastTopic: null,  
+ lastSubject: null,  
+ lastAnswer: null,  
+ lastMathValue: null,  
+ maxHistory: 16,  
+  
+ knowledgeBase: \[  
+ {  
+ keys: \["black hole", "black holes"\],  
+ title: "Black Holes",  
+ summary: "A black hole is a region in space where gravity is so intense that nothing—not even light—can escape once it crosses the boundary called the event horizon.",  
+ breakdown: "Key parts of a black hole:  
+1\. Singularity: The ultra-dense core where matter is crushed.  
+2\. Event Horizon: The point of no return around the core.  
+3\. Accretion Disk: Superheated gas and dust spiraling inward, which glows brightly in X-rays.",  
+ steps: "How a stellar black hole forms:  
+1\. A massive star runs out of nuclear fuel.  
+2\. Its core collapses inward under its own gravity.  
+3\. The outer layers explode as a supernova.  
+4\. The remaining dense core compresses past its Schwarzschild radius into a black hole.",  
+ example: "Example: Sagittarius A\* is the supermassive black hole at the center of our Milky Way galaxy, about 4 million times the mass of the Sun."  
+ },  
+ {  
+ keys: \["artificial intelligence", "what is ai", "machine learning"\],  
+ title: "Artificial Intelligence (AI)",  
+ summary: "Artificial intelligence is the field of building computer systems that can perform tasks normally requiring human intelligence—such as understanding language, recognizing patterns, making decisions, and solving problems.",  
+ breakdown: "Main types of AI:  
+1\. Narrow AI: Designed for a specific task (e.g., chat assistants, image recognition).  
+2\. Machine Learning: Systems that learn patterns from data instead of hard-coded rules.  
+3\. Generative AI: Models that create new text, images, code, or audio from prompts.",  
+ steps: "How AI systems typically work:  
+1\. Collect and clean training data.  
+2\. Train a model to find statistical patterns.  
+3\. Test accuracy on unseen examples.  
+4\. Deploy the model to answer prompts or make predictions.",  
+ example: "Example: Spam filters, voice assistants, and recommendation feeds are everyday examples of AI."  
+ },  
+ {  
+ keys: \["gravity", "gravitation"\],  
+ title: "Gravity",  
+ summary: "Gravity is the natural force that pulls objects with mass toward each other. On Earth, it keeps us grounded and makes objects fall downward; in space, it holds planets in orbit around the Sun.",  
+ breakdown: "Key facts about gravity:  
+1\. More mass = stronger gravitational pull.  
+2\. Closer distance = stronger pull.  
+3\. Einstein described gravity as the curving of spacetime by mass and energy.",  
+ steps: "How gravity shapes the universe:  
+1\. Pulls gas clouds together to ignite stars.  
+2\. Keeps planets orbiting stars and moons orbiting planets.  
+3\. Drives ocean tides on Earth via the Moon's pull.",  
+ example: "Example: Earth's gravity accelerates falling objects at about 9.8 m/s²."  
+ },  
+ {  
+ keys: \["solar system", "planets"\],  
+ title: "Solar System",  
+ summary: "Our Solar System consists of the Sun and everything bound to it by gravity—eight planets (Mercury, Venus, Earth, Mars, Jupiter, Saturn, Uranus, Neptune), dwarf planets, moons, asteroids, and comets.",  
+ breakdown: "Structure of the Solar System:  
+1\. Inner rocky planets: Mercury, Venus, Earth, Mars.  
+2\. Gas giants: Jupiter and Saturn.  
+3\. Ice giants: Uranus and Neptune.",  
+ steps: "Quick tour from the Sun outward:  
+1\. Start at the Sun (99.86% of the system's mass).  
+2\. Pass the 4 terrestrial planets and the asteroid belt.  
+3\. Pass the 4 giant planets out to the Kuiper Belt.",  
+ example: "Example: Earth orbits the Sun at an average distance of 150 million km (1 AU)."  
+ },  
+ {  
+ keys: \["photosynthesis"\],  
+ title: "Photosynthesis",  
+ summary: "Photosynthesis is the process plants, algae, and some bacteria use to convert sunlight, water, and carbon dioxide into glucose (energy) and oxygen.",  
+ breakdown: "Core equation:  
+Carbon Dioxide (CO₂) + Water (H₂O) + Sunlight → Glucose (C₆H₁₂O₆) + Oxygen (O₂).",  
+ steps: "Main stages:  
+1\. Chlorophyll in leaves absorbs sunlight.  
+2\. Water is split, releasing oxygen.  
+3\. Carbon dioxide is converted into sugars to fuel plant growth.",  
+ example: "Example: Trees absorb CO₂ and release the oxygen we breathe every day."  
+ }  
+ \],  
+  
+ reset() {  
+ this.history = \[\];  
+ this.lastTopic = null;  
+ this.lastSubject = null;  
+ this.lastAnswer = null;  
+ this.lastMathValue = null;  
+ },  
+  
+ safeEvalMath(expr) {  
+ const cleaned = expr.replace(/\[^0-9+-\*/().s\]/g, "").trim();  
+ if (\!cleaned || \!/d/.test(cleaned) || \!/\[+-\*/\]/.test(cleaned)) return null;  
+ try {  
+ const result = Function(""use strict"; return (" + cleaned + ");")();  
+ if (typeof result === "number" && isFinite(result)) return Math.round(result \* 100000) / 100000;  
+ } catch (e) {}  
+ return null;  
+ },  
+  
+ detectTopic(lower) {  
+ if (/ (code|html|css|js|javascript|python|bug|script|app|api|function|error) /.test(lower)) return "coding";  
+ if (/ (story|poem|write|draft|essay|email|idea|brainstorm) /.test(lower)) return "writing";  
+ if (/ (plan|schedule|todo|task|goal|project|roadmap) /.test(lower)) return "planning";  
+ if (/ (wish|lamp|genie|jinni|magic) /.test(lower)) return "magic";  
+ return null;  
+ },  
+  
+ findKnowledge(lower) {  
+ for (let i = 0; i \< this.knowledgeBase.length; i++) {  
+ const entry = this.knowledgeBase\[i\];  
+ if (entry.keys.some((k) =\> lower.includes(k))) return entry;  
+ }  
+ return null;  
+ },  
+  
+ extractSubject(text) {  
+ const cleaned = text  
+ .replace(/\[?.\!\]+$/g, "")  
+ .replace(/^(what is a|what is an|what is the|what is|what are|tell me about|explain|define|how does|how do|why is|why are|describe)s+/i, "")  
+ .trim();  
+ return cleaned || text.replace(/\[?.\!\]+$/g, "").trim();  
+ },  
+  
+ handleChipAction(lower) {  
+ const subject = this.lastSubject || this.lastTopic || "your topic";  
+ const kb = this.findKnowledge(subject.toLowerCase());  
+  
+ if (/^(break it down|break into 3 steps|turn this into steps|outline the steps|explain the steps)$/.test(lower)) {  
+ if (kb && kb.steps) {  
+ return { reply: kb.steps, suggestions: \["Summarize", "Give me an example", "New topic"\] };  
+ }  
+ if (this.lastMathValue \!== null && lower === "explain the steps") {  
+ return {  
+ reply: "Calculation steps:  
+1\. Parse the numbers and operators in your expression.  
+2\. Apply standard order of operations (parentheses, multiply/divide, add/subtract).  
+3\. Final result: " + this.lastMathValue + ".",  
+ suggestions: \["Double it", "New topic"\]  
+ };  
+ }  
+ return {  
+ reply: "Step-by-step breakdown for "" + subject + "":  
+1\. Core definition: Identify what " + subject + " is and why it matters.  
+2\. Key mechanism: Look at how it works or its main parts.  
+3\. Practical takeaway: Apply one clear next action or example.",  
+ suggestions: \["Give pros and cons", "Summarize", "New topic"\]  
+ };  
+ }  
+  
+ if (/^(summarize|summarize so far)$/.test(lower)) {  
+ const summaryText = kb  
+ ? kb.summary  
+ : (this.lastAnswer ? this.lastAnswer.split("  
+")\[0\] : ("We are focused on "" + subject + "". It is best approached by clarifying the core concept, weighing trade-offs, and taking one concrete step."));  
+ return { reply: "Summary: " + summaryText, suggestions: \["Give me an example", "Break it down", "New topic"\] };  
+ }  
+  
+ if (/^(give pros and cons)$/.test(lower)) {  
+ return {  
+ reply: "Pros and cons related to "" + subject + "":  
+• Pros: Builds clarity, helps make informed decisions, and gives you a strong foundation to explore deeper.  
+• Cons: Complex details may require verification or extra context depending on your exact use case.",  
+ suggestions: \["Turn this into steps", "Summarize", "New topic"\]  
+ };  
+ }  
+  
+ if (/^(suggest next steps|set priorities)$/.test(lower)) {  
+ return {  
+ reply: "Recommended next steps for "" + subject + "":  
+1\. Focus on the single biggest question you still have.  
+2\. Review one concrete example to confirm your understanding.  
+3\. Apply it or move on to a related topic.",  
+ suggestions: \["Give me an example", "Summarize", "New topic"\]  
+ };  
+ }  
+  
+ if (/^(brainstorm options)$/.test(lower)) {  
+ return {  
+ reply: "Here are 3 directions to explore for "" + subject + "":  
+1\. Quick Overview — a 2-sentence summary of the essentials.  
+2\. Deep Dive — how it works behind the scenes.  
+3\. Real-World Example — where you see it in everyday life.",  
+ suggestions: \["Summarize", "Give me an example", "Turn this into steps"\]  
+ };  
+ }  
+  
+ if (/^(give me an example)$/.test(lower)) {  
+ if (kb && kb.example) {  
+ return { reply: kb.example, suggestions: \["Break it down", "Summarize", "New topic"\] };  
+ }  
+ return {  
+ reply: "Example for "" + subject + "": Think of a small, everyday scenario where the core idea shows up directly, then scale it up once the basics click.",  
+ suggestions: \["Summarize", "Turn this into steps", "New topic"\]  
+ };  
+ }  
+  
+ if (/^(double it)$/.test(lower) && this.lastMathValue \!== null) {  
+ const doubled = Math.round(this.lastMathValue \* 2 \* 100000) / 100000;  
+ this.lastMathValue = doubled;  
+ return { reply: "Doubled = " + doubled + ".", suggestions: \["Double it", "Explain the steps", "New topic"\] };  
+ }  
+  
+ if (/^(new topic|switch topic)$/.test(lower)) {  
+ this.lastTopic = null;  
+ this.lastSubject = null;  
+ this.lastAnswer = null;  
+ this.lastMathValue = null;  
+ return { reply: "Ready for a fresh topic\! What would you like to ask or build next?", suggestions: \["What is a black hole?", "What is AI?", "Try: 128 \* 16"\] };  
+ }  
+  
+ return null;  
+ },  
+  
+ generate(rawInput, lang) {  
+ const text = rawInput.trim();  
+ const lower = text.toLowerCase();  
+ const resolvedLang = lang && lang \!== "auto" ? lang : "en";  
+  
+ this.history.push({ role: "user", text });  
+ if (this.history.length \> this.maxHistory) this.history.shift();  
+  
+ // 1. Handle suggestion chip clicks directly so they never loop  
+ const chipResult = this.handleChipAction(lower);  
+ if (chipResult) {  
+ this.lastAnswer = chipResult.reply;  
+ this.history.push({ role: "assistant", text: chipResult.reply });  
+ if (this.history.length \> this.maxHistory) this.history.shift();  
+ return chipResult;  
+ }  
+  
+ const topic = this.detectTopic(lower);  
+ if (topic) this.lastTopic = topic;  
+  
+ let reply = "";  
+ let suggestions = \[\];  
+  
+ // 2. Math calculation  
+ const mathVal = this.safeEvalMath(text);  
+ if (mathVal \!== null && /^\[ds+-\*/().\]+$/.test(text)) {  
+ this.lastMathValue = mathVal;  
+ this.lastSubject = text;  
+ reply = text + " = " + mathVal;  
+ suggestions = \["Double it", "Explain the steps", "New topic"\];  
+ } else if (/^(time|date|today|what time|what is the date)/i.test(lower)) {  
+ const now = new Date();  
+ reply = "Right now it is " + now.toLocaleString() + ".";  
+ suggestions = \["Help me plan today", "New topic"\];  
+ } else if (/^(hi|hello|hey|salam|assalam|namaste|hola|marhaba|goods\*(morning|afternoon|evening))/i.test(lower)) {  
+ const greetings = {  
+ hi: "नमस्ते\! मैं अलादीन हूँ। आज मैं आपकी क्या मदद कर सकता हूँ?",  
+ ur: "سلام\! میں علاؤالدین ہوں۔ آج میں آپ کی کیا مدد کر سکتا ہوں؟",  
+ es: "¡Hola\! Soy Aladdin. ¿En qué te gustaría trabajar hoy?",  
+ ar: "مرحباً\! أنا علاء الدين. كيف يمكنني مساعدتك اليوم؟",  
+ en: "Hello\! I am Aladdin, ready to help. Ask me any question and I will answer it directly."  
+ };  
+ reply = greetings\[resolvedLang\] || greetings.en;  
+ suggestions = \["What is a black hole?", "What is AI?", "Try: 128 \* 16"\];  
+ } else if (/who are you|what are you|your name/i.test(lower)) {  
+ reply = "I am Aladdin, running on a local dynamic response engine. I answer questions directly first, track conversation context, handle math, and offer follow-up chips afterward.";  
+ suggestions = \["What can you do?", "What is a black hole?", "New topic"\];  
+ } else if (/how are you/i.test(lower)) {  
+ reply = "I am running smoothly and ready to help\! What question or task can I tackle for you?";  
+ suggestions = \["What is AI?", "Quick math check"\];  
+ } else if (/help|what can you do/i.test(lower)) {  
+ reply = "I can answer common knowledge questions directly (try "what is black hole?"), solve math (try "25 \* 4"), check the current date/time, and break down topics into steps, summaries, or examples.";  
+ suggestions = \["What is a black hole?", "Try: 128 \* 16", "What is gravity?"\];  
+ } else if (/thank|thanks|shukriya|gracias|shukran/i.test(lower)) {  
+ reply = "You are very welcome\! Let me know if you want to explore anything else.";  
+ suggestions = \["Summarize", "New topic"\];  
+ } else if (/bye|goodbye|see you|exit/i.test(lower)) {  
+ reply = "Goodbye for now\! Whenever you are ready, send a message and we will pick right back up.";  
+ suggestions = \["Say hello again"\];  
+ } else {  
+ // 3. Built-in knowledge lookup (direct answer first\!)  
+ const kb = this.findKnowledge(lower);  
+ if (kb) {  
+ this.lastSubject = kb.title;  
+ reply = kb.summary;  
+ suggestions = \["Break it down", "Give me an example", "Turn this into steps"\];  
+ } else if (topic === "magic") {  
+ this.lastSubject = "creative project";  
+ reply = "The lamp is glowing\! You can start with a clear goal—whether it is writing, coding, or planning—and build one focused step at a time.";  
+ suggestions = \["Brainstorm options", "Turn this into steps", "New topic"\];  
+ } else if (topic === "coding") {  
+ this.lastSubject = this.extractSubject(text);  
+ reply = "Direct approach for "" + this.lastSubject + "": isolate the exact input/output, check the smallest failing line first, and test one fix at a time.";  
+ suggestions = \["Turn this into steps", "Give pros and cons", "Summarize"\];  
+ } else if (topic === "writing") {  
+ this.lastSubject = this.extractSubject(text);  
+ reply = "For "" + this.lastSubject + "", start with a strong 1-sentence hook, add 2–3 supporting points, and end with a clear takeaway or call to action.";  
+ suggestions = \["Turn this into steps", "Give me an example", "Summarize"\];  
+ } else if (topic === "planning") {  
+ this.lastSubject = this.extractSubject(text);  
+ reply = "To plan "" + this.lastSubject + "", define the target outcome, list the top 3 milestones, and assign a simple deadline to each.";  
+ suggestions = \["Turn this into steps", "Set priorities", "Summarize"\];  
+ } else {  
+ // 4. Direct, non-looping fallback for any other question or statement  
+ const subject = this.extractSubject(text);  
+ this.lastSubject = subject;  
+ reply = "Here is a direct overview of "" + subject + "": this topic is running in offline standalone mode without a live web connection, so I don't have a specific database entry for it yet. You can ask me to break down the general concept, list pros and cons, or try a built-in topic like black holes, AI, gravity, the solar system, or photosynthesis.";  
+ suggestions = \["Break it down", "Give pros and cons", "New topic"\];  
+ }  
+ }  
+  
+ this.lastAnswer = reply;  
+ this.history.push({ role: "assistant", text: reply });  
+ if (this.history.length \> this.maxHistory) this.history.shift();  
+  
+ return { reply, suggestions };  
+ }  
+ };  
+  
+ window.AladdinResponseEngine = AladdinResponseEngine;  
+  
+ function appendAladdinReply(box, replyText, suggestions) {  
+ const botMsg = document.createElement("div");  
+ botMsg.className = "msg bot";  
+ const header = document.createElement("div");  
+ header.className = "msg-header";  
+ header.textContent = "Aladdin";  
+ const body = document.createElement("div");  
+ body.textContent = replyText;  
+ botMsg.appendChild(header);  
+ botMsg.appendChild(body);  
+  
+ if (Array.isArray(suggestions) && suggestions.length \> 0) {  
+ const chipWrap = document.createElement("div");  
+ chipWrap.className = "msg-chips";  
+ suggestions.forEach((label) =\> {  
+ const chip = document.createElement("button");  
+ chip.type = "button";  
+ chip.className = "chip-btn";  
+ chip.textContent = label;  
+ chip.addEventListener("click", () =\> {  
+ $("chatInput").value = label;  
+ sendChat();  
+ });  
+ chipWrap.appendChild(chip);  
+ });  
+ botMsg.appendChild(chipWrap);  
+ }  
+  
+ box.appendChild(botMsg);  
+ box.scrollTop = box.scrollHeight;  
+ }  
+  
+ function sendChat() {  
+ const input = $("chatInput");  
+ const text = input.value.trim();  
+ if (\!text) return;  
+ const box = $("chatBox");  
+  
+ if (text.toLowerCase() === "/clear") {  
+ AladdinResponseEngine.reset();  
+ box.innerHTML = "";  
+ appendAladdinReply(box, "Conversation history cleared. What would you like to explore next?", \["What is a black hole?", "What is AI?"\]);  
+ input.value = "";  
+ input.focus();  
+ return;  
+ }  
+  
+ const userMsg = document.createElement("div");  
+ userMsg.className = "msg user";  
+ userMsg.textContent = text;  
+ box.appendChild(userMsg);  
+ input.value = "";  
+  
+ const lang = ($("langSelect") && $("langSelect").value) || "auto";  
+ const result = AladdinResponseEngine.generate(text, lang);  
+ appendAladdinReply(box, result.reply, result.suggestions);  
+ input.focus();  
+ }  
+  
+ $("sendChatBtn").addEventListener("click", sendChat);  
+ $("chatInput").addEventListener("keydown", (e) =\> { if (e.key === "Enter") sendChat(); });  
+ $("clearChatBtn").addEventListener("click", () =\> {  
+ AladdinResponseEngine.reset();  
+ $("chatBox").innerHTML = "";  
+ appendAladdinReply($("chatBox"), "Conversation cleared. Ready whenever you are\!", \["What is a black hole?", "Quick math check"\]);  
+ });  
+  
+ function handleMedia(type) {  
+ const limit = DAILY\_LIMITS\[type\];  
+ if (\!hasUnlimitedQuota() && state\[type\] \>= limit) { showToast("Daily limit reached. Unlock Admin Portal (PIN 3238)."); return; }  
+ state\[type\] += 1;  
+ saveState(state);  
+ const prompt = $("mediaPrompt").value.trim() || "Aladdin magic lamp";  
+ $("mediaOutput").textContent = "Queued " + type.slice(0, -1) + " generation for: \\"" + prompt + "\\"";  
+ renderRoleUI(); showToast("Generation queued");  
+ }  
+ $("genImageBtn").addEventListener("click", () =\> handleMedia("images"));  
+ $("genVideoBtn").addEventListener("click", () =\> handleMedia("videos"));  
+  
+ const canvas = $("emuCanvas");  
+ const ctx = canvas.getContext("2d");  
+ let gameTimer = null, playerY = 170, vy = 0, obsX = 420, score = 0;  
+ function jump() { if (playerY \>= 170) vy = -11; }  
+ function stepGame() {  
+ ctx.clearRect(0, 0, canvas.width, canvas.height);  
+ ctx.fillStyle = "\#334155"; ctx.fillRect(0, 200, canvas.width, 20);  
+ vy += 0.6; playerY = Math.min(170, playerY + vy);  
+ ctx.fillStyle = "\#fbbf24"; ctx.fillRect(50, playerY, 30, 30);  
+ obsX -= 5;  
+ if (obsX \< -24) { obsX = 420; score += 1; $("scoreText").textContent = "Score: " + score; }  
+ ctx.fillStyle = "\#38bdf8"; ctx.fillRect(obsX, 174, 24, 26);  
+ if (obsX \< 80 && obsX + 24 \> 50 && playerY + 30 \> 174) {  
+ clearInterval(gameTimer); gameTimer = null; showToast("Game Over • Score: " + score);  
+ }  
+ }  
+ $("startGameBtn").addEventListener("click", () =\> {  
+ if (gameTimer) clearInterval(gameTimer);  
+ playerY = 170; vy = 0; obsX = 420; score = 0; $("scoreText").textContent = "Score: 0";  
+ gameTimer = setInterval(stepGame, 24);  
+ });  
+ $("jumpBtn").addEventListener("click", jump);  
+ document.addEventListener("visibilitychange", () =\> { if (document.hidden && gameTimer) { clearInterval(gameTimer); gameTimer = null; } });  
+ document.addEventListener("keydown", (e) =\> { if (e.code === "Space" && $("view-emulator").classList.contains("active")) { e.preventDefault(); jump(); } });  
+  
+ renderRoleUI();  
+})();  
+\</script\>  
+\</body\>  
+\</html\>
