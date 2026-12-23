@@ -3,11 +3,12 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Aladdin AI v2 — Ultra-Lightweight Edition</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Aladdin AI v2 — Master Combined Edition</title>
   <style>
     :root {
       --bg: #0b0f1a;
+      --bg-2: #070a12;
       --card: #131a2a;
       --card-2: #0e1424;
       --border: #24304a;
@@ -17,671 +18,1230 @@
       --text: #e8eefc;
       --muted: #93a3c4;
       --ok: #22c55e;
+      --warn: #f59e0b;
       --danger: #ef4444;
+      --radius: 14px;
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
-    body { background: var(--bg); color: var(--text); min-height: 100vh; overflow-x: hidden; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, Inter, sans-serif; }
+    html, body { height: 100%; background: var(--bg); color: var(--text); overflow-x: hidden; }
     body.sidebar-open { overflow: hidden; }
-    /* ===== Ultra-Lightweight CSS-Only Atmospheric Intro (Zero Canvas / Zero Blur) ===== */
+    /* ===== Ultra-Lightweight Magic Lamp Intro ===== */
     #introScreen {
-      position: fixed;
-      inset: 0;
-      z-index: 200;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 24px;
-      text-align: center;
+      position: fixed; inset: 0; z-index: 200;
+      display: flex; align-items: center; justify-content: center; padding: 24px; text-align: center;
       background:
-        radial-gradient(ellipse 65% 50% at 50% 15%, rgba(245, 185, 66, 0.14), transparent 70%),
-        radial-gradient(ellipse 55% 45% at 15% 85%, rgba(99, 102, 241, 0.16), transparent 70%),
+        radial-gradient(ellipse 65% 50% at 50% 15%, rgba(245, 185, 66, 0.16), transparent 70%),
+        radial-gradient(ellipse 55% 45% at 15% 85%, rgba(99, 102, 241, 0.18), transparent 70%),
         radial-gradient(ellipse 55% 45% at 85% 85%, rgba(56, 189, 248, 0.14), transparent 70%),
         linear-gradient(180deg, #111b33 0%, #070b14 100%);
-      transition: opacity 0.25s ease, visibility 0.25s ease;
+      transition: opacity 0.28s ease, visibility 0.28s ease;
     }
-    #introScreen.hide {
-      opacity: 0;
-      visibility: hidden;
-      pointer-events: none;
-    }
+    #introScreen.hide { opacity: 0; visibility: hidden; pointer-events: none; }
     .intro-content {
-      position: relative;
-      width: 100%;
-      max-width: 420px;
-      padding: 36px 28px 32px;
-      border-radius: 24px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      background: linear-gradient(160deg, rgba(24, 34, 60, 0.92) 0%, rgba(12, 18, 34, 0.96) 100%);
-      border: 1px solid rgba(245, 185, 66, 0.28);
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+      width: 100%; max-width: 440px; padding: 36px 28px 32px; border-radius: 24px;
+      display: flex; flex-direction: column; align-items: center;
+      background: linear-gradient(160deg, rgba(24, 34, 60, 0.94) 0%, rgba(12, 18, 34, 0.97) 100%);
+      border: 1px solid rgba(245, 185, 66, 0.30);
+      box-shadow: 0 22px 54px rgba(0, 0, 0, 0.58);
     }
     .intro-pill {
-      display: inline-flex;
-      align-items: center;
-      padding: 5px 12px;
-      border-radius: 999px;
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      color: #fde68a;
-      background: rgba(245, 185, 66, 0.12);
-      border: 1px solid rgba(245, 185, 66, 0.3);
+      display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 999px;
+      font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
+      color: #fde68a; background: rgba(245, 185, 66, 0.12); border: 1px solid rgba(245, 185, 66, 0.3);
       margin-bottom: 14px;
     }
     .lamp-stage {
-      position: relative;
-      width: 220px;
-      height: 165px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      margin-bottom: 8px;
-      cursor: pointer;
+      position: relative; width: 210px; height: 155px;
+      display: flex; align-items: center; justify-content: center; margin-bottom: 8px; cursor: pointer;
     }
     .lamp-glow {
-      position: absolute;
-      width: 180px;
-      height: 180px;
-      border-radius: 50%;
-      background: radial-gradient(circle, rgba(245, 197, 66, 0.38) 0%, rgba(56, 189, 248, 0.14) 48%, transparent 72%);
+      position: absolute; width: 170px; height: 170px; border-radius: 50%;
+      background: radial-gradient(circle, rgba(245, 197, 66, 0.42) 0%, rgba(56, 189, 248, 0.15) 48%, transparent 72%);
       border: 1px solid rgba(245, 197, 66, 0.22);
-      pointer-events: none;
+      animation: pulseGlow 2.4s ease-in-out infinite;
     }
     .lamp-svg {
-      position: relative;
-      width: 168px;
-      height: 126px;
-      transition: transform 0.2s ease;
+      position: relative; width: 158px; height: 120px;
+      filter: drop-shadow(0 0 18px rgba(245, 185, 66, 0.65));
+      animation: floatLamp 2.6s ease-in-out infinite;
     }
-    .lamp-stage:hover .lamp-svg { transform: translateY(-4px); }
-    #introScreen h1 {
-      font-size: 30px;
-      letter-spacing: -0.02em;
-      color: #fde68a;
-      margin-bottom: 8px;
+    @keyframes pulseGlow { 0%, 100% { transform: scale(0.94); opacity: 0.72; } 50% { transform: scale(1.1); opacity: 1; } }
+    @keyframes floatLamp { 0%, 100% { transform: translateY(0) rotate(-1deg); } 50% { transform: translateY(-8px) rotate(1deg); } }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; }
     }
-    #introScreen p {
-      color: #c7d5f2;
-      margin-bottom: 24px;
-      font-size: 14.5px;
-      line-height: 1.5;
-      max-width: 310px;
-    }
+    #introScreen h1 { font-size: 30px; color: #fde68a; margin-bottom: 8px; letter-spacing: -0.02em; }
+    #introScreen p { color: #c7d5f2; margin-bottom: 24px; font-size: 14px; line-height: 1.5; max-width: 340px; }
     .btn-enter {
-      padding: 12px 28px;
-      border-radius: 12px;
-      border: 1px solid rgba(255, 232, 163, 0.45);
+      padding: 13px 30px; border-radius: 12px; border: 1px solid rgba(255, 232, 163, 0.45);
       background: linear-gradient(135deg, #f5b942 0%, #d98a16 100%);
-      color: #0b0f1a;
-      font-weight: 800;
-      font-size: 14.5px;
-      cursor: pointer;
-      box-shadow: 0 6px 18px rgba(245, 185, 66, 0.28);
+      color: #0b0f1a; font-weight: 800; font-size: 15px; cursor: pointer;
+      box-shadow: 0 6px 18px rgba(245, 185, 66, 0.3);
       transition: transform 0.15s ease, opacity 0.15s ease;
     }
     .btn-enter:hover { transform: translateY(-1px); opacity: 0.96; }
-    .btn-enter:active { transform: translateY(0) scale(0.98); }
-    @media (prefers-reduced-motion: reduce) {
-      *, *::before, *::after { transition: none !important; animation: none !important; }
+    /* ===== Buttons & Badges ===== */
+    .btn {
+      background: var(--accent); color: #111827; border: none; border-radius: 10px;
+      padding: 9px 15px; font-weight: 700; cursor: pointer; font-size: 13.5px;
+      transition: opacity .15s, transform .1s; display: inline-flex; align-items: center; gap: 6px;
     }
-    /* Buttons */
-    .btn { background: var(--accent); color: #111827; border: none; border-radius: 10px; padding: 10px 16px; font-weight: 700; cursor: pointer; font-size: 14px; }
     .btn:hover { opacity: 0.92; }
+    .btn:active { transform: scale(0.98); }
     .btn:disabled { opacity: 0.45; cursor: not-allowed; }
     .btn-secondary { background: #1e293b; color: var(--text); border: 1px solid var(--border); }
     .btn-ok { background: var(--ok); color: #052e16; }
+    .btn-warn { background: var(--warn); color: #111827; }
     .btn-danger { background: var(--danger); color: #fff; }
-    .btn-sm { padding: 7px 12px; font-size: 13px; border-radius: 8px; }
-    .btn-xs { padding: 5px 9px; font-size: 12px; border-radius: 7px; }
-    /* Top Bar */
-    header { display: flex; align-items: center; justify-content: space-between; padding: 12px 18px; background: #0f1524; border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 60; }
-    .header-left, .header-right { display: flex; align-items: center; gap: 12px; }
-    .menu-btn { background: #1e293b; color: var(--accent); border: 1px solid var(--border); border-radius: 8px; width: 38px; height: 38px; font-size: 20px; line-height: 1; cursor: pointer; display: flex; align-items: center; justify-content: center; }
-    .brand { font-weight: 800; font-size: 18px; color: var(--accent); }
-    .badge { padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; background: rgba(34,197,94,0.15); color: var(--ok); border: 1px solid rgba(34,197,94,0.35); }
-    .badge-warn { background: rgba(245,185,66,0.15); color: var(--accent); border: 1px solid rgba(245,185,66,0.4); }
-    /* Collapsible Sidebar Drawer */
-    #sidebarBackdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.62); z-index: 90; opacity: 0; visibility: hidden; transition: opacity 0.18s ease, visibility 0.18s ease; }
+    .btn-sky { background: var(--sky); color: #082f49; }
+    .btn-sm { padding: 7px 12px; font-size: 12.5px; border-radius: 8px; }
+    .btn-xs { padding: 4px 9px; font-size: 11.5px; border-radius: 6px; }
+    .badge {
+      display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px; border-radius: 999px;
+      font-size: 11.5px; font-weight: 700;
+      background: rgba(34, 197, 94, 0.14); color: var(--ok); border: 1px solid rgba(34, 197, 94, 0.35);
+    }
+    .badge-warn { background: rgba(245, 185, 66, 0.14); color: var(--accent); border-color: rgba(245, 185, 66, 0.4); }
+    .badge-danger { background: rgba(239, 68, 68, 0.16); color: #fca5a5; border-color: rgba(239, 68, 68, 0.4); }
+    .badge-sky { background: rgba(56, 189, 248, 0.15); color: var(--sky); border-color: rgba(56, 189, 248, 0.35); }
+    .badge-indigo { background: rgba(99, 102, 241, 0.18); color: #a5b4fc; border-color: rgba(99, 102, 241, 0.4); }
+    /* ===== Sticky Header ===== */
+    header {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 12px 18px; background: #0f1524; border-bottom: 1px solid var(--border);
+      position: sticky; top: 0; z-index: 60; gap: 10px; flex-wrap: wrap;
+    }
+    .header-left, .header-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .menu-btn {
+      background: #1e293b; color: var(--accent); border: 1px solid var(--border); border-radius: 8px;
+      width: 38px; height: 38px; font-size: 20px; cursor: pointer; display: flex; align-items: center; justify-content: center;
+    }
+    .brand { font-weight: 800; font-size: 17px; color: var(--accent); display: flex; align-items: center; gap: 6px; }
+    /* ===== Collapsible Sidebar Drawer ===== */
+    #sidebarBackdrop {
+      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.62); z-index: 90;
+      opacity: 0; visibility: hidden; transition: opacity .2s ease, visibility .2s ease;
+    }
     #sidebarBackdrop.open { opacity: 1; visibility: visible; }
-    #sidebar { position: fixed; top: 0; left: 0; bottom: 0; width: 280px; max-width: 85vw; height: 100dvh; background: #0f1524; border-right: 1px solid var(--border); z-index: 100; transform: translateX(-100%); transition: transform 0.2s ease; display: flex; flex-direction: column; padding: 16px; overflow-y: auto; }
+    #sidebar {
+      position: fixed; top: 0; left: 0; bottom: 0; width: 290px; max-width: 86vw;
+      height: 100vh; height: 100dvh; max-height: 100dvh;
+      background: #0f1524; border-right: 1px solid var(--border); z-index: 100;
+      transform: translateX(-100%); transition: transform .24s ease;
+      display: flex; flex-direction: column; padding: 16px;
+      overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
+      box-shadow: 12px 0 36px rgba(0, 0, 0, 0.52);
+    }
     #sidebar.open { transform: translateX(0); }
-    .sidebar-header { flex-shrink: 0; display: flex; align-items: center; justify-content: space-between; padding-bottom: 12px; margin-bottom: 12px; border-bottom: 1px solid var(--border); }
+    .sidebar-header {
+      flex-shrink: 0; display: flex; align-items: center; justify-content: space-between;
+      padding-bottom: 12px; margin-bottom: 12px; border-bottom: 1px solid var(--border);
+    }
     .sidebar-title { font-weight: 800; color: var(--accent); font-size: 16px; }
-    .sidebar-nav { flex: 1 1 auto; min-height: 0; overflow-y: auto; }
-    .nav-item { width: 100%; text-align: left; background: transparent; color: var(--text); border: 1px solid transparent; border-radius: 10px; padding: 11px 12px; font-size: 14px; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 10px; margin-bottom: 4px; }
-    .nav-item:hover { background: #182236; }
-    .nav-item.active { background: rgba(245,185,66,0.14); border-color: rgba(245,185,66,0.4); color: var(--accent); }
-    .sidebar-footer { flex-shrink: 0; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border); }
-    /* Main Workspace */
-    main { max-width: 1080px; margin: 0 auto; padding: 22px 18px; display: none; }
-    main.active { display: block; }
-    .panel { display: none; background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 20px; }
-    .panel.active { display: block; }
-    .panel h2 { font-size: 20px; margin-bottom: 6px; color: var(--accent); }
-    .muted { color: var(--muted); font-size: 13px; }
-    .controls-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; align-items: center; }
-    /* Chat */
-    .chat-box { height: 300px; overflow-y: auto; background: #090d16; border: 1px solid var(--border); border-radius: 10px; padding: 12px; margin-top: 12px; display: flex; flex-direction: column; gap: 8px; }
-    .msg { padding: 8px 12px; border-radius: 10px; max-width: 85%; font-size: 14px; line-height: 1.4; }
-    .msg.ai { background: #162036; align-self: flex-start; border: 1px solid var(--border); }
-    .msg.user { background: rgba(245,185,66,0.2); align-self: flex-end; border: 1px solid rgba(245,185,66,0.4); }
-    .chat-input-row { display: flex; gap: 8px; margin-top: 10px; }
-    .chat-input-row input, .admin-input, .admin-select { padding: 9px 12px; border-radius: 9px; border: 1px solid var(--border); background: #090d16; color: var(--text); font-size: 13px; }
-    .chat-input-row input { flex: 1; font-size: 14px; }
-    /* Media */
-    .media-box { margin-top: 14px; background: #070b14; border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
-    .media-box video { width: 100%; max-height: 320px; background: #050811; display: block; object-fit: cover; }
-    .media-placeholder { height: 220px; display: flex; align-items: center; justify-content: center; color: var(--muted); font-size: 14px; text-align: center; padding: 16px; }
-    /* Emulator */
-    .emulator-frame { margin: 14px auto 0; background: #090d16; border: 2px solid var(--border); border-radius: 14px; padding: 16px; }
-    .emulator-frame.mobile { max-width: 400px; }
-    .emulator-frame.desktop { max-width: 100%; }
-    /* Workers */
-    .jinn-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; padding: 12px; border: 1px solid var(--border); border-radius: 10px; margin-top: 10px; background: var(--card-2); }
-    .jinn-status { font-weight: 700; font-size: 12px; padding: 3px 8px; border-radius: 999px; }
-    .jinn-status.on { color: var(--ok); background: rgba(34,197,94,0.14); }
-    .jinn-status.off { color: var(--danger); background: rgba(239,68,68,0.14); }
-    /* Logs */
-    #activityLog, #adminLogView { max-height: 300px; overflow-y: auto; background: #090d16; border: 1px solid var(--border); border-radius: 10px; padding: 12px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; color: #cbd5e1; margin-top: 12px; }
-    .log-line { margin-bottom: 6px; padding-bottom: 6px; border-bottom: 1px solid rgba(36,48,74,0.5); }
-    .log-line:last-child { border-bottom: none; margin-bottom: 0; }
-    .log-tag { display: inline-block; padding: 1px 6px; border-radius: 4px; font-size: 10px; font-weight: 700; margin-right: 6px; text-transform: uppercase; }
-    .tag-admin { background: rgba(245,185,66,0.2); color: var(--accent); }
-    .tag-worker { background: rgba(56,189,248,0.2); color: var(--sky); }
-    .tag-chat { background: rgba(99,102,241,0.2); color: #a5b4fc; }
-    .tag-system { background: rgba(34,197,94,0.18); color: var(--ok); }
-    /* Admin Portal */
-    .admin-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-top: 14px; }
+    .nav-group-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin: 10px 6px 6px; font-weight: 700; }
+    .nav-item {
+      width: 100%; text-align: left; background: transparent; color: var(--text);
+      border: 1px solid transparent; border-radius: 10px; padding: 10px 12px; margin-bottom: 4px;
+      cursor: pointer; font-size: 14px; font-weight: 600; display: flex; align-items: center; gap: 10px;
+      transition: background .14s, border-color .14s;
+    }
+    .nav-item:hover { background: #1a2338; }
+    .nav-item.active { background: rgba(245, 185, 66, 0.14); border-color: rgba(245, 185, 66, 0.35); color: var(--accent); }
+    .sidebar-divider { border: 0; border-top: 1px solid var(--border); margin: 12px 0; }
+    /* ===== Main Workspace ===== */
+    main { max-width: 1120px; margin: 0 auto; padding: 20px 16px 48px; }
+    .view { display: none; }
+    .view.active { display: block; animation: fadeIn .18s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 18px; margin-bottom: 16px;
+    }
+    .card h2 { font-size: 18px; margin-bottom: 6px; display: flex; align-items: center; gap: 8px; }
+    .card h3 { font-size: 15.5px; margin-bottom: 6px; }
+    .muted { color: var(--muted); font-size: 13px; line-height: 1.45; }
+    .controls-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 12px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; margin-top: 14px; }
+    .stats-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; margin-top: 12px; }
     .stat-card { background: var(--card-2); border: 1px solid var(--border); border-radius: 12px; padding: 12px; }
-    .stat-label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
-    .stat-val { font-size: 22px; font-weight: 800; color: var(--accent); margin-top: 4px; }
-    .admin-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 16px; border-bottom: 1px solid var(--border); padding-bottom: 10px; }
-    .admin-tab { background: #1e293b; color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 7px 12px; font-size: 13px; font-weight: 600; cursor: pointer; }
-    .admin-tab.active { background: var(--accent); color: #111827; border-color: var(--accent); }
-    .admin-section { display: none; margin-top: 16px; }
-    .admin-section.active { display: block; }
-    .sub-card { background: var(--card-2); border: 1px solid var(--border); border-radius: 12px; padding: 14px; margin-top: 12px; }
-    .sub-card h3 { font-size: 15px; color: var(--text); margin-bottom: 6px; }
-    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-top: 10px; }
-    .field { display: flex; flex-direction: column; gap: 5px; }
-    .field label { font-size: 12px; color: var(--muted); font-weight: 600; }
-    .toggle-row { display: flex; align-items: center; justify-content: space-between; padding: 10px 12px; background: #090d16; border: 1px solid var(--border); border-radius: 9px; margin-top: 8px; }
-    .maintenance-banner { background: rgba(239,68,68,0.18); border: 1px solid rgba(239,68,68,0.5); color: #fca5a5; padding: 10px 14px; border-radius: 10px; margin-bottom: 14px; font-size: 13px; font-weight: 600; }
-    /* Modal */
-    .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.72); z-index: 250; display: none; align-items: center; justify-content: center; padding: 16px; }
+    .stat-label { font-size: 11.5px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; }
+    .stat-value { font-size: 20px; font-weight: 800; color: var(--accent); margin-top: 4px; }
+    /* ===== Intelligent Chat UI ===== */
+    .chat-shell { display: flex; flex-direction: column; gap: 12px; }
+    .chat-topbar {
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;
+      padding-bottom: 10px; border-bottom: 1px solid var(--border);
+    }
+    .chat-log {
+      min-height: 360px; max-height: 56vh; overflow-y: auto;
+      background: var(--bg-2); border: 1px solid var(--border); border-radius: 12px;
+      padding: 14px; display: flex; flex-direction: column; gap: 12px;
+    }
+    .msg { display: flex; flex-direction: column; max-width: 88%; gap: 4px; }
+    .msg.user { align-self: flex-end; align-items: flex-end; }
+    .msg.bot { align-self: flex-start; align-items: flex-start; }
+    .msg-bubble {
+      padding: 11px 14px; border-radius: 14px; font-size: 14px; line-height: 1.5;
+      white-space: pre-wrap; word-wrap: break-word;
+    }
+    .msg.user .msg-bubble {
+      background: linear-gradient(135deg, #4f46e5 0%, #3730a3 100%);
+      color: #fff; border-bottom-right-radius: 4px;
+    }
+    .msg.bot .msg-bubble {
+      background: #131c31; border: 1px solid var(--border); color: var(--text); border-bottom-left-radius: 4px;
+    }
+    .msg-meta {
+      display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+      font-size: 11px; color: var(--muted); padding: 0 4px;
+    }
+    .msg-actions { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
+    .chip-row { display: flex; gap: 6px; flex-wrap: wrap; }
+    .chip {
+      background: #17223a; border: 1px solid var(--border); color: #dbeafe;
+      padding: 6px 11px; border-radius: 999px; font-size: 12px; cursor: pointer;
+      transition: background .14s, border-color .14s;
+    }
+    .chip:hover { background: #223254; border-color: rgba(245, 185, 66, 0.45); }
+    .chat-composer { display: flex; gap: 8px; align-items: center; }
+    .chat-input {
+      flex: 1; background: var(--bg-2); border: 1px solid var(--border); border-radius: 10px;
+      padding: 11px 14px; color: var(--text); font-size: 14px; outline: none;
+    }
+    .chat-input:focus { border-color: var(--accent); }
+    /* ===== Workers ===== */
+    .jinn-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+      padding: 12px 14px; border: 1px solid var(--border); border-radius: 12px; margin-top: 10px;
+      background: var(--card-2); transition: transform .15s;
+    }
+    .jinn-row.shaking { animation: shake .45s ease; }
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-6px); }
+      40% { transform: translateX(6px); }
+      60% { transform: translateX(-4px); }
+      80% { transform: translateX(4px); }
+    }
+    .progress-track { width: 120px; height: 7px; background: #1e293b; border-radius: 999px; overflow: hidden; margin-top: 4px; }
+    .progress-fill { height: 100%; background: linear-gradient(90deg, var(--ok), var(--sky)); transition: width .3s ease; }
+    /* ===== Media & Responsive Emulator ===== */
+    .media-frame {
+      margin-top: 12px; background: #050811; border: 1px solid var(--border); border-radius: 12px;
+      overflow: hidden; min-height: 220px; display: flex; align-items: center; justify-content: center;
+    }
+    .media-frame video { width: 100%; max-height: 360px; object-fit: cover; display: block; }
+    .emulator-shell {
+      margin: 14px auto 0; border: 2px solid var(--border); border-radius: 18px;
+      background: var(--bg-2); padding: 14px; transition: max-width .25s ease;
+    }
+    .emulator-shell.mobile { max-width: 400px; }
+    .emulator-shell.desktop { max-width: 100%; }
+    /* ===== Android Game Emulator (Strict <=1GB Cap) ===== */
+    .emu-input, .emu-select {
+      background: var(--bg-2); color: var(--text); border: 1px solid var(--border);
+      border-radius: 10px; padding: 8px 12px; font-size: 13px;
+    }
+    .game-list { display: grid; gap: 10px; margin-top: 12px; }
+    .game-item {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+      background: var(--card-2); border: 1px solid var(--border); border-radius: 12px; padding: 12px;
+    }
+    .game-item.blocked { border-color: rgba(239, 68, 68, 0.45); opacity: 0.8; }
+    .game-title { font-weight: 700; font-size: 14px; }
+    .game-meta { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .emu-status-ok { color: var(--ok); font-weight: 700; }
+    .emu-status-err { color: #fca5a5; font-weight: 700; }
+    #previewCanvas {
+      display: block; width: 100%; height: 280px; border-radius: 12px;
+      border: 1px solid var(--border); background: #04070e; margin-top: 10px;
+    }
+    .emu-log-box {
+      background: #060a12; border: 1px solid var(--border); border-radius: 10px;
+      padding: 10px 12px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px; color: #cbd5e1; max-height: 150px; overflow-y: auto; margin-top: 10px;
+    }
+    /* ===== Log ===== */
+    .activity-log {
+      max-height: 340px; overflow-y: auto; background: var(--bg-2); border: 1px solid var(--border);
+      border-radius: 10px; padding: 12px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px;
+    }
+    .log-entry { padding: 5px 0; border-bottom: 1px solid rgba(36, 48, 74, 0.5); color: #cbd5e1; }
+    .log-entry:last-child { border-bottom: none; }
+    /* ===== Modal ===== */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.72); z-index: 220;
+      display: none; align-items: center; justify-content: center; padding: 16px;
+    }
     .modal-backdrop.open { display: flex; }
-    .modal { width: 100%; max-width: 380px; background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 22px; }
-    .modal input { width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border); background: #0b1020; color: var(--text); font-size: 16px; margin: 12px 0 6px; }
-    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
+    .modal {
+      width: 100%; max-width: 390px; background: var(--card); border: 1px solid var(--border);
+      border-radius: 16px; padding: 22px; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+    }
+    .modal input {
+      width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--bg-2); color: var(--text); font-size: 16px; margin: 12px 0 6px;
+    }
     .error-text { color: var(--danger); font-size: 13px; min-height: 18px; }
     .hidden { display: none !important; }
   </style>
 </head>
 <body>
-  <!-- Ultra-Lightweight CSS-Only Intro Screen -->
+  <!-- Intro Screen (No PIN shown) -->
   <section id="introScreen">
     <div class="intro-content">
-      <div class="intro-pill">Autonomous Workspace</div>
-      <div class="lamp-stage" id="lampTrigger" title="Click to awaken workspace">
+      <div class="intro-pill">Master Combined Edition • All-in-One</div>
+      <div class="lamp-stage" id="lampStage" title="Click to awaken Aladdin AI v2">
         <div class="lamp-glow"></div>
-        <svg class="lamp-svg" viewBox="0 0 220 150" xmlns="http://www.w3.org/2000/svg" aria-label="Golden Magic Lamp">
+        <svg class="lamp-svg" viewBox="0 0 200 140" fill="none" xmlns="http://www.w3.org/2000/svg">
           <defs>
-            <linearGradient id="lampGold" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stop-color="#fff7cc" />
-              <stop offset="45%" stop-color="#f5b942" />
-              <stop offset="100%" stop-color="#b4690e" />
+            <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#fde68a" />
+              <stop offset="50%" stop-color="#f59e0b" />
+              <stop offset="100%" stop-color="#b45309" />
             </linearGradient>
           </defs>
-          <path d="M55 95 C40 60, 15 58, 12 40 C26 42, 42 52, 60 72 Z" fill="url(#lampGold)" />
-          <path d="M55 86 C65 55, 145 55, 165 82 C175 96, 152 115, 110 115 C68 115, 48 102, 55 86 Z" fill="url(#lampGold)" />
-          <path d="M162 82 C188 76, 198 58, 182 48 C170 40, 158 56, 164 70" fill="none" stroke="url(#lampGold)" stroke-width="9" stroke-linecap="round" />
-          <ellipse cx="110" cy="60" rx="22" ry="7" fill="#fff7cc" />
-          <circle cx="110" cy="48" r="7" fill="url(#lampGold)" />
-          <path d="M84 113 L72 132 L148 132 L136 113 Z" fill="url(#lampGold)" />
+          <path d="M55 86C55 64 78 52 108 52C136 52 152 60 176 46C179 44 182 47 180 51C166 72 150 96 112 96C80 96 55 98 55 86Z" fill="url(#goldGrad)" stroke="#fef3c7" stroke-width="2"/>
+          <path d="M56 76C34 72 22 60 28 48C33 38 46 42 46 52C46 58 41 61 38 61" stroke="url(#goldGrad)" stroke-width="7" stroke-linecap="round"/>
+          <ellipse cx="102" cy="52" rx="18" ry="6" fill="#fef08a"/>
+          <circle cx="102" cy="40" r="6" fill="url(#goldGrad)" stroke="#fef3c7" stroke-width="1.5"/>
+          <path d="M84 96L76 114H128L120 96" fill="url(#goldGrad)" stroke="#fef3c7" stroke-width="1.5"/>
+          <ellipse cx="102" cy="116" rx="34" ry="7" fill="#b45309" stroke="#fde68a" stroke-width="1.5"/>
         </svg>
       </div>
       <h1>Aladdin AI v2</h1>
-      <p>Rubbing the Magic Lamp… Awakening 5 Autonomous Worker Jinns</p>
-      <button id="btnEnterApp" type="button" class="btn-enter">Enter Workspace</button>
+      <p>Dynamic Roman Urdu / Hindi + English Intent Engine, 5 Autonomous Worker Jinns, Cross-Device Workspace &amp; 1GB-Capped Android Game Emulator.</p>
+      <button id="btnEnterApp" class="btn-enter">Enter Workspace</button>
     </div>
   </section>
-  <!-- Top Bar -->
+  <!-- Sticky Header -->
   <header>
     <div class="header-left">
       <button id="btnMenuToggle" class="menu-btn" aria-label="Open menu">☰</button>
-      <div class="brand" id="headerBrand">Aladdin AI v2</div>
+      <div class="brand">🪔 Aladdin AI v2</div>
+      <span id="activeViewBadge" class="badge badge-sky">AI Chat</span>
     </div>
     <div class="header-right">
-      <span id="maintenanceBadge" class="badge badge-warn hidden">Maintenance</span>
-      <span id="activeViewBadge" class="badge">AI Chat</span>
+      <span id="headerWorkerBadge" class="badge">5/5 Jinns ON</span>
+      <span id="headerAdminBadge" class="badge badge-warn">Guest Mode</span>
     </div>
   </header>
-  <!-- Sidebar -->
+  <!-- Collapsible Sidebar -->
   <div id="sidebarBackdrop"></div>
-  <aside id="sidebar" aria-label="Feature Navigation">
+  <aside id="sidebar" aria-label="Navigation menu">
     <div class="sidebar-header">
       <span class="sidebar-title">Aladdin Menu</span>
-      <button id="btnMenuClose" class="btn btn-secondary btn-sm" aria-label="Close menu">✕</button>
+      <button id="btnSidebarClose" class="btn btn-secondary btn-xs">✕</button>
     </div>
-    <nav class="sidebar-nav" aria-label="Workspace Sections">
-      <button class="nav-item active" data-panel="panelChat">AI Chat</button>
-      <button class="nav-item" data-panel="panelVoice">Voice Chat</button>
-      <button class="nav-item" data-panel="panelVideo">Video Call</button>
-      <button class="nav-item" data-panel="panelScreen">Screen Share</button>
-      <button class="nav-item" data-panel="panelEmulator">Cross-Device Emulator</button>
-      <button class="nav-item" data-panel="panelWorkers">Worker Names / Status</button>
-      <button class="nav-item" data-panel="panelLog">Activity Log</button>
-    </nav>
-    <div class="sidebar-footer">
-      <button id="btnAdminMenu" class="nav-item">Admin Login</button>
-      <button id="btnReplayIntro" class="nav-item">Replay Magic Lamp</button>
-    </div>
+    <div class="nav-group-label">Core Workspace</div>
+    <button class="nav-item active" data-view="chat">💬 AI Chat (Dynamic NLP)</button>
+    <button class="nav-item" data-view="voice">🎙️ Voice Chat</button>
+    <button class="nav-item" data-view="video">📹 Video Call</button>
+    <button class="nav-item" data-view="screen">🖥️ Screen Share</button>
+    <button class="nav-item" data-view="emulator">📱 Cross-Device Emulator</button>
+    <div class="nav-group-label">Gaming Runtime</div>
+    <button class="nav-item" data-view="android-emulator">🎮 Android Game Emulator (≤1GB)</button>
+    <div class="nav-group-label">Autonomous Engine</div>
+    <button class="nav-item" data-view="workers">🧞‍♂️ Worker Jinns (5)</button>
+    <button class="nav-item" data-view="logs">📜 Activity Log</button>
+    <hr class="sidebar-divider" />
+    <button class="nav-item" data-view="admin" id="navAdminBtn">🛡️ Admin Portal (Mohsin)</button>
+    <button class="nav-item" id="btnReplayIntro">🪔 Replay Magic Lamp</button>
   </aside>
   <!-- Main Workspace -->
-  <main id="appMain">
-    <div id="maintenanceBanner" class="maintenance-banner hidden">
-      Maintenance Mode is active. Admin Portal controls remain unlocked.
-    </div>
-    <section id="panelChat" class="panel active">
-      <h2>AI Chat</h2>
-      <p class="muted">Zero-lag chat interface for Aladdin AI v2.</p>
-      <div id="chatBox" class="chat-box">
-        <div class="msg ai">Hukum Mere Aaka! Running in Ultra-Lightweight Mode (no canvas particles, zero blur lag). Open the ☰ menu to switch panels.</div>
-      </div>
-      <div class="chat-input-row">
-        <input id="chatInput" type="text" placeholder="Type a message..." />
-        <button id="btnSendChat" class="btn">Send</button>
-      </div>
-    </section>
-    <section id="panelVoice" class="panel">
-      <h2>Voice Chat</h2>
-      <p class="muted">Voice greetings and speech synthesis (Shortcut: Ctrl + Space).</p>
-      <div class="controls-row">
-        <button id="btnStartVoice" class="btn">Start Voice Chat</button>
-        <button id="btnStopVoice" class="btn btn-secondary" disabled>Stop Voice</button>
-        <button id="btnGreeting" class="btn btn-secondary">Replay Greeting</button>
-        <button id="btnToggleAutoGreet" class="btn btn-secondary btn-sm">Auto Greeting: ON</button>
-      </div>
-      <p id="voiceStatus" class="muted" style="margin-top:12px;">Status: Ready</p>
-    </section>
-    <section id="panelVideo" class="panel">
-      <h2>Video Call</h2>
-      <p class="muted">Camera preview using your browser media permissions.</p>
-      <div class="controls-row">
-        <button id="btnStartVideo" class="btn">Start Video Call</button>
-        <button id="btnStopVideo" class="btn btn-danger" disabled>End Call</button>
-      </div>
-      <div class="media-box">
-        <div id="videoPlaceholder" class="media-placeholder">Camera preview is idle.</div>
-        <video id="videoPreview" class="hidden" autoplay playsinline muted></video>
-      </div>
-    </section>
-    <section id="panelScreen" class="panel">
-      <h2>Screen Share</h2>
-      <p class="muted">Share a screen, window, or browser tab in real time.</p>
-      <div class="controls-row">
-        <button id="btnStartScreen" class="btn">Share Screen</button>
-        <button id="btnStopScreen" class="btn btn-danger" disabled>Stop Sharing</button>
-      </div>
-      <div class="media-box">
-        <div id="screenPlaceholder" class="media-placeholder">Screen share preview is idle.</div>
-        <video id="screenPreview" class="hidden" autoplay playsinline muted></video>
-      </div>
-    </section>
-    <section id="panelEmulator" class="panel">
-      <h2>Cross-Device Emulator</h2>
-      <p class="muted">Preview Aladdin AI v2 across Mobile and Desktop widths.</p>
-      <div class="controls-row">
-        <button id="btnEmuMobile" class="btn btn-sm">Mobile View (400px)</button>
-        <button id="btnEmuDesktop" class="btn btn-secondary btn-sm">Desktop View (100%)</button>
-      </div>
-      <div id="emuFrame" class="emulator-frame mobile">
-        <strong style="color:var(--accent);">Aladdin AI v2 Emulator</strong>
-        <p id="emuModeText" class="muted" style="margin-top:6px;">Active mode: Mobile (400px preview)</p>
-      </div>
-    </section>
-    <section id="panelWorkers" class="panel">
-      <h2>Worker Names / Status</h2>
-      <p class="muted">All 5 autonomous worker jinns and their live status.</p>
-      <div id="workerList"></div>
-    </section>
-    <section id="panelLog" class="panel">
-      <h2>Activity Log</h2>
-      <p class="muted">Recent system and user events.</p>
-      <div class="controls-row">
-        <button id="btnClearLog" class="btn btn-secondary btn-sm">Clear Log</button>
-      </div>
-      <div id="activityLog"></div>
-    </section>
-    <section id="panelAdmin" class="panel">
-      <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px; flex-wrap:wrap;">
-        <div>
-          <h2 id="adminPortalTitle">Admin Portal — Mohsin</h2>
-          <p class="muted">Management controls, worker overrides, logging, and settings.</p>
+  <main>
+    <!-- 1. AI CHAT VIEW (DEFAULT ACTIVE) -->
+    <section id="view-chat" class="view active">
+      <div class="card chat-shell">
+        <div class="chat-topbar">
+          <div>
+            <h2>💬 Dynamic AI Chat Engine</h2>
+            <p class="muted">Understands English, Roman Urdu &amp; Hindi intent with real-time workspace context, multi-turn memory, safe math, and live task actions.</p>
+          </div>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <span id="chatLangBadge" class="badge badge-indigo">Lang: Auto</span>
+            <button id="btnTtsToggle" class="btn btn-secondary btn-xs">🔊 TTS: OFF</button>
+            <button id="btnClearChat" class="btn btn-secondary btn-xs">Clear Chat</button>
+          </div>
         </div>
-        <button id="btnLockAdmin" class="btn btn-danger btn-sm">Lock Admin</button>
+        <div id="chatLog" class="chat-log" aria-live="polite"></div>
+        <div class="chip-row" id="quickChips">
+          <button class="chip" data-prompt="Assalam o Alaikum, kaise ho?">Assalam o Alaikum, kaise ho?</button>
+          <button class="chip" data-prompt="Jinns ka status batao">Jinns ka status batao</button>
+          <button class="chip" data-prompt="Android game emulator kholo">Android Emulator</button>
+          <button class="chip" data-prompt="Abhi time aur date kya hai?">Abhi time aur date kya hai?</button>
+          <button class="chip" data-prompt="245 * 18 + 90 kitna hota hai?">245 * 18 + 90 kitna hota hai?</button>
+          <button class="chip" data-prompt="Task add karo: Review UI layout">Task add karo: Review UI</button>
+          <button class="chip" data-prompt="Meri earnings aur balance dikhao">Earnings dikhao</button>
+          <button class="chip" data-prompt="Help — kya kya kar sakte ho?">Help / Capabilities</button>
+        </div>
+        <form id="chatForm" class="chat-composer">
+          <input id="chatInput" class="chat-input" type="text" placeholder="Type in English, Roman Urdu, or Hindi (e.g. 'workers on karo', 'emulator kholo')..." autocomplete="off" />
+          <button type="submit" class="btn">Send ➤</button>
+        </form>
       </div>
-      <div class="admin-stats">
-        <div class="stat-card"><div class="stat-label">Active Workers</div><div class="stat-val" id="statActiveWorkers">5 / 5</div></div>
-        <div class="stat-card"><div class="stat-label">Ad Impressions</div><div class="stat-val" id="statAdImpressions">0</div></div>
-        <div class="stat-card"><div class="stat-label">Est. Ad Revenue</div><div class="stat-val" id="statAdRevenue">$0.00</div></div>
-        <div class="stat-card"><div class="stat-label">Total Log Events</div><div class="stat-val" id="statTotalLogs">0</div></div>
-        <div class="stat-card"><div class="stat-label">Chat Messages</div><div class="stat-val" id="statChatCount">0</div></div>
+    </section>
+    <!-- 2. VOICE CHAT VIEW -->
+    <section id="view-voice" class="view">
+      <div class="card">
+        <h2>🎙️ Voice Chat Assistant</h2>
+        <p class="muted">Speak in English or Hindi/Urdu (Shortcut: Ctrl + Space). Spoken commands are routed straight into the Dynamic Chat Engine.</p>
+        <div class="controls-row">
+          <button id="btnStartVoice" class="btn btn-ok">Start Listening</button>
+          <button id="btnStopVoice" class="btn btn-danger" disabled>Stop Listening</button>
+          <button id="btnReplayGreeting" class="btn btn-secondary">🔊 Replay Greeting</button>
+          <span id="voiceStatusBadge" class="badge badge-warn">Status: Idle</span>
+        </div>
+        <div class="card" style="margin-top:14px; background:var(--card-2);">
+          <h3>Live Transcript</h3>
+          <p id="voiceTranscript" class="muted" style="margin-top:6px;">No speech captured yet.</p>
+        </div>
       </div>
-      <div class="admin-tabs">
-        <button class="admin-tab active" data-admin-tab="tabOverview">Overview</button>
-        <button class="admin-tab" data-admin-tab="tabWorkers">Workers</button>
-        <button class="admin-tab" data-admin-tab="tabConfig">Config</button>
+    </section>
+    <!-- 3. VIDEO CALL VIEW -->
+    <section id="view-video" class="view">
+      <div class="card">
+        <h2>📹 Video Call Preview</h2>
+        <p class="muted">Uses your browser camera permission locally (nothing is uploaded).</p>
+        <div class="controls-row">
+          <button id="btnStartVideo" class="btn btn-ok">Start Camera</button>
+          <button id="btnStopVideo" class="btn btn-danger" disabled>End Camera</button>
+          <span id="videoStatusBadge" class="badge badge-warn">Idle</span>
+        </div>
+        <div class="media-frame" id="videoFrame">
+          <span class="muted">Camera preview is idle.</span>
+        </div>
       </div>
-      <div id="tabOverview" class="admin-section active">
-        <div class="sub-card">
-          <h3>Quick Actions</h3>
+    </section>
+    <!-- 4. SCREEN SHARE VIEW -->
+    <section id="view-screen" class="view">
+      <div class="card">
+        <h2>🖥️ Screen Share Preview</h2>
+        <p class="muted">Preview a window, screen, or browser tab in real time.</p>
+        <div class="controls-row">
+          <button id="btnStartScreen" class="btn btn-sky">Share Screen</button>
+          <button id="btnStopScreen" class="btn btn-danger" disabled>Stop Sharing</button>
+          <span id="screenStatusBadge" class="badge badge-warn">Idle</span>
+        </div>
+        <div class="media-frame" id="screenFrame">
+          <span class="muted">Screen share preview is idle.</span>
+        </div>
+      </div>
+    </section>
+    <!-- 5. CROSS-DEVICE EMULATOR VIEW -->
+    <section id="view-emulator" class="view">
+      <div class="card">
+        <h2>📱 Cross-Device Emulator</h2>
+        <p class="muted">Test Aladdin AI v2 responsiveness across Mobile and Desktop widths.</p>
+        <div class="controls-row">
+          <button id="btnEmuMobile" class="btn btn-sm">Mobile (400px)</button>
+          <button id="btnEmuDesktop" class="btn btn-secondary btn-sm">Desktop (100%)</button>
+        </div>
+        <div id="emulatorShell" class="emulator-shell mobile">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+            <strong>Aladdin AI v2 Preview</strong>
+            <span id="emuModeBadge" class="badge badge-sky">Mobile • 400px</span>
+          </div>
+          <p class="muted" id="emuDetails">Viewport preview active. Detected OS: inspecting...</p>
           <div class="controls-row">
-            <button id="btnToggleAllWorkers" class="btn btn-ok btn-sm">Activate All</button>
-            <button id="btnPauseAllWorkers" class="btn btn-secondary btn-sm">Pause All</button>
-            <button id="btnSimulateAd" class="btn btn-sm">Simulate Ad (+1)</button>
-            <button id="btnToggleMaintenance" class="btn btn-secondary btn-sm">Toggle Maintenance</button>
+            <button id="btnEmuPing" class="btn btn-secondary btn-xs">Test Worker Ping</button>
+            <button id="btnEmuGreet" class="btn btn-secondary btn-xs">Test Greeting</button>
           </div>
         </div>
       </div>
-      <div id="tabWorkers" class="admin-section">
-        <div class="sub-card">
-          <h3>Add Worker Jinn</h3>
-          <div class="controls-row">
-            <input id="newWorkerName" class="admin-input" type="text" placeholder="Worker name" style="flex:1; min-width:140px;" />
-            <input id="newWorkerRole" class="admin-input" type="text" placeholder="Role" style="flex:1; min-width:160px;" />
-            <button id="btnAddWorker" class="btn btn-sm">Add</button>
+    </section>
+    <!-- 6. ANDROID GAME EMULATOR (STRICT <=1GB CAP) VIEW -->
+    <section id="view-android-emulator" class="view">
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+          <h2>🎮 Android Game Emulator &amp; Play Store Runtime</h2>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <span class="badge">Zero-Download Browser Runtime</span>
+            <span class="badge badge-sky">All Play Store Categories</span>
+            <span class="badge badge-danger">Strict Cap: ≤ 1 GB (1024 MB)</span>
           </div>
-          <div id="adminWorkerList"></div>
+        </div>
+        <p class="muted" style="margin-top:6px;">Hardware-accelerated Windows/WebGL2 host profiles paired with a zero-download browser runtime. Strict 1024 MB (1 GB) limit enforced across every Play Store game category.</p>
+      </div>
+      <div class="grid-2" style="margin-top:0;">
+        <div class="card">
+          <h3>Emulator Performance Profile</h3>
+          <p class="muted">Select target vCPU, RAM, and graphics backend for Android APK execution.</p>
+          <div class="controls-row">
+            <select id="profileSelect" class="emu-select">
+              <option value="balanced">Balanced HD 60 FPS (4 vCPU • 3 GB RAM • Vulkan/ANGLE)</option>
+              <option value="smooth">Ultra-Smooth 60 FPS (2 vCPU • 2 GB RAM • ASTC)</option>
+              <option value="lowspec">Low-Spec Turbo (2 vCPU • 1.5 GB RAM • 540p)</option>
+            </select>
+            <button class="btn btn-sm" id="applyProfileBtn">Apply</button>
+          </div>
+          <div class="stats-row">
+            <div class="stat-card"><div class="stat-label">Hard Size Cap</div><div class="stat-value">1024 MB</div></div>
+            <div class="stat-card"><div class="stat-label">Scope</div><div class="stat-value" style="font-size:14px;">All Play Store</div></div>
+            <div class="stat-card"><div class="stat-label">Target FPS</div><div class="stat-value">60 FPS</div></div>
+            <div class="stat-card"><div class="stat-label">Allocated RAM</div><div class="stat-value" id="statRam">3 GB</div></div>
+          </div>
+        </div>
+        <div class="card">
+          <h3>Strict ≤ 1 GB Universal Game Validator</h3>
+          <p class="muted">Validate any Play Store APK/XAPK locally (no upload) or test a package size against the 1024 MB cap.</p>
+          <div class="controls-row">
+            <input type="file" id="apkFileInput" class="emu-input" accept=".apk,.xapk" />
+          </div>
+          <div class="controls-row">
+            <input type="text" id="simName" class="emu-input" placeholder="Play Store game name" style="flex:1; min-width:130px;" />
+            <input type="number" id="simSize" class="emu-input" placeholder="Size (MB)" min="1" max="20000" style="width:105px;" />
+            <select id="simCategory" class="emu-select">
+              <option value="Racing / 3D Car">Racing / 3D Car</option>
+              <option value="Action">Action</option>
+              <option value="Arcade">Arcade</option>
+              <option value="Sports">Sports</option>
+              <option value="Puzzle">Puzzle</option>
+              <option value="Strategy">Strategy</option>
+              <option value="Adventure">Adventure</option>
+              <option value="Simulation">Simulation</option>
+              <option value="Casual">Casual</option>
+            </select>
+            <button class="btn btn-sky btn-sm" id="checkPolicyBtn">Validate</button>
+          </div>
+          <div id="policyResult" style="margin-top:10px; font-size:13px;"></div>
         </div>
       </div>
-      <div id="tabConfig" class="admin-section">
-        <div class="sub-card">
-          <h3>Configuration</h3>
-          <div class="form-grid">
-            <div class="field"><label for="cfgBrandTitle">Brand Title</label><input id="cfgBrandTitle" class="admin-input" type="text" /></div>
-            <div class="field"><label for="cfgAdminPin">Admin PIN</label><input id="cfgAdminPin" class="admin-input" type="text" maxlength="8" inputmode="numeric" /></div>
+      <div class="card">
+        <h3>Play Store Mobile Game Library (All Categories • Strict ≤ 1 GB)</h3>
+        <p class="muted">Filter by category below. Any game exceeding 1024 MB (1 GB) is automatically excluded and blocked from launching.</p>
+        <div class="controls-row">
+          <label for="catFilter" class="muted">Category:</label>
+          <select id="catFilter" class="emu-select">
+            <option value="ALL">All Categories</option>
+            <option value="Racing / 3D Car">Racing / 3D Car</option>
+            <option value="Action">Action</option>
+            <option value="Arcade">Arcade</option>
+            <option value="Sports">Sports</option>
+            <option value="Puzzle">Puzzle</option>
+            <option value="Strategy">Strategy</option>
+          </select>
+          <span id="filterSummary" class="muted"></span>
+        </div>
+        <div class="game-list" id="gameLibrary"></div>
+      </div>
+      <div class="card">
+        <h3>Instant Browser Runtime Preview</h3>
+        <p class="muted">Zero-download browser execution preview (Arrow Keys / A-D to steer).</p>
+        <div class="controls-row">
+          <button class="btn btn-sm" id="startPreviewBtn">Start / Restart Preview</button>
+          <span id="activeGameLabel" class="muted">Ready</span>
+        </div>
+        <canvas id="previewCanvas" width="960" height="280"></canvas>
+        <div class="emu-log-box" id="runtimeLog"></div>
+      </div>
+    </section>
+    <!-- 7. WORKER JINNS VIEW -->
+    <section id="view-workers" class="view">
+      <div class="card">
+        <h2>🧞‍♂️ Autonomous Worker Jinns</h2>
+        <p class="muted">Monitor, toggle, run cycles, or shake all 5 autonomous AI workers in real time.</p>
+        <div class="controls-row">
+          <button id="btnActivateAll" class="btn btn-ok btn-sm">Activate All Jinns</button>
+          <button id="btnRunCycle" class="btn btn-sky btn-sm">Run Autonomous Cycle</button>
+          <button id="btnScoldShake" class="btn btn-warn btn-sm">Test Scold Shake</button>
+        </div>
+        <div id="jinnList"></div>
+      </div>
+    </section>
+    <!-- 8. ACTIVITY LOG VIEW -->
+    <section id="view-logs" class="view">
+      <div class="card">
+        <h2>📜 Activity Log</h2>
+        <p class="muted">Real-time chronological record of chat intents, worker cycles, media streams, emulator launches, and admin events.</p>
+        <div class="controls-row" style="margin-bottom:12px;">
+          <button id="btnClearLog" class="btn btn-secondary btn-sm">Clear Log</button>
+          <button id="btnExportState" class="btn btn-sky btn-sm">Export State JSON</button>
+        </div>
+        <div id="activityLog" class="activity-log"></div>
+      </div>
+    </section>
+    <!-- 9. ADMIN PORTAL VIEW -->
+    <section id="view-admin" class="view">
+      <div class="card" id="adminLockedCard">
+        <h2>🔒 Admin Portal — Mohsin</h2>
+        <p class="muted">Protected controls require the 4-digit Admin PIN.</p>
+        <div class="controls-row">
+          <button id="btnOpenAdminModal" class="btn">Unlock Admin Portal</button>
+        </div>
+      </div>
+      <div class="card hidden" id="adminUnlockedCard">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+          <h2>🛡️ Admin Portal — Mohsin (Unlocked)</h2>
+          <button id="btnLockAdmin" class="btn btn-danger btn-sm">Lock Admin</button>
+        </div>
+        <p class="muted" style="margin-top:4px;">Full workspace diagnostics, simulated ad metrics, and state resets.</p>
+        <div class="grid-2">
+          <div class="stat-card">
+            <div class="stat-label">Simulated Balance</div>
+            <div class="stat-value" id="adminBalanceStat">$0.00</div>
           </div>
-          <div class="controls-row">
-            <button id="btnSaveConfig" class="btn btn-sm">Save Config</button>
+          <div class="stat-card">
+            <div class="stat-label">Ad Impressions</div>
+            <div class="stat-value" id="adminImpressionsStat">0</div>
           </div>
+          <div class="stat-card">
+            <div class="stat-label">Completed Tasks</div>
+            <div class="stat-value" id="adminTasksStat">0</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Chat Turns</div>
+            <div class="stat-value" id="adminTurnsStat">0</div>
+          </div>
+        </div>
+        <div class="controls-row">
+          <button id="btnSimAd" class="btn btn-ok btn-sm">Simulate Ad Impression (+$0.05)</button>
+          <button id="btnAdminActivateAll" class="btn btn-sky btn-sm">Activate All Jinns</button>
+          <button id="btnAdminExport" class="btn btn-secondary btn-sm">Export State JSON</button>
+          <button id="btnResetState" class="btn btn-danger btn-sm">Reset Earnings &amp; Tasks</button>
         </div>
       </div>
     </section>
   </main>
   <!-- Admin PIN Modal -->
-  <div id="pinModal" class="modal-backdrop">
+  <div id="adminModalBackdrop" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="adminModalTitle">
     <div class="modal">
-      <h3>Admin Login</h3>
-      <p class="muted">Enter your Admin PIN to unlock controls.</p>
-      <input id="pinInput" type="password" inputmode="numeric" placeholder="Enter PIN" />
-      <div id="pinError" class="error-text"></div>
-      <div class="modal-actions">
-        <button id="btnPinCancel" class="btn btn-secondary btn-sm">Cancel</button>
-        <button id="btnPinSubmit" class="btn btn-sm">Unlock</button>
+      <h3 id="adminModalTitle">🔒 Admin Login (Mohsin)</h3>
+      <p class="muted">Enter your 4-digit Admin PIN to unlock protected controls.</p>
+      <input id="adminPinInput" type="password" inputmode="numeric" maxlength="6" placeholder="Enter PIN" />
+      <div id="adminPinError" class="error-text"></div>
+      <div class="controls-row" style="justify-content:flex-end;">
+        <button id="btnCancelPin" class="btn btn-secondary btn-sm">Cancel</button>
+        <button id="btnSubmitPin" class="btn btn-sm">Unlock</button>
       </div>
     </div>
   </div>
   <script>
-    (() => {
-      const $ = (id) => document.getElementById(id);
-      const state = {
-        pin: '3238',
-        brand: 'Aladdin AI v2',
-        adminUnlocked: false,
-        maintenance: false,
-        autoGreet: true,
-        adImpressions: 0,
-        adRate: 0.02,
-        chatCount: 1,
-        workers: [
-          { name: 'Raza', role: 'Orchestrator Jinn', active: true },
-          { name: 'Zoya', role: 'Voice & TTS Agent', active: true },
-          { name: 'Kabeer', role: 'Web Research Jinn', active: true },
-          { name: 'Meera', role: 'Ad & Analytics Jinn', active: true },
-          { name: 'Tariq', role: 'System Health Monitor', active: true }
-        ],
-        logs: [],
-        videoStream: null,
-        screenStream: null
-      };
-      const log = (tag, text) => {
-        const ts = new Date().toLocaleTimeString();
-        state.logs.unshift({ tag, text, ts });
-        if (state.logs.length > 100) state.logs.pop();
-        renderLogs();
-        updateStats();
-      };
-      const renderLogs = () => {
-        const box = $('activityLog');
-        if (!box) return;
-        box.innerHTML = state.logs.map(l =>
-          `<div class="log-line"><span class="log-tag tag-${l.tag}">${l.tag}</span><span class="muted">[${l.ts}]</span> ${l.text}</div>`
-        ).join('') || '<div class="muted">No events yet.</div>';
-      };
-      const renderWorkers = () => {
-        const list = $('workerList');
-        const adminList = $('adminWorkerList');
-        if (list) {
-          list.innerHTML = state.workers.map(w =>
-            `<div class="jinn-row"><div><strong>${w.name}</strong><div class="muted">${w.role}</div></div><span class="jinn-status ${w.active ? 'on' : 'off'}">${w.active ? 'ACTIVE' : 'PAUSED'}</span></div>`
-          ).join('');
-        }
-        if (adminList) {
-          adminList.innerHTML = state.workers.map((w, i) =>
-            `<div class="jinn-row"><div><strong>${w.name}</strong><div class="muted">${w.role}</div></div><div class="controls-row" style="margin:0;"><button class="btn btn-secondary btn-xs" data-toggle-w="${i}">${w.active ? 'Pause' : 'Start'}</button><button class="btn btn-danger btn-xs" data-del-w="${i}">Remove</button></div></div>`
-          ).join('');
-          adminList.querySelectorAll('[data-toggle-w]').forEach(b => b.onclick = () => {
-            const w = state.workers[+b.dataset.toggleW];
-            w.active = !w.active;
-            log('worker', `${w.name} set to ${w.active ? 'ACTIVE' : 'PAUSED'}`);
-            renderWorkers(); updateStats();
-          });
-          adminList.querySelectorAll('[data-del-w]').forEach(b => b.onclick = () => {
-            const [w] = state.workers.splice(+b.dataset.delW, 1);
-            log('admin', `Removed worker ${w.name}`);
-            renderWorkers(); updateStats();
-          });
-        }
-      };
-      const updateStats = () => {
-        const activeCount = state.workers.filter(w => w.active).length;
-        $('statActiveWorkers').textContent = `${activeCount} / ${state.workers.length}`;
-        $('statAdImpressions').textContent = state.adImpressions;
-        $('statAdRevenue').textContent = '$' + (state.adImpressions * state.adRate).toFixed(2);
-        $('statTotalLogs').textContent = state.logs.length;
-        $('statChatCount').textContent = state.chatCount;
-      };
-      const enterApp = () => {
-        $('introScreen').classList.add('hide');
-        $('appMain').classList.add('active');
-        log('system', 'Workspace entered (Ultra-Lightweight CSS Mode).');
-      };
-      $('btnEnterApp').onclick = enterApp;
-      $('lampTrigger').onclick = enterApp;
-      const setMenu = (open) => {
-        $('sidebar').classList.toggle('open', open);
-        $('sidebarBackdrop').classList.toggle('open', open);
-        document.body.classList.toggle('sidebar-open', open);
-      };
-      $('btnMenuToggle').onclick = () => setMenu(true);
-      $('btnMenuClose').onclick = () => setMenu(false);
-      $('sidebarBackdrop').onclick = () => setMenu(false);
-      const showPanel = (id, label) => {
-        document.querySelectorAll('.panel').forEach(p => p.classList.toggle('active', p.id === id));
-        document.querySelectorAll('.nav-item[data-panel]').forEach(b => b.classList.toggle('active', b.dataset.panel === id));
-        $('activeViewBadge').textContent = label;
-        setMenu(false);
-      };
-      document.querySelectorAll('.nav-item[data-panel]').forEach(b => {
-        b.onclick = () => showPanel(b.dataset.panel, b.textContent.trim());
-      });
-      $('btnReplayIntro').onclick = () => {
-        setMenu(false);
-        $('introScreen').classList.remove('hide');
-      };
-      // Chat
-      const sendChat = () => {
-        const inp = $('chatInput');
-        const text = inp.value.trim();
-        if (!text) return;
-        inp.value = '';
-        const box = $('chatBox');
-        box.insertAdjacentHTML('beforeend', `<div class="msg user">${text.replace(/</g, '&lt;')}</div>`);
-        state.chatCount++;
-        setTimeout(() => {
-          const reply = `Command received: "${text.replace(/</g, '&lt;')}". All ${state.workers.filter(w => w.active).length} active jinns standing by.`;
-          box.insertAdjacentHTML('beforeend', `<div class="msg ai">${reply}</div>`);
-          state.chatCount++;
-          box.scrollTop = box.scrollHeight;
-          log('chat', 'User message processed.');
-        }, 120);
-        box.scrollTop = box.scrollHeight;
-      };
-      $('btnSendChat').onclick = sendChat;
-      $('chatInput').onkeydown = (e) => { if (e.key === 'Enter') sendChat(); };
-      // Voice
-      const speak = (msg) => {
-        if ('speechSynthesis' in window) {
-          speechSynthesis.cancel();
-          const u = new SpeechSynthesisUtterance(msg);
-          speechSynthesis.speak(u);
-        }
-      };
-      $('btnGreeting').onclick = () => {
-        speak('Hukum Mere Aaka! Aladdin AI v2 Ultra-Lightweight Edition is ready.');
-        $('voiceStatus').textContent = 'Status: Greeting played';
-        log('system', 'Voice greeting triggered.');
-      };
-      $('btnToggleAutoGreet').onclick = () => {
-        state.autoGreet = !state.autoGreet;
-        $('btnToggleAutoGreet').textContent = 'Auto Greeting: ' + (state.autoGreet ? 'ON' : 'OFF');
-      };
-      $('btnStartVoice').onclick = () => {
-        $('btnStartVoice').disabled = true;
-        $('btnStopVoice').disabled = false;
-        $('voiceStatus').textContent = 'Status: Listening...';
-        log('system', 'Voice session started.');
-      };
-      $('btnStopVoice').onclick = () => {
-        $('btnStartVoice').disabled = false;
-        $('btnStopVoice').disabled = true;
-        $('voiceStatus').textContent = 'Status: Stopped';
-        log('system', 'Voice session stopped.');
-      };
-      // Video & Screen
-      $('btnStartVideo').onclick = async () => {
+    (function () {
+      "use strict";
+      const ADMIN_PIN = "3238";
+      const STORAGE_KEY = "aladdin_ai_v2_master_combined_state";
+      const MAX_GAME_SIZE_MB = 1024;
+      const DEFAULT_JINNS = [
+        { id: "zafar", name: "Zafar", role: "NLP & Intent Router", active: true, health: 98, tasksDone: 0 },
+        { id: "noor", name: "Noor", role: "Voice & TTS Engine", active: true, health: 96, tasksDone: 0 },
+        { id: "tariq", name: "Tariq", role: "Task & Memory Keeper", active: true, health: 99, tasksDone: 0 },
+        { id: "layla", name: "Layla", role: "UI & Cross-Device Sync", active: true, health: 97, tasksDone: 0 },
+        { id: "kabir", name: "Kabir", role: "Diagnostics & Security", active: true, health: 100, tasksDone: 0 }
+      ];
+      const ANDROID_GAMES = [
+        { name: "Drift Horizon Lite", category: "Racing / 3D Car", sizeMb: 120, color: "#38bdf8" },
+        { name: "Turbo Highway Rush", category: "Racing / 3D Car", sizeMb: 580, color: "#22c55e" },
+        { name: "Skyline Runner 3D", category: "Arcade", sizeMb: 95, color: "#f5b942" },
+        { name: "Pixel Arena Striker", category: "Action", sizeMb: 420, color: "#a855f7" },
+        { name: "Mini Football League", category: "Sports", sizeMb: 310, color: "#14b8a6" },
+        { name: "Hexa Tactics Classic", category: "Strategy", sizeMb: 240, color: "#60a5fa" },
+        { name: "Block Fit Zen", category: "Puzzle", sizeMb: 65, color: "#fb923c" },
+        { name: "Ultra Open-World Racing", category: "Racing / 3D Car", sizeMb: 2850, color: "#ef4444" },
+        { name: "Titan Battle Royale HD", category: "Action", sizeMb: 3400, color: "#ef4444" },
+        { name: "World Pro Soccer 26", category: "Sports", sizeMb: 1950, color: "#ef4444" }
+      ];
+      function loadState() {
         try {
-          state.videoStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
-          $('videoPreview').srcObject = state.videoStream;
-          $('videoPreview').classList.remove('hidden');
-          $('videoPlaceholder').classList.add('hidden');
-          $('btnStartVideo').disabled = true;
-          $('btnStopVideo').disabled = false;
-          log('system', 'Camera preview started.');
-        } catch (err) { log('system', 'Camera error: ' + err.message); }
-      };
-      $('btnStopVideo').onclick = () => {
-        if (state.videoStream) state.videoStream.getTracks().forEach(t => t.stop());
-        state.videoStream = null;
-        $('videoPreview').classList.add('hidden');
-        $('videoPlaceholder').classList.remove('hidden');
-        $('btnStartVideo').disabled = false;
-        $('btnStopVideo').disabled = true;
-      };
-      $('btnStartScreen').onclick = async () => {
-        try {
-          state.screenStream = await navigator.mediaDevices.getDisplayMedia({ video: true });
-          $('screenPreview').srcObject = state.screenStream;
-          $('screenPreview').classList.remove('hidden');
-          $('screenPlaceholder').classList.add('hidden');
-          $('btnStartScreen').disabled = true;
-          $('btnStopScreen').disabled = false;
-          log('system', 'Screen share started.');
-        } catch (err) { log('system', 'Screen share error: ' + err.message); }
-      };
-      $('btnStopScreen').onclick = () => {
-        if (state.screenStream) state.screenStream.getTracks().forEach(t => t.stop());
-        state.screenStream = null;
-        $('screenPreview').classList.add('hidden');
-        $('screenPlaceholder').classList.remove('hidden');
-        $('btnStartScreen').disabled = false;
-        $('btnStopScreen').disabled = true;
-      };
-      // Emulator
-      $('btnEmuMobile').onclick = () => {
-        $('emuFrame').className = 'emulator-frame mobile';
-        $('emuModeText').textContent = 'Active mode: Mobile (400px preview)';
-      };
-      $('btnEmuDesktop').onclick = () => {
-        $('emuFrame').className = 'emulator-frame desktop';
-        $('emuModeText').textContent = 'Active mode: Desktop (100% preview)';
-      };
-      $('btnClearLog').onclick = () => { state.logs = []; renderLogs(); updateStats(); };
-      // Admin
-      $('btnAdminMenu').onclick = () => {
-        setMenu(false);
-        if (state.adminUnlocked) return showPanel('panelAdmin', 'Admin Portal');
-        $('pinError').textContent = '';
-        $('pinInput').value = '';
-        $('pinModal').classList.add('open');
-        $('pinInput').focus();
-      };
-      $('btnPinCancel').onclick = () => $('pinModal').classList.remove('open');
-      $('btnPinSubmit').onclick = () => {
-        if ($('pinInput').value.trim() === state.pin) {
-          state.adminUnlocked = true;
-          $('pinModal').classList.remove('open');
-          $('cfgBrandTitle').value = state.brand;
-          $('cfgAdminPin').value = state.pin;
-          showPanel('panelAdmin', 'Admin Portal');
-          log('admin', 'Admin Portal unlocked.');
-        } else {
-          $('pinError').textContent = 'Incorrect PIN.';
-        }
-      };
-      $('btnLockAdmin').onclick = () => {
-        state.adminUnlocked = false;
-        showPanel('panelChat', 'AI Chat');
-        log('admin', 'Admin Portal locked.');
-      };
-      document.querySelectorAll('.admin-tab').forEach(t => {
-        t.onclick = () => {
-          document.querySelectorAll('.admin-tab').forEach(x => x.classList.toggle('active', x === t));
-          document.querySelectorAll('.admin-section').forEach(s => s.classList.toggle('active', s.id === t.dataset.adminTab));
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            return {
+              balance: Number(parsed.balance) || 0,
+              adImpressions: Number(parsed.adImpressions) || 0,
+              completedTasks: Number(parsed.completedTasks) || 0,
+              chatTurns: Number(parsed.chatTurns) || 0,
+              userName: typeof parsed.userName === "string" ? parsed.userName : "",
+              lastTopic: typeof parsed.lastTopic === "string" ? parsed.lastTopic : "welcome",
+              tasks: Array.isArray(parsed.tasks) ? parsed.tasks : [],
+              jinns: Array.isArray(parsed.jinns) && parsed.jinns.length === 5 ? parsed.jinns : JSON.parse(JSON.stringify(DEFAULT_JINNS)),
+              logs: Array.isArray(parsed.logs) ? parsed.logs.slice(0, 120) : []
+            };
+          }
+        } catch (err) {}
+        return {
+          balance: 0, adImpressions: 0, completedTasks: 0, chatTurns: 0,
+          userName: "", lastTopic: "welcome", tasks: [],
+          jinns: JSON.parse(JSON.stringify(DEFAULT_JINNS)), logs: []
         };
-      });
-      $('btnToggleAllWorkers').onclick = () => { state.workers.forEach(w => w.active = true); renderWorkers(); updateStats(); log('admin', 'All workers activated.'); };
-      $('btnPauseAllWorkers').onclick = () => { state.workers.forEach(w => w.active = false); renderWorkers(); updateStats(); log('admin', 'All workers paused.'); };
-      $('btnSimulateAd').onclick = () => { state.adImpressions++; updateStats(); log('admin', 'Simulated +1 ad impression.'); };
-      $('btnToggleMaintenance').onclick = () => {
-        state.maintenance = !state.maintenance;
-        $('maintenanceBadge').classList.toggle('hidden', !state.maintenance);
-        $('maintenanceBanner').classList.toggle('hidden', !state.maintenance);
+      }
+      const state = loadState();
+      let isAdminUnlocked = false;
+      let ttsEnabled = false;
+      let recognition = null;
+      let isListening = false;
+      let videoStream = null;
+      let screenStream = null;
+      function saveState() {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (err) {}
+      }
+      function escapeHtml(str) {
+        return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+      }
+      function formatNow() {
+        const now = new Date();
+        return {
+          time: now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" }),
+          date: now.toLocaleDateString([], { weekday: "long", year: "numeric", month: "long", day: "numeric" }),
+          iso: now.toISOString()
+        };
+      }
+      function detectOS() {
+        const ua = navigator.userAgent || "";
+        if (/android/i.test(ua)) return "Android";
+        if (/iPad|iPhone|iPod/.test(ua)) return "iOS";
+        if (/Win/i.test(ua)) return "Windows";
+        if (/Mac/i.test(ua)) return "macOS";
+        if (/Linux/i.test(ua)) return "Linux";
+        return "Web Platform";
+      }
+      function addLog(message) {
+        const entry = "[" + formatNow().time + "] " + message;
+        state.logs.unshift(entry);
+        if (state.logs.length > 120) state.logs.pop();
+        saveState();
+        renderLogs();
+      }
+      function renderLogs() {
+        const el = document.getElementById("activityLog");
+        if (!el) return;
+        if (!state.logs.length) { el.innerHTML = "<div class='muted'>No activity recorded yet.</div>"; return; }
+        el.innerHTML = state.logs.map(function (line) { return "<div class='log-entry'>" + escapeHtml(line) + "</div>"; }).join("");
+      }
+      function speakText(text) {
+        if (!("speechSynthesis" in window)) return;
+        try {
+          window.speechSynthesis.cancel();
+          const utter = new SpeechSynthesisUtterance(text);
+          utter.rate = 1.02; utter.pitch = 1.0;
+          window.speechSynthesis.speak(utter);
+        } catch (err) {}
+      }
+      /* ===== Safe Arithmetic Evaluator (No eval) ===== */
+      function tryEvaluateMath(raw) {
+        const cleaned = raw.replace(/×/g, "*").replace(/÷/g, "/").replace(/[^0-9+-*/().s]/g, " ").replace(/s+/g, " ").trim();
+        if (!cleaned || !/d/.test(cleaned) || !/[+-*/]/.test(cleaned)) return null;
+        const match = cleaned.match(/(d+(?:.d+)?(?:s*[+-*/]s*(?s*d+(?:.d+)?s*)?)+)/);
+        if (!match) return null;
+        const expr = match[1].replace(/s+/g, "");
+        try {
+          const tokens = expr.match(/d+(?:.d+)?|[+-*/()]/g);
+          if (!tokens || tokens.length < 3) return null;
+          const out = [], ops = [];
+          const prec = { "+": 1, "-": 1, "*": 2, "/": 2 };
+          for (let i = 0; i < tokens.length; i++) {
+            const t = tokens[i];
+            if (/^d/.test(t)) out.push(parseFloat(t));
+            else if (t === "(") ops.push(t);
+            else if (t === ")") { while (ops.length && ops[ops.length - 1] !== "(") out.push(ops.pop()); ops.pop(); }
+            else if (prec[t]) { while (ops.length && prec[ops[ops.length - 1]] >= prec[t]) out.push(ops.pop()); ops.push(t); }
+          }
+          while (ops.length) out.push(ops.pop());
+          const stack = [];
+          for (let i = 0; i < out.length; i++) {
+            const item = out[i];
+            if (typeof item === "number") stack.push(item);
+            else {
+              const b = stack.pop(), a = stack.pop();
+              if (a === undefined || b === undefined) return null;
+              if (item === "+") stack.push(a + b);
+              else if (item === "-") stack.push(a - b);
+              else if (item === "*") stack.push(a * b);
+              else if (item === "/") {
+                if (b === 0) return { expr: expr, value: "undefined (division by zero)" };
+                stack.push(a / b);
+              }
+            }
+          }
+          if (stack.length !== 1 || !isFinite(stack[0])) return null;
+          return { expr: expr, value: Math.round(stack[0] * 10000) / 10000 };
+        } catch (err) { return null; }
+      }
+      /* ===== Bilingual Dynamic NLP Engine ===== */
+      function detectLanguage(text) {
+        const lower = text.toLowerCase();
+        const markers = ["kaise","kaisa","kya","haal","hai","hain","ho","karo","batao","dikhao","kholo","mera","meri","mere","aaj","abhi","waqt","samay","tareekh","kitna","hota","yaad","shukriya","dhanyawad","aaka","hukum","bhai","dost","nahi","chalu","band","madad","kaun","kisne","banaya","kamai","paise","naam","salaam","salam","assalam","khuda","hafiz","namaste","likh","sunao","latifa","tareef","behtar","theek","sab","yahan","kahan"];
+        let hits = 0;
+        for (let i = 0; i < markers.length; i++) { if (new RegExp("\b" + markers[i] + "\b", "i").test(lower)) hits++; }
+        return hits > 0 ? "Roman Urdu/Hindi" : "English";
+      }
+      function parseAndRespond(rawInput) {
+        const text = rawInput.trim(), lower = text.toLowerCase(), lang = detectLanguage(text);
+        const isRoman = lang === "Roman Urdu/Hindi", now = formatNow();
+        const activeJinns = state.jinns.filter(function (j) { return j.active; });
+        const nameMatch = text.match(/(?:my name is|i am|mera naam|main)s+([A-Za-z]{2,20})(?:s+hai|s+hoon)?/i);
+        state.chatTurns += 1;
+        if (nameMatch && !/^(aladdin|going|looking|doing|trying|here)$/i.test(nameMatch[1])) {
+          state.userName = nameMatch[1].charAt(0).toUpperCase() + nameMatch[1].slice(1);
+          state.lastTopic = "identity"; saveState();
+          return {
+            intent: "USER_NAME", lang: lang, confidence: 0.96,
+            text: isRoman ? "Hukum Mere Aaka, " + state.userName + "! Maine aapka naam yaad rakh liya hai. Abhi " + now.time + " ho rahe hain aur " + activeJinns.length + "/5 worker jinns active hain." : "Nice to meet you, " + state.userName + "! I saved your name in session context. It is " + now.time + " and " + activeJinns.length + "/5 worker jinns are active.",
+            actions: [{ label: "View Workers", view: "workers" }]
+          };
+        }
+        const addr = state.userName ? state.userName : (isRoman ? "Mere Aaka" : "friend");
+        const mathRes = tryEvaluateMath(text);
+        if (mathRes) {
+          state.lastTopic = "math"; saveState();
+          return {
+            intent: "MATH_CALC", lang: lang, confidence: 0.98,
+            text: (isRoman ? "Hisab bilkul tayyar hai, " : "Here is the calculation, ") + addr + ":
+" + mathRes.expr + " = " + mathRes.value,
+            actions: []
+          };
+        }
+        if (/(?:task add|add task|remind|yaad dila|todo|note bana|likh lo)/i.test(lower)) {
+          const cleanTask = text.replace(/^(?:pleases+)?(?:task add karo|add task|remind me to|remind me|yaad dilao|todo add|note banao|likh lo)[:-s]*/i, "").trim() || "Untitled task from chat";
+          state.tasks.unshift({ id: Date.now(), title: cleanTask, createdAt: now.time, done: false });
+          state.completedTasks += 1; state.lastTopic = "tasks"; saveState();
+          addLog("Chat added task: " + cleanTask);
+          return {
+            intent: "TASK_CREATE", lang: lang, confidence: 0.95,
+            text: (isRoman ? "Ji " + addr + "! Task save kar diya gaya hai:
+• "" : "Done, " + addr + "! I saved this task:
+• "") + cleanTask + "" (" + now.time + ")
+Total saved tasks: " + state.tasks.length + ".",
+            actions: [{ label: "View Log", view: "logs" }]
+          };
+        }
+        if (/(?:my tasks|list tasks|tasks dikhao|mere tasks|show tasks)/i.test(lower)) {
+          state.lastTopic = "tasks"; saveState();
+          if (!state.tasks.length) return { intent: "TASK_LIST", lang: lang, confidence: 0.92, text: isRoman ? addr + ", abhi koi task saved nahi hai." : "No tasks saved yet, " + addr + ".", actions: [] };
+          const listStr = state.tasks.slice(0, 6).map(function (t, i) { return (i + 1) + ". " + t.title + " (" + t.createdAt + ")"; }).join("
+");
+          return { intent: "TASK_LIST", lang: lang, confidence: 0.94, text: (isRoman ? "Aapke recent tasks:
+" : "Your recent workspace tasks:
+") + listStr, actions: [] };
+        }
+        if (/(?:jinn|jinns|worker|workers)/i.test(lower)) {
+          if (/(?:activate|on karo|chalu|start all|enable all)/i.test(lower)) {
+            activateAllJinns();
+            return { intent: "WORKERS_ACTIVATE", lang: lang, confidence: 0.97, text: isRoman ? "Hukum Mere Aaka! Saare 5 worker jinns ab ACTIVE hain!" : "All 5 worker jinns are now ACTIVE!", actions: [{ label: "Open Workers", view: "workers" }] };
+          }
+          if (/(?:cycle|run cycle|kaam chalao)/i.test(lower)) {
+            runWorkerCycle();
+            return { intent: "WORKER_CYCLE", lang: lang, confidence: 0.95, text: "Autonomous worker cycle completed! Total completed tasks: " + state.completedTasks + ".", actions: [{ label: "Open Workers", view: "workers" }] };
+          }
+          if (/(?:scold|shake|danto)/i.test(lower)) {
+            scoldShakeJinns();
+            return { intent: "WORKER_SHAKE", lang: lang, confidence: 0.94, text: "Scold shake triggered! All worker jinns are alert.", actions: [{ label: "Open Workers", view: "workers" }] };
+          }
+          const summary = state.jinns.map(function (j) { return "• " + j.name + " (" + j.role + "): " + (j.active ? "ON" : "OFF") + " • " + j.health + "%"; }).join("
+");
+          return { intent: "WORKER_STATUS", lang: lang, confidence: 0.96, text: "Worker status (" + activeJinns.length + "/5 active):
+" + summary, actions: [{ label: "Open Workers", view: "workers" }, { label: "Run Cycle", action: "runCycle" }] };
+        }
+        if (/(?:open|kholo|dikhao|go to|switch to|play|game|apk)/i.test(lower)) {
+          const map = [
+            { keys: ["android", "game", "apk", "play store", "1gb"], view: "android-emulator", label: "Android Game Emulator (≤1GB)" },
+            { keys: ["voice", "awaz", "mic"], view: "voice", label: "Voice Chat" },
+            { keys: ["video", "camera"], view: "video", label: "Video Call" },
+            { keys: ["screen", "share"], view: "screen", label: "Screen Share" },
+            { keys: ["emulator", "mobile", "preview"], view: "emulator", label: "Cross-Device Emulator" },
+            { keys: ["log", "logs", "history", "activity"], view: "logs", label: "Activity Log" },
+            { keys: ["admin", "portal", "mohsin"], view: "admin", label: "Admin Portal" }
+          ];
+          for (let i = 0; i < map.length; i++) {
+            const item = map[i];
+            if (item.keys.some(function (k) { return lower.includes(k); })) {
+              switchView(item.view);
+              return { intent: "NAVIGATE", lang: lang, confidence: 0.96, text: isRoman ? "Ji " + addr + ", " + item.label + " khol diya gaya hai." : "Opened " + item.label + " for you.", actions: [] };
+            }
+          }
+        }
+        if (/(?:time|waqt|samay|date|tareekh|aaj|day|din|kitne baje)/i.test(lower)) {
+          return { intent: "TIME_DATE", lang: lang, confidence: 0.97, text: (isRoman ? "Abhi ka waqt " + now.time + " hai aur aaj " + now.date : "Current local time is " + now.time + " on " + now.date) + ".
+Platform: " + detectOS() + " • Active Jinns: " + activeJinns.length + "/5.", actions: [] };
+        }
+        if (/(?:earning|earnings|balance|kamai|paise|income|revenue|ad impression)/i.test(lower)) {
+          return { intent: "EARNINGS", lang: lang, confidence: 0.95, text: "Simulated balance: $" + state.balance.toFixed(2) + "
+Ad Impressions: " + state.adImpressions + " • Completed Tasks: " + state.completedTasks + ".", actions: [{ label: "Admin Portal", view: "admin" }] };
+        }
+        if (/(?:assalam|salam|salaam|aoa|hi|hello|hey|namaste|kaise ho|kya haal|good morning|good evening)/i.test(lower)) {
+          return { intent: "GREETING", lang: lang, confidence: 0.98, text: isRoman ? "Wa Alaikum Assalam " + addr + "! Main bilkul theek hoon. Abhi " + activeJinns.length + "/5 jinns ready hain. Aaj kya hukum hai?" : "Hello " + addr + "! I am online at " + now.time + " with " + activeJinns.length + "/5 worker jinns active. How can I help?", actions: [{ label: "Android Emulator", view: "android-emulator" }, { label: "Worker Status", view: "workers" }] };
+        }
+        if (/(?:help|madad|kya kar sakte|commands|features|capabilities|options)/i.test(lower)) {
+          return { intent: "HELP", lang: lang, confidence: 0.97, text: "Capabilities:
+• Bilingual English + Roman Urdu/Hindi chat
+• Safe math & live tasks
+• 5 autonomous Worker Jinns
+• Voice, Video Call, Screen Share & Cross-Device Emulator
+• 1GB-capped Android Game Emulator & Play Store runtime", actions: [{ label: "Open Android Emulator", view: "android-emulator" }] };
+        }
+        state.lastTopic = "general"; saveState();
+        return {
+          intent: "CONTEXT_RESPONSE", lang: lang, confidence: 0.78,
+          text: isRoman ? "Samajh gaya " + addr + "! Aapne "" + text + "" kaha hai. Try: 'Android game emulator kholo', 'jinns status', ya koi math expression." : "Got it, " + addr + "! I logged: "" + text + "". Try opening the Android Game Emulator, checking worker jinns, or typing 'Help'.",
+          actions: [{ label: "Android Emulator", view: "android-emulator" }, { label: "Open Workers", view: "workers" }]
+        };
+      }
+      function appendChatMessage(role, text, meta) {
+        const log = document.getElementById("chatLog");
+        if (!log) return;
+        const msgEl = document.createElement("div");
+        msgEl.className = "msg " + role;
+        const bubble = document.createElement("div");
+        bubble.className = "msg-bubble";
+        bubble.textContent = text;
+        msgEl.appendChild(bubble);
+        if (meta) {
+          const metaEl = document.createElement("div");
+          metaEl.className = "msg-meta";
+          const parts = [meta.time || formatNow().time];
+          if (meta.intent) parts.push("Intent: " + meta.intent);
+          if (meta.lang) parts.push(meta.lang);
+          if (typeof meta.confidence === "number") parts.push(Math.round(meta.confidence * 100) + "%");
+          metaEl.textContent = parts.join(" • ");
+          msgEl.appendChild(metaEl);
+          if (Array.isArray(meta.actions) && meta.actions.length) {
+            const actRow = document.createElement("div");
+            actRow.className = "msg-actions";
+            meta.actions.forEach(function (act) {
+              const btn = document.createElement("button");
+              btn.type = "button";
+              btn.className = "btn btn-secondary btn-xs";
+              btn.textContent = act.label;
+              btn.addEventListener("click", function () {
+                if (act.view) switchView(act.view);
+                if (act.action === "runCycle") runWorkerCycle();
+              });
+              actRow.appendChild(btn);
+            });
+            msgEl.appendChild(actRow);
+          }
+        }
+        log.appendChild(msgEl);
+        log.scrollTop = log.scrollHeight;
+      }
+      function handleUserMessage(text) {
+        const clean = text.trim();
+        if (!clean) return;
+        appendChatMessage("user", clean, { time: formatNow().time });
+        const reply = parseAndRespond(clean);
+        const langBadge = document.getElementById("chatLangBadge");
+        if (langBadge) langBadge.textContent = "Lang: " + reply.lang;
+        appendChatMessage("bot", reply.text, { time: formatNow().time, intent: reply.intent, lang: reply.lang, confidence: reply.confidence, actions: reply.actions });
+        updateStatsUI();
+        if (ttsEnabled) speakText(reply.text);
+        addLog("Chat [" + reply.intent + "]: " + clean.slice(0, 60));
+      }
+      /* ===== Worker Jinns ===== */
+      function renderJinns() {
+        const container = document.getElementById("jinnList");
+        if (!container) return;
+        container.innerHTML = "";
+        state.jinns.forEach(function (jinn) {
+          const row = document.createElement("div");
+          row.className = "jinn-row";
+          row.innerHTML = "<div><strong>" + escapeHtml(jinn.name) + "</strong> <span class='muted'>— " + escapeHtml(jinn.role) + "</span><div class='progress-track'><div class='progress-fill' style='width:" + jinn.health + "%'></div></div><div class='muted' style='margin-top:4px;font-size:11.5px;'>Health: " + jinn.health + "% • Tasks: " + jinn.tasksDone + "</div></div><div style='display:flex;align-items:center;gap:8px;'><span class='badge " + (jinn.active ? "" : "badge-danger") + "'>" + (jinn.active ? "ACTIVE" : "PAUSED") + "</span><button type='button' class='btn btn-secondary btn-xs' data-toggle-jinn='" + escapeHtml(jinn.id) + "'>" + (jinn.active ? "Pause" : "Activate") + "</button></div>";
+          container.appendChild(row);
+        });
+        container.querySelectorAll("[data-toggle-jinn]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            const target = state.jinns.find(function (j) { return j.id === btn.getAttribute("data-toggle-jinn"); });
+            if (target) { target.active = !target.active; saveState(); renderJinns(); updateStatsUI(); addLog("Worker " + target.name + " set to " + (target.active ? "ACTIVE" : "PAUSED")); }
+          });
+        });
+      }
+      function activateAllJinns() {
+        state.jinns.forEach(function (j) { j.active = true; j.health = Math.min(100, Math.max(95, j.health)); });
+        saveState(); renderJinns(); updateStatsUI(); addLog("All 5 worker jinns activated.");
+      }
+      function runWorkerCycle() {
+        let count = 0;
+        state.jinns.forEach(function (j) { if (j.active) { j.tasksDone += 1; count += 1; } });
+        state.completedTasks += count; saveState(); renderJinns(); updateStatsUI(); addLog("Autonomous cycle ran across " + count + " active jinns.");
+      }
+      function scoldShakeJinns() {
+        document.querySelectorAll(".jinn-row").forEach(function (row) { row.classList.remove("shaking"); void row.offsetWidth; row.classList.add("shaking"); });
+        addLog("Scold shake dispatched to worker jinns.");
+      }
+      /* ===== Android Game Emulator (Strict <=1GB Cap) ===== */
+      function addEmuLog(msg) {
+        const logEl = document.getElementById("runtimeLog");
+        if (!logEl) return;
+        const d = document.createElement("div");
+        d.textContent = "[" + new Date().toLocaleTimeString() + "] " + msg;
+        logEl.prepend(d);
+      }
+      function checkGamePolicy(name, sizeMb, category) {
+        if (isNaN(sizeMb) || sizeMb <= 0) return { ok: false, reason: "Invalid size." };
+        if (sizeMb > MAX_GAME_SIZE_MB) return { ok: false, reason: "BLOCKED (>1GB): " + name + " (" + sizeMb + " MB, " + category + ") exceeds the strict 1024 MB cap." };
+        return { ok: true, reason: "APPROVED (≤1GB): " + name + " (" + sizeMb + " MB, " + category + ") is allowed in the browser runtime." };
+      }
+      let activeGameColor = "#38bdf8", emuRunning = false, emuPx = 0, emuOffset = 0, keyLeft = false, keyRight = false;
+      function startEmuPreview() {
+        if (!emuRunning) { emuRunning = true; requestAnimationFrame(emuTick); }
+      }
+      function emuTick() {
+        const canvas = document.getElementById("previewCanvas");
+        if (!canvas) return;
+        const ctx = canvas.getContext("2d");
+        const w = canvas.width, h = canvas.height, hy = h * 0.35;
+        emuOffset = (emuOffset + 0.03) % 1;
+        if (keyLeft) emuPx = Math.max(-1, emuPx - 0.04);
+        if (keyRight) emuPx = Math.min(1, emuPx + 0.04);
+        ctx.fillStyle = "#0b1730"; ctx.fillRect(0, 0, w, hy);
+        ctx.fillStyle = "#0e221b"; ctx.fillRect(0, hy, w, h - hy);
+        ctx.fillStyle = "#1f2937"; ctx.beginPath(); ctx.moveTo(w*0.42, hy); ctx.lineTo(w*0.58, hy); ctx.lineTo(w*0.92, h); ctx.lineTo(w*0.08, h); ctx.closePath(); ctx.fill();
+        ctx.strokeStyle = "#fde68a"; ctx.lineWidth = 4;
+        for (let i = 0; i < 7; i++) {
+          const t = ((i / 7) + emuOffset) % 1;
+          const y1 = hy + t * t * (h - hy);
+          const y2 = hy + Math.min(1, t + 0.06) ** 2 * (h - hy);
+          ctx.beginPath(); ctx.moveTo(w / 2, y1); ctx.lineTo(w / 2, y2); ctx.stroke();
+        }
+        const x = w / 2 + emuPx * w * 0.25;
+        ctx.fillStyle = activeGameColor; ctx.fillRect(x - 32, h - 46, 64, 28);
+        requestAnimationFrame(emuTick);
+      }
+      function renderGameLibrary() {
+        const cat = document.getElementById("catFilter").value;
+        const list = document.getElementById("gameLibrary");
+        list.innerHTML = "";
+        const filtered = cat === "ALL" ? ANDROID_GAMES : ANDROID_GAMES.filter(function (g) { return g.category === cat; });
+        let okCount = 0, blockedCount = 0;
+        filtered.forEach(function (g) {
+          const res = checkGamePolicy(g.name, g.sizeMb, g.category);
+          if (res.ok) okCount++; else blockedCount++;
+          const row = document.createElement("div");
+          row.className = "game-item" + (res.ok ? "" : " blocked");
+          row.innerHTML = "<div><div class='game-title'>" + escapeHtml(g.name) + "</div><div class='game-meta'>" + escapeHtml(g.category) + " • " + g.sizeMb + " MB • " + (res.ok ? "Eligible (≤1GB)" : "Excluded (>1GB Policy)") + "</div></div>";
+          const btn = document.createElement("button");
+          btn.className = res.ok ? "btn btn-sky btn-sm" : "btn btn-danger btn-sm";
+          btn.textContent = res.ok ? "Run in Browser" : "Blocked (>1GB)";
+          btn.disabled = !res.ok;
+          btn.addEventListener("click", function () {
+            activeGameColor = g.color;
+            document.getElementById("activeGameLabel").textContent = "Running: " + g.name + " (" + g.sizeMb + " MB • " + g.category + ")";
+            addEmuLog("Launched " + g.name + " (" + g.sizeMb + " MB, " + g.category + ") in zero-download runtime.");
+            addLog("Android Emulator launched: " + g.name);
+            startEmuPreview();
+          });
+          row.appendChild(btn);
+          list.appendChild(row);
+        });
+        document.getElementById("filterSummary").textContent = okCount + " allowed • " + blockedCount + " blocked (>1GB)";
+      }
+      /* ===== Stats & Navigation ===== */
+      const VIEW_LABELS = {
+        chat: "AI Chat", voice: "Voice Chat", video: "Video Call", screen: "Screen Share",
+        emulator: "Cross-Device Emulator", "android-emulator": "Android Emulator (≤1GB)",
+        workers: "Worker Jinns", logs: "Activity Log", admin: "Admin Portal"
       };
-      $('btnAddWorker').onclick = () => {
-        const name = $('newWorkerName').value.trim();
-        const role = $('newWorkerRole').value.trim() || 'Autonomous Worker';
-        if (!name) return;
-        state.workers.push({ name, role, active: true });
-        $('newWorkerName').value = '';
-        $('newWorkerRole').value = '';
-        renderWorkers(); updateStats();
-        log('admin', `Added worker ${name}.`);
-      };
-      $('btnSaveConfig').onclick = () => {
-        const b = $('cfgBrandTitle').value.trim();
-        const p = $('cfgAdminPin').value.trim();
-        if (b) { state.brand = b; $('headerBrand').textContent = b; }
-        if (p) state.pin = p;
-        log('admin', 'Configuration saved.');
-      };
-      renderWorkers();
-      renderLogs();
-      updateStats();
+      function updateStatsUI() {
+        const activeCount = state.jinns.filter(function (j) { return j.active; }).length;
+        const hw = document.getElementById("headerWorkerBadge");
+        if (hw) { hw.textContent = activeCount + "/5 Jinns ON"; hw.className = "badge " + (activeCount === 5 ? "" : "badge-warn"); }
+        const ab = document.getElementById("headerAdminBadge");
+        if (ab) { ab.textContent = isAdminUnlocked ? "Admin: Mohsin" : "Guest Mode"; ab.className = "badge " + (isAdminUnlocked ? "badge-indigo" : "badge-warn"); }
+        document.getElementById("adminBalanceStat").textContent = "$" + state.balance.toFixed(2);
+        document.getElementById("adminImpressionsStat").textContent = String(state.adImpressions);
+        document.getElementById("adminTasksStat").textContent = String(state.completedTasks);
+        document.getElementById("adminTurnsStat").textContent = String(state.chatTurns);
+      }
+      function switchView(viewId) {
+        document.querySelectorAll(".view").forEach(function (v) { v.classList.remove("active"); });
+        const target = document.getElementById("view-" + viewId);
+        if (target) target.classList.add("active");
+        document.querySelectorAll(".nav-item[data-view]").forEach(function (btn) {
+          btn.classList.toggle("active", btn.getAttribute("data-view") === viewId);
+        });
+        document.getElementById("activeViewBadge").textContent = VIEW_LABELS[viewId] || "Workspace";
+        closeSidebar();
+      }
+      function openSidebar() { document.getElementById("sidebar").classList.add("open"); document.getElementById("sidebarBackdrop").classList.add("open"); document.body.classList.add("sidebar-open"); }
+      function closeSidebar() { document.getElementById("sidebar").classList.remove("open"); document.getElementById("sidebarBackdrop").classList.remove("open"); document.body.classList.remove("sidebar-open"); }
+      function exportStateJSON() {
+        const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a"); a.href = url; a.download = "aladdin-ai-v2-combined-state.json"; a.click();
+        setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+        addLog("Exported workspace state JSON.");
+      }
+      /* ===== Admin Modal ===== */
+      function openAdminModal() {
+        document.getElementById("adminPinInput").value = "";
+        document.getElementById("adminPinError").textContent = "";
+        document.getElementById("adminModalBackdrop").classList.add("open");
+        setTimeout(function () { document.getElementById("adminPinInput").focus(); }, 60);
+      }
+      function closeAdminModal() { document.getElementById("adminModalBackdrop").classList.remove("open"); }
+      function submitAdminPin() {
+        if (document.getElementById("adminPinInput").value.trim() === ADMIN_PIN) {
+          isAdminUnlocked = true; closeAdminModal();
+          document.getElementById("adminLockedCard").classList.add("hidden");
+          document.getElementById("adminUnlockedCard").classList.remove("hidden");
+          updateStatsUI(); switchView("admin"); addLog("Admin Portal unlocked (Mohsin).");
+        } else {
+          document.getElementById("adminPinError").textContent = "Incorrect PIN. Please try again.";
+        }
+      }
+      /* ===== Media & Voice ===== */
+      async function startVideo() {
+        const badge = document.getElementById("videoStatusBadge"), frame = document.getElementById("videoFrame");
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { badge.textContent = "Unsupported"; frame.innerHTML = "<span class='muted'>Camera API unavailable.</span>"; return; }
+        try {
+          videoStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+          const video = document.createElement("video"); video.srcObject = videoStream; video.autoplay = true; video.playsInline = true; video.muted = true;
+          frame.innerHTML = ""; frame.appendChild(video); badge.textContent = "Live"; badge.className = "badge";
+          document.getElementById("btnStartVideo").disabled = true; document.getElementById("btnStopVideo").disabled = false;
+          addLog("Video call preview started.");
+        } catch (err) { badge.textContent = "Denied"; badge.className = "badge badge-danger"; }
+      }
+      function stopVideo() {
+        if (videoStream) { videoStream.getTracks().forEach(function (t) { t.stop(); }); videoStream = null; }
+        document.getElementById("videoFrame").innerHTML = "<span class='muted'>Camera preview is idle.</span>";
+        document.getElementById("videoStatusBadge").textContent = "Idle"; document.getElementById("videoStatusBadge").className = "badge badge-warn";
+        document.getElementById("btnStartVideo").disabled = false; document.getElementById("btnStopVideo").disabled = true;
+      }
+      async function startScreen() {
+        const badge = document.getElementById("screenStatusBadge"), frame = document.getElementById("screenFrame");
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia) { badge.textContent = "Unsupported"; frame.innerHTML = "<span class='muted'>Screen Share API unavailable.</span>"; return; }
+        try {
+          screenStream = await navigator.mediaDevices.getDisplayMedia({ video: true });
+          const video = document.createElement("video"); video.srcObject = screenStream; video.autoplay = true; video.playsInline = true;
+          frame.innerHTML = ""; frame.appendChild(video); badge.textContent = "Sharing"; badge.className = "badge";
+          document.getElementById("btnStartScreen").disabled = true; document.getElementById("btnStopScreen").disabled = false;
+          screenStream.getVideoTracks()[0].addEventListener("ended", stopScreen);
+          addLog("Screen share started.");
+        } catch (err) { badge.textContent = "Cancelled"; badge.className = "badge badge-warn"; }
+      }
+      function stopScreen() {
+        if (screenStream) { screenStream.getTracks().forEach(function (t) { t.stop(); }); screenStream = null; }
+        document.getElementById("screenFrame").innerHTML = "<span class='muted'>Screen share preview is idle.</span>";
+        document.getElementById("screenStatusBadge").textContent = "Idle"; document.getElementById("screenStatusBadge").className = "badge badge-warn";
+        document.getElementById("btnStartScreen").disabled = false; document.getElementById("btnStopScreen").disabled = true;
+      }
+      function startVoice() {
+        const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+        const badge = document.getElementById("voiceStatusBadge"), transcript = document.getElementById("voiceTranscript");
+        if (!SpeechRec) { badge.textContent = "Unsupported"; badge.className = "badge badge-danger"; transcript.textContent = "SpeechRecognition API not available."; return; }
+        if (isListening) return;
+        recognition = new SpeechRec(); recognition.lang = "en-IN"; recognition.interimResults = false; recognition.maxAlternatives = 1;
+        recognition.onstart = function () { isListening = true; badge.textContent = "Listening..."; badge.className = "badge"; document.getElementById("btnStartVoice").disabled = true; document.getElementById("btnStopVoice").disabled = false; };
+        recognition.onresult = function (e) { const spoken = e.results[0][0].transcript; transcript.textContent = "You said: "" + spoken + """; handleUserMessage(spoken); };
+        recognition.onerror = function (e) { transcript.textContent = "Voice error: " + (e.error || "unknown"); };
+        recognition.onend = function () { isListening = false; badge.textContent = "Status: Idle"; badge.className = "badge badge-warn"; document.getElementById("btnStartVoice").disabled = false; document.getElementById("btnStopVoice").disabled = true; };
+        try { recognition.start(); } catch (err) {}
+      }
+      function stopVoice() { if (recognition && isListening) { try { recognition.stop(); } catch (err) {} } }
+      /* ===== Init ===== */
+      function init() {
+        function enterApp() {
+          document.getElementById("introScreen").classList.add("hide");
+          addLog("Entered Aladdin AI v2 Master Combined workspace (" + detectOS() + ").");
+        }
+        document.getElementById("btnEnterApp").addEventListener("click", enterApp);
+        document.getElementById("lampStage").addEventListener("click", enterApp);
+        document.getElementById("btnReplayIntro").addEventListener("click", function () { closeSidebar(); document.getElementById("introScreen").classList.remove("hide"); });
+        document.getElementById("btnMenuToggle").addEventListener("click", openSidebar);
+        document.getElementById("btnSidebarClose").addEventListener("click", closeSidebar);
+        document.getElementById("sidebarBackdrop").addEventListener("click", closeSidebar);
+        document.querySelectorAll(".nav-item[data-view]").forEach(function (btn) {
+          btn.addEventListener("click", function () { switchView(btn.getAttribute("data-view")); });
+        });
+        document.getElementById("chatForm").addEventListener("submit", function (e) {
+          e.preventDefault(); const input = document.getElementById("chatInput"); handleUserMessage(input.value); input.value = "";
+        });
+        document.querySelectorAll("#quickChips .chip").forEach(function (chip) {
+          chip.addEventListener("click", function () { handleUserMessage(chip.getAttribute("data-prompt") || chip.textContent); });
+        });
+        document.getElementById("btnClearChat").addEventListener("click", function () {
+          document.getElementById("chatLog").innerHTML = "";
+          appendChatMessage("bot", "Chat cleared! Hukum Mere Aaka — main phir se tayyar hoon.", { intent: "READY", lang: "Roman Urdu/Hindi", confidence: 1 });
+        });
+        document.getElementById("btnTtsToggle").addEventListener("click", function (e) {
+          ttsEnabled = !ttsEnabled; e.target.textContent = "🔊 TTS: " + (ttsEnabled ? "ON" : "OFF");
+        });
+        document.getElementById("btnStartVoice").addEventListener("click", startVoice);
+        document.getElementById("btnStopVoice").addEventListener("click", stopVoice);
+        document.getElementById("btnReplayGreeting").addEventListener("click", function () { speakText("Hukum Mere Aaka! Aladdin AI v2 Master Combined Edition is live."); });
+        document.addEventListener("keydown", function (e) {
+          if (e.ctrlKey && e.code === "Space") { e.preventDefault(); switchView("voice"); startVoice(); }
+          if (e.key === "ArrowLeft" || e.key === "a") keyLeft = true;
+          if (e.key === "ArrowRight" || e.key === "d") keyRight = true;
+        });
+        document.addEventListener("keyup", function (e) {
+          if (e.key === "ArrowLeft" || e.key === "a") keyLeft = false;
+          if (e.key === "ArrowRight" || e.key === "d") keyRight = false;
+        });
+        document.getElementById("btnStartVideo").addEventListener("click", startVideo);
+        document.getElementById("btnStopVideo").addEventListener("click", stopVideo);
+        document.getElementById("btnStartScreen").addEventListener("click", startScreen);
+        document.getElementById("btnStopScreen").addEventListener("click", stopScreen);
+        const emuShell = document.getElementById("emulatorShell"), emuBadge = document.getElementById("emuModeBadge");
+        document.getElementById("emuDetails").textContent = "Detected OS: " + detectOS() + " • Viewport: " + window.innerWidth + "×" + window.innerHeight;
+        document.getElementById("btnEmuMobile").addEventListener("click", function () { emuShell.className = "emulator-shell mobile"; emuBadge.textContent = "Mobile • 400px"; });
+        document.getElementById("btnEmuDesktop").addEventListener("click", function () { emuShell.className = "emulator-shell desktop"; emuBadge.textContent = "Desktop • 100%"; });
+        document.getElementById("btnEmuPing").addEventListener("click", function () { addLog("Emulator pinged all active worker jinns."); });
+        document.getElementById("btnEmuGreet").addEventListener("click", function () { speakText("Aladdin AI v2 Emulator online!"); });
+        // Android Game Emulator listeners
+        document.getElementById("catFilter").addEventListener("change", renderGameLibrary);
+        document.getElementById("applyProfileBtn").addEventListener("click", function () {
+          const p = document.getElementById("profileSelect").value;
+          document.getElementById("statRam").textContent = p === "balanced" ? "3 GB" : p === "smooth" ? "2 GB" : "1.5 GB";
+          addEmuLog("Profile applied: " + p.toUpperCase() + " (Strict 1024 MB cap active).");
+        });
+        document.getElementById("checkPolicyBtn").addEventListener("click", function () {
+          const n = document.getElementById("simName").value.trim() || "Play Store Game";
+          const s = Number(document.getElementById("simSize").value);
+          const c = document.getElementById("simCategory").value;
+          const res = checkGamePolicy(n, s, c);
+          const out = document.getElementById("policyResult");
+          out.className = res.ok ? "emu-status-ok" : "emu-status-err";
+          out.textContent = res.reason;
+          addEmuLog(res.reason);
+        });
+        document.getElementById("apkFileInput").addEventListener("change", function (e) {
+          const f = e.target.files[0]; if (!f) return;
+          const mb = Math.round((f.size / (1024 * 1024)) * 10) / 10;
+          const res = checkGamePolicy(f.name, mb, "Play Store APK");
+          const out = document.getElementById("policyResult");
+          out.className = res.ok ? "emu-status-ok" : "emu-status-err";
+          out.textContent = res.reason;
+          addEmuLog(res.reason);
+        });
+        document.getElementById("startPreviewBtn").addEventListener("click", function () {
+          emuPx = 0; startEmuPreview(); addEmuLog("Browser preview started.");
+        });
+        document.getElementById("btnActivateAll").addEventListener("click", activateAllJinns);
+        document.getElementById("btnRunCycle").addEventListener("click", runWorkerCycle);
+        document.getElementById("btnScoldShake").addEventListener("click", scoldShakeJinns);
+        document.getElementById("btnClearLog").addEventListener("click", function () { state.logs = []; saveState(); renderLogs(); });
+        document.getElementById("btnExportState").addEventListener("click", exportStateJSON);
+        document.getElementById("btnOpenAdminModal").addEventListener("click", openAdminModal);
+        document.getElementById("btnCancelPin").addEventListener("click", closeAdminModal);
+        document.getElementById("btnSubmitPin").addEventListener("click", submitAdminPin);
+        document.getElementById("adminPinInput").addEventListener("keydown", function (e) { if (e.key === "Enter") submitAdminPin(); });
+        document.getElementById("btnLockAdmin").addEventListener("click", function () {
+          isAdminUnlocked = false; document.getElementById("adminUnlockedCard").classList.add("hidden"); document.getElementById("adminLockedCard").classList.remove("hidden"); updateStatsUI(); addLog("Admin Portal locked.");
+        });
+        document.getElementById("btnSimAd").addEventListener("click", function () {
+          state.adImpressions += 1; state.balance = Math.round((state.balance + 0.05) * 100) / 100; saveState(); updateStatsUI(); addLog("Simulated ad impression (+$0.05).");
+        });
+        document.getElementById("btnAdminActivateAll").addEventListener("click", activateAllJinns);
+        document.getElementById("btnAdminExport").addEventListener("click", exportStateJSON);
+        document.getElementById("btnResetState").addEventListener("click", function () {
+          state.balance = 0; state.adImpressions = 0; state.completedTasks = 0; state.tasks = [];
+          state.jinns.forEach(function (j) { j.tasksDone = 0; }); saveState(); renderJinns(); updateStatsUI(); addLog("Admin reset earnings and tasks.");
+        });
+        renderJinns();
+        renderLogs();
+        renderGameLibrary();
+        updateStatsUI();
+        addEmuLog("Universal Play Store 1 GB (1024 MB) cap active across all categories.");
+        addEmuLog("Excluded 3 oversized games (>1GB): Ultra Open-World Racing (2850 MB), Titan Battle Royale HD (3400 MB), World Pro Soccer 26 (1950 MB).");
+        appendChatMessage(
+          "bot",
+          "Hukum Mere Aaka! Aladdin AI v2 Master Combined Edition is live.
+Open the menu (☰) to switch between AI Chat, Voice, Video, Screen Share, Cross-Device Emulator, the 1GB-capped Android Game Emulator, Worker Jinns, Activity Log, or Admin Portal!",
+          { time: formatNow().time, intent: "SYSTEM_READY", lang: "Bilingual", confidence: 1 }
+        );
+      }
+      if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
+      else init();
     })();
   </script>
 </body>
