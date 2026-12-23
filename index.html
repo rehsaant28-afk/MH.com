@@ -1,78 +1,2413 @@
+<!DOCTYPE html>
 <html lang="en">
 <head>
- <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
- <title>Aladdin AI</title>
- <meta name="theme-color" content="#0f172a" />
- <style>
- :root {
-    --bg: #0f172a;
-    --card: rgba(255, 255, 255, 0.06); 
-    --text: #e5e7eb; --accent: #a78bfa;
-    --accent2: #22d3ee;
-  }
- * { box-sizing: border-box; }
-  body {
-    margin: 0;
-    font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
-    background: var(--bg);
-    color: var(--text);
-  }
- header, footer {
-    padding: 16px 20px;
-  }
- header {
-    display: flex;
- align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-  }
-  main {
-    padding: 20px;
-    display: grid;
-    gap: 16px;
-    grid-template-columns: repeat(
-  auto-fit, minmax(240px, 1fr)
-    );
-  }
- .card {
-    background: var(--card);
-    border: 1px solid rgba(255,255,255,0.08);
-    border-radius: 16px;
-    padding: 16px;
- }
- .btn {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    padding: 10px 14px;
-    border-radius: 12px;
-    border: 1px solid rgba(255,255,255,0.12);
-    background: linear-gradient(135deg, var(--accent), var(--accent2));
-    color: #fff;
-    font-weight: 600;
-    text-decoration: none;
-    cursor: pointer;
-  }
- .btn.secondary {
-    background: transparent{
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Aladdin AI v2 Master — Standalone Web App</title>
+<script id="localAdPlaceholderConfig" type="application/json">
+{"provider":"local-placeholder","externalScripts":false,"hideInViews":["chat"]}
+</script>
+<style>
+:root {
+  --bg: #0f172a;
+  --bg-deep: #020617;
+  --card: #1e293b;
+  --border: #334155;
+  --accent: #38bdf8;
+  --gold: #fbbf24;
+  --purple: #8b5cf6;
+  --ok: #22c55e;
+  --warn: #f59e0b;
+  --danger: #ef4444;
+  --text: #f8fafc;
+  --muted: #94a3b8;
+  --sidebar-w: 260px;
+}
+* { box-sizing: border-box; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+body { margin: 0; background: var(--bg); color: var(--text); min-height: 100vh; overflow-x: hidden; }
+#introScreen {
+  position: fixed; inset: 0; z-index: 9999;
+  background: radial-gradient(circle at 50% 42%, #1e1b4b 0%, #090d24 55%, #020617 100%);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  text-align: center; padding: 24px;
+  transition: opacity 0.45s ease, visibility 0.45s ease;
+}
+#introScreen.hidden { opacity: 0 !important; visibility: hidden !important; pointer-events: none !important; display: none !important; }
+.intro-lamp { width: 120px; height: 84px; display: flex; align-items: center; justify-content: center; margin-bottom: 12px; filter: drop-shadow(0 0 24px rgba(251, 191, 36, 0.65)); animation: floatLamp 3s ease-in-out infinite; cursor: pointer; }
+.intro-lamp svg { width: 100%; height: 100%; display: block; }
+@keyframes floatLamp { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+.intro-title { font-size: 2rem; margin: 4px 0 8px; color: var(--gold); }
+.intro-sub { color: var(--muted); max-width: 460px; margin: 0 0 22px; font-size: 0.95rem; line-height: 1.5; }
+button, input, select, textarea {
+  border-radius: 8px; border: 1px solid #475569; padding: 9px 14px;
+  background: var(--bg); color: var(--text); font-size: 14px;
+}
+button { background: var(--accent); color: #0f172a; font-weight: 600; border: none; cursor: pointer; transition: filter 0.15s; }
+button:hover:not(:disabled) { filter: brightness(1.08); }
+button.secondary { background: #334155; color: var(--text); }
+button.gold { background: var(--gold); color: #0f172a; }
+button.danger { background: var(--danger); color: #fff; }
+button.success { background: var(--ok); color: #052e16; }
+button:disabled { opacity: 0.5; cursor: not-allowed; }
+.layout { display: flex; min-height: 100vh; }
+.sidebar {
+  width: var(--sidebar-w); background: var(--bg-deep); border-right: 1px solid var(--border);
+  display: flex; flex-direction: column; padding: 16px 12px; gap: 6px;
+  position: fixed; top: 0; left: 0; bottom: 0; z-index: 100;
+  transition: transform 0.25s ease;
+  overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
+}
+.sidebar.collapsed { transform: translateX(-100%); }
+.sidebar-brand {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 6px 8px 14px; border-bottom: 1px solid var(--border); margin-bottom: 6px;
+}
+.sidebar-brand strong { color: var(--gold); font-size: 1.05rem; }
+.nav-item {
+  display: flex; align-items: center; gap: 10px; width: 100%;
+  background: transparent; color: var(--text); border: 1px solid transparent;
+  padding: 11px 12px; border-radius: 8px; text-align: left; font-weight: 500;
+}
+.nav-item:hover { background: #1e293b; }
+.nav-item.active { background: #1e293b; border-color: var(--accent); color: var(--accent); font-weight: 600; }
+.sidebar-footer { margin-top: auto; padding-top: 12px; border-top: 1px solid var(--border); display: grid; gap: 8px; }
+.backdrop { display: none; position: fixed; inset: 0; background: rgba(2, 6, 23, 0.65); z-index: 90; }
+.backdrop.show { display: block; }
+.main-wrap {
+  flex: 1; margin-left: var(--sidebar-w); display: flex; flex-direction: column;
+  transition: margin-left 0.25s ease; min-width: 0;
+}
+.main-wrap.expanded { margin-left: 0; }
+.topbar {
+  position: sticky; top: 0; z-index: 50;
+  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+  padding: 12px 18px; background: rgba(15, 23, 42, 0.92); backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--border);
+}
+.row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.badge { padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; background: #334155; color: var(--text); }
+.badge.admin { background: var(--ok); color: #052e16; }
+.badge.gold { background: rgba(251, 191, 36, 0.16); color: var(--gold); border: 1px solid rgba(251, 191, 36, 0.4); }
+.content { padding: 20px; max-width: 980px; width: 100%; margin: 0 auto; display: grid; gap: 16px; }
+.view { display: none; gap: 16px; }
+.view.active { display: grid; }
+.card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 18px; }
+.card h2, .card h3 { margin-top: 0; }
+.muted { color: var(--muted); font-size: 13px; }
+.admin-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
+.stat-pill { background: var(--bg-deep); border: 1px solid var(--border); border-radius: 10px; padding: 10px 14px; display: flex; justify-content: space-between; align-items: center; }
+.ad-slot {
+  display: none; background: #0f172a; border: 1px dashed #475569; border-radius: 10px;
+  padding: 12px 16px; color: var(--muted); font-size: 13px;
+  align-items: center; justify-content: space-between; gap: 12px;
+}
+.ad-slot.visible { display: flex; }
+.ad-slot.format-compact { padding: 8px 12px; font-size: 12px; }
+.ad-slot.format-notice { background: transparent; border-style: solid; border-color: var(--border); }
+.chat-box {
+  height: 360px; overflow-y: auto; background: var(--bg-deep); border: 1px solid var(--border);
+  border-radius: 8px; padding: 12px; display: flex; flex-direction: column; gap: 10px; margin: 12px 0;
+}
+.msg { padding: 10px 13px; border-radius: 10px; max-width: 86%; font-size: 14px; line-height: 1.5; white-space: pre-wrap; }
+.msg.user { align-self: flex-end; background: #1d4ed8; color: #f8fafc; }
+.msg.bot { align-self: flex-start; background: #1e293b; border: 1px solid var(--border); }
+.msg-header { font-weight: 700; color: var(--gold); margin-bottom: 4px; font-size: 13px; display: flex; align-items: center; gap: 8px; }
+.msg-lang { font-size: 11px; font-weight: 500; color: var(--muted); background: rgba(148, 163, 184, 0.14); padding: 1px 7px; border-radius: 999px; }
+.msg-speak-btn { margin-left: auto; padding: 2px 8px; font-size: 11px; font-weight: 600; border-radius: 999px; background: rgba(56, 189, 248, 0.14); color: var(--accent); border: 1px solid rgba(56, 189, 248, 0.35); cursor: pointer; }
+.msg-speak-btn:hover { background: rgba(56, 189, 248, 0.25); }
+.msg-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.msg-links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.msg-link {
+  display: inline-flex; align-items: center; gap: 4px;
+  font-size: 12px; color: var(--gold); text-decoration: none;
+  padding: 4px 10px; border-radius: 999px;
+  background: rgba(251, 191, 36, 0.12); border: 1px solid rgba(251, 191, 36, 0.35);
+}
+.msg-link:hover { background: rgba(251, 191, 36, 0.22); }
+.chip-btn {
+  padding: 5px 10px; border-radius: 999px; font-size: 12px; font-weight: 500;
+  background: rgba(56, 189, 248, 0.14); color: var(--accent); border: 1px solid rgba(56, 189, 248, 0.4);
+  cursor: pointer;
+}
+.chip-btn:hover { background: rgba(56, 189, 248, 0.25); }
+canvas { width: 100%; max-width: 420px; height: 220px; background: var(--bg-deep); border: 2px solid var(--accent); border-radius: 8px; display: block; margin-top: 12px; }
+#toast {
+  position: fixed; bottom: 20px; right: 20px; z-index: 9999;
+  background: var(--card); border: 1px solid var(--accent); color: var(--text);
+  padding: 10px 16px; border-radius: 10px; font-size: 13px; font-weight: 600;
+  opacity: 0; pointer-events: none; transition: opacity 0.25s ease;
+}
+#toast.show { opacity: 1; }
+@media (max-width: 820px) {
+  .main-wrap { margin-left: 0; }
+  .sidebar { transform: translateX(-100%); }
+  .sidebar.open { transform: translateX(0); }
+}
+/* Full-Featured Android Emulator */
+.emu-workspace {
+  display: grid;
+  grid-template-columns: minmax(300px, auto) minmax(260px, 1fr);
+  gap: 18px;
+  align-items: start;
+}
+@media (max-width: 900px) {
+  .emu-workspace { grid-template-columns: 1fr; justify-items: center; }
+  .emu-controls-col { width: 100%; }
+}
+.emu-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+.emu-device {
+  position: relative;
+  width: 320px;
+  height: 610px;
+  background: #0b1120;
+  border: 6px solid #334155;
+  border-radius: 34px;
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.65), inset 0 0 0 1px rgba(255,255,255,0.08);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  transition: width 0.25s ease, height 0.25s ease, border-color 0.2s ease, border-radius 0.25s ease;
+  user-select: none;
+}
+.emu-device.landscape {
+  width: 580px;
+  height: 330px;
+  max-width: 100%;
+  border-radius: 26px;
+}
+.emu-device.skin-pixel { border-color: #475569; }
+.emu-device.skin-galaxy { border-color: #1e293b; border-radius: 18px; }
+.emu-device.skin-oneplus { border-color: #3f3f46; border-radius: 30px; }
+.emu-device.skin-tablet { width: 460px; height: 600px; max-width: 100%; border-radius: 22px; border-color: #475569; }
+.emu-device.skin-tablet.landscape { width: 640px; height: 420px; }
+.emu-screen {
+  position: relative;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  background: linear-gradient(160deg, #0f172a 0%, #1e1b4b 55%, #020617 100%);
+  color: #f8fafc;
+  overflow: hidden;
+  font-size: 13px;
+}
+.emu-screen.light-theme {
+  background: linear-gradient(160deg, #e2e8f0 0%, #f1f5f9 60%, #dbeafe 100%);
+  color: #0f172a;
+}
+.emu-screen.asleep {
+  background: #020617 !important;
+  color: #94a3b8 !important;
+}
+.emu-screen.asleep .emu-body,
+.emu-screen.asleep .emu-navbar,
+.emu-screen.asleep .emu-statusbar { opacity: 0; pointer-events: none; }
+.emu-screen.flashlight-on {
+  box-shadow: inset 0 0 0 999px rgba(254, 249, 195, 0.14);
+}
+.emu-sleep-overlay {
+  display: none;
+  position: absolute; inset: 0; z-index: 40;
+  background: #020617;
+  color: #64748b;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  cursor: pointer;
+}
+.emu-screen.asleep .emu-sleep-overlay { display: flex; }
+.emu-boot-overlay {
+  display: none;
+  position: absolute; inset: 0; z-index: 50;
+  background: #020617;
+  color: #f8fafc;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+.emu-boot-overlay.show { display: flex; }
+.emu-boot-ring {
+  width: 42px; height: 42px;
+  border-radius: 50%;
+  border: 3px solid #1e293b;
+  border-top-color: #38bdf8;
+  animation: emuSpin 0.8s linear infinite;
+}
+@keyframes emuSpin { to { transform: rotate(360deg); } }
+.emu-statusbar {
+  height: 28px;
+  padding: 0 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 11px;
+  font-weight: 600;
+  background: rgba(2, 6, 23, 0.35);
+  backdrop-filter: blur(4px);
+  z-index: 20;
+  cursor: pointer;
+}
+.emu-screen.light-theme .emu-statusbar { background: rgba(255, 255, 255, 0.55); }
+.emu-notch {
+  width: 10px; height: 10px;
+  border-radius: 50%;
+  background: #020617;
+  border: 1px solid #334155;
+}
+.emu-status-icons { display: flex; align-items: center; gap: 6px; }
+.emu-vol-hud {
+  position: absolute;
+  top: 40px; right: 10px;
+  z-index: 35;
+  background: rgba(15, 23, 42, 0.92);
+  color: #f8fafc;
+  border: 1px solid #334155;
+  border-radius: 10px;
+  padding: 6px 10px;
+  font-size: 11px;
+  font-weight: 600;
+  display: none;
+}
+.emu-vol-hud.show { display: block; }
+.emu-shade {
+  display: none;
+  position: absolute;
+  top: 28px; left: 0; right: 0;
+  z-index: 30;
+  background: rgba(15, 23, 42, 0.96);
+  color: #f8fafc;
+  border-bottom: 1px solid #334155;
+  padding: 12px;
+  gap: 10px;
+  flex-direction: column;
+}
+.emu-shade.open { display: flex; }
+.emu-qs-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+}
+.emu-qs-btn {
+  padding: 7px 4px;
+  border-radius: 10px;
+  background: #1e293b;
+  color: #cbd5e1;
+  font-size: 10px;
+  font-weight: 600;
+  border: 1px solid #334155;
+  text-align: center;
+  cursor: pointer;
+}
+.emu-qs-btn.on { background: #38bdf8; color: #0f172a; border-color: #38bdf8; }
+.emu-body {
+  position: relative;
+  flex: 1;
+  overflow-y: auto;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+}
+.emu-app-view { display: none; flex-direction: column; gap: 10px; flex: 1; }
+.emu-app-view.active { display: flex; }
+.emu-lock-time { font-size: 46px; font-weight: 700; letter-spacing: -1px; margin-top: 42px; text-align: center; }
+.emu-lock-date { font-size: 13px; color: #cbd5e1; text-align: center; margin-bottom: 16px; }
+.emu-screen.light-theme .emu-lock-date { color: #334155; }
+.emu-notif-card {
+  background: rgba(30, 41, 59, 0.78);
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  border-radius: 12px;
+  padding: 10px 12px;
+  font-size: 12px;
+}
+.emu-screen.light-theme .emu-notif-card { background: rgba(255,255,255,0.85); border-color: #cbd5e1; }
+.emu-home-search {
+  background: rgba(30, 41, 59, 0.75);
+  border: 1px solid rgba(148, 163, 184, 0.3);
+  border-radius: 999px;
+  padding: 8px 12px;
+  font-size: 12px;
+  color: inherit;
+  width: 100%;
+}
+.emu-screen.light-theme .emu-home-search { background: rgba(255,255,255,0.9); }
+.emu-app-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px 8px;
+  margin-top: 8px;
+}
+.emu-app-icon {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  background: transparent;
+  color: inherit;
+  border: none;
+  padding: 4px;
+  cursor: pointer;
+  font-size: 10px;
+  font-weight: 500;
+}
+.emu-app-tile {
+  width: 44px; height: 44px;
+  border-radius: 13px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  font-weight: 700;
+  color: #fff;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.28);
+}
+.emu-dock {
+  margin-top: auto;
+  display: flex;
+  justify-content: space-around;
+  padding: 8px 6px;
+  border-radius: 18px;
+  background: rgba(15, 23, 42, 0.52);
+  border: 1px solid rgba(148,163,184,0.2);
+}
+.emu-screen.light-theme .emu-dock { background: rgba(255,255,255,0.68); border-color: #cbd5e1; }
+.emu-app-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 6px;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.25);
+  font-weight: 700;
+  font-size: 13px;
+}
+.emu-calc-display {
+  background: rgba(2, 6, 23, 0.65);
+  color: #f8fafc;
+  border: 1px solid #334155;
+  border-radius: 10px;
+  padding: 12px;
+  text-align: right;
+  font-size: 22px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  min-height: 52px;
+  word-break: break-all;
+}
+.emu-calc-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+}
+.emu-calc-btn {
+  padding: 11px 0;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 600;
+  background: #1e293b;
+  color: #f8fafc;
+  border: 1px solid #334155;
+  cursor: pointer;
+}
+.emu-calc-btn.op { background: #0284c7; color: #fff; border-color: #0284c7; }
+.emu-calc-btn.eq { background: #22c55e; color: #052e16; border-color: #22c55e; }
+.emu-calc-btn.fn { background: #475569; color: #f8fafc; }
+.emu-term-log {
+  flex: 1;
+  min-height: 200px;
+  max-height: 330px;
+  overflow-y: auto;
+  background: #020617;
+  color: #86efac;
+  border: 1px solid #334155;
+  border-radius: 8px;
+  padding: 8px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11px;
+  line-height: 1.45;
+  white-space: pre-wrap;
+}
+.emu-settings-list { display: flex; flex-direction: column; gap: 8px; }
+.emu-setting-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: rgba(30, 41, 59, 0.55);
+  border: 1px solid rgba(148,163,184,0.2);
+  font-size: 12px;
+}
+.emu-screen.light-theme .emu-setting-row { background: rgba(255,255,255,0.8); border-color: #cbd5e1; }
+.emu-navbar {
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  background: rgba(2, 6, 23, 0.72);
+  border-top: 1px solid rgba(148,163,184,0.18);
+  z-index: 20;
+}
+.emu-screen.light-theme .emu-navbar { background: rgba(255,255,255,0.85); border-top-color: #cbd5e1; }
+.emu-nav-btn {
+  background: transparent;
+  color: inherit;
+  border: none;
+  font-size: 16px;
+  padding: 4px 18px;
+  cursor: pointer;
+  border-radius: 8px;
+}
+.emu-nav-btn:hover { background: rgba(148,163,184,0.18); }
+.emu-controls-col {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.emu-ctrl-group {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.emu-ctrl-title { font-size: 12px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.4px; }
+.emu-logcat-side {
+  background: #020617;
+  color: #cbd5e1;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 8px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11px;
+  max-height: 150px;
+  overflow-y: auto;
+  white-space: pre-wrap;
+}
 
-color: var(--text);
-    border-color: rgba(255,255,255, 0.14);
-  }
-  .hero {
-    display: grid;
-    gap: 12px;
-  }
- footer { opacity: 0.7; font-size: 0.9rem; }
+/* Accessibility, responsive controls and emulator provider cards */
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+button, a { -webkit-tap-highlight-color: transparent; }
+button:disabled { cursor: not-allowed; }
+.provider-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:12px; margin-top:14px; }
+.provider-card { background:rgba(255,255,255,.035); border:1px solid var(--border); border-radius:12px; padding:14px; }
+.provider-card h4 { margin:0 0 6px; }
+.provider-card p { color:var(--muted); font-size:13px; min-height:42px; }
+.provider-card a { display:inline-flex; align-items:center; justify-content:center; padding:9px 12px; border-radius:9px; background:var(--accent); color:#082f49; font-weight:700; text-decoration:none; }
+.notice { border:1px solid rgba(245,158,11,.45); background:rgba(245,158,11,.08); border-radius:10px; padding:11px 13px; color:#fde68a; font-size:13px; }
+#micBtn.listening { background:var(--danger); color:#fff; animation:pulse 1s infinite; }
+@media (max-width:600px) {
+  .topbar { align-items:flex-start; }
+  .row > input[type="text"] { min-width:0 !important; }
+  .provider-card p { min-height:0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior:auto !important; animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important; }
+}
+
+
+/* AI backend, worker console and admin voice controls */
+.ai-admin-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin-top:12px}
+.ai-panel{background:rgba(2,6,23,.35);border:1px solid var(--border);border-radius:12px;padding:14px;min-width:0}
+.ai-panel textarea{width:100%;min-height:110px;resize:vertical;line-height:1.5}
+.ai-panel input[type=url]{width:100%}
+.worker-log{height:170px;overflow:auto;white-space:pre-wrap;background:#020617;border:1px solid var(--border);border-radius:8px;padding:10px;color:#cbd5e1;font:12px/1.5 ui-monospace,monospace}
+.ai-status{font-size:12px;color:var(--muted);margin-top:8px}
+.typing-indicator{display:inline-flex;gap:4px;align-items:center;color:var(--muted);font-size:13px}
+.typing-indicator span{width:5px;height:5px;border-radius:50%;background:var(--accent);animation:pulse 1s infinite}
+.typing-indicator span:nth-child(2){animation-delay:.15s}.typing-indicator span:nth-child(3){animation-delay:.3s}
+@keyframes pulse{50%{opacity:.25;transform:translateY(-2px)}}
+
 </style>
 </head>
 <body>
- <header>
-    <div><strong>Aladdin AI</strong></div>
-    <a class="btn secondary" href="#admin">Admin</a>
- </header><main>
-    <section class="card hero">
-      <h1>Magic Lamp Welcome</h1>
-      <p>Futuristic glass UI with AI chat, creative
+<div id="introScreen">
+  <div class="intro-lamp" id="introLamp" role="button" tabindex="0" aria-label="Magic Lamp (Chirag) — Click to enter" title="Magic Lamp (Chirag) — Click to enter">
+    <svg viewBox="0 0 120 84" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Magic Lamp (Chirag)">
+      <title>Magic Lamp (Chirag)</title>
+      <defs>
+        <linearGradient id="chiragGold" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#fde68a" />
+          <stop offset="45%" stop-color="#fbbf24" />
+          <stop offset="100%" stop-color="#b45309" />
+        </linearGradient>
+        <linearGradient id="chiragSmoke" x1="0%" y1="100%" x2="0%" y2="0%">
+          <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.85" />
+          <stop offset="100%" stop-color="#a78bfa" stop-opacity="0" />
+        </linearGradient>
+      </defs>
+      <path d="M18 32 C10 22, 22 14, 15 6 C18 4, 26 10, 23 18 C21 24, 27 28, 22 33 Z" fill="url(#chiragSmoke)" />
+      <path d="M88 38 C108 32, 112 52, 92 56" fill="none" stroke="url(#chiragGold)" stroke-width="5.5" stroke-linecap="round" />
+      <path d="M40 42 C28 38, 18 30, 12 24 C16 26, 22 28, 28 32 C34 36, 40 36, 46 38 Z" fill="url(#chiragGold)" stroke="#92400e" stroke-width="1.2" />
+      <path d="M36 42 C38 34, 84 34, 90 42 C92 56, 76 66, 62 66 C46 66, 34 56, 36 42 Z" fill="url(#chiragGold)" stroke="#92400e" stroke-width="1.5" />
+      <path d="M50 36 C54 27, 72 27, 76 36 Z" fill="url(#chiragGold)" stroke="#92400e" stroke-width="1.2" />
+      <circle cx="63" cy="25" r="3" fill="#fde68a" stroke="#92400e" stroke-width="1" />
+      <path d="M46 44 C52 40, 70 40, 78 44" fill="none" stroke="#fef3c7" stroke-width="2" stroke-linecap="round" opacity="0.7" />
+      <path d="M52 65 L74 65 L78 72 L48 72 Z" fill="url(#chiragGold)" stroke="#92400e" stroke-width="1.2" />
+      <rect x="44" y="72" width="38" height="4.5" rx="2" fill="#d97706" stroke="#92400e" stroke-width="1" />
+    </svg>
+  </div>
+  <h1 class="intro-title">Aladdin AI v2 Master</h1>
+  <p class="intro-sub">Standalone browser demo with multilingual response patterns, Web Speech voice output, optional voice input, a device simulator, desktop emulator links, and a local Admin Portal demo.</p>
+  <div class="row">
+    <button id="enterAppBtn" class="gold" type="button" onclick="if(window.hideAladdinIntro){window.hideAladdinIntro();}else{var i=document.getElementById('introScreen');if(i){i.classList.remove('awakened');i.classList.add('hidden');i.style.display='none';}var m=document.getElementById('mainWrap');if(m){m.style.display='flex';m.style.visibility='visible';}}">Enter Aladdin AI</button>
+  </div>
+</div>
+<div class="backdrop" id="backdrop"></div>
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-brand">
+      <strong>Aladdin AI v2</strong>
+      <button id="closeSidebarBtn" class="secondary" type="button" style="padding:4px 8px;">&times;</button>
+    </div>
+    <button class="nav-item active" data-view="chat" type="button">Chat &amp; NLP</button>
+    <button class="nav-item" data-view="media" type="button">Media Studio</button>
+    <button class="nav-item" data-view="emulator" type="button">Android Emulator</button>
+    <button class="nav-item" data-view="admin" type="button">Admin Portal</button>
+    <button class="nav-item" data-view="settings" type="button">Settings &amp; PWA</button>
+    <div class="sidebar-footer">
+      <span id="sidebarRoleBadge" class="badge">User Mode</span>
+      <button id="installPwaBtn" type="button">Install PWA</button>
+    </div>
+  </aside>
+  <div class="main-wrap" id="mainWrap">
+    <header class="topbar">
+      <div class="row">
+        <button id="toggleSidebarBtn" class="secondary" type="button" aria-label="Toggle sidebar">&#9776; Menu</button>
+        <strong id="pageTitle">Chat &amp; NLP</strong>
+      </div>
+      <div class="row">
+        <span id="roleBadge" class="badge">User Mode</span>
+        <span id="pwaStatusBadge" class="badge gold">PWA Ready</span>
+      </div>
+    </header>
+    <main class="content">
+      <section class="view active" id="view-chat">
+        <div class="card">
+          <div class="row" style="justify-content:space-between;">
+            <h3 style="margin:0;">Multilingual Assistant</h3>
+            <div class="row">
+              <select id="langSelect" aria-label="Language">
+                <option value="auto">Auto Detect</option>
+                <option value="en">English</option>
+                <option value="hi-ro">Roman Hindi / Hinglish</option>
+                <option value="ur-ro">Roman Urdu</option>
+                <option value="hi">Hindi (हिन्दी)</option>
+                <option value="ur">Urdu (اردو)</option>
+                <option value="es">Spanish</option>
+                <option value="ar">Arabic</option>
+              </select>
+              <button id="voiceToggleBtn" class="secondary" type="button" style="padding:7px 10px; font-size:12px;" aria-pressed="true">Voice: ON</button>
+              <button id="stopVoiceBtn" class="secondary" type="button" style="padding:7px 10px; font-size:12px;">Stop</button>
+              <button id="clearChatBtn" class="secondary" type="button" style="padding:7px 10px; font-size:12px;">Clear</button>
+            </div>
+          </div>
+          <div id="chatBox" class="chat-box">
+            <div class="msg bot">
+              <div class="msg-header">Aladdin <span class="msg-lang">auto</span></div>
+              <div>Welcome to Aladdin AI v2! Ask me anything in English, Roman Hindi/Hinglish, Roman Urdu, Hindi, Urdu, Spanish, or Arabic—I answer directly first and provide non-looping follow-ups and web fallback links when needed.</div>
+            </div>
+          </div>
+          <div class="row">
+            <input id="chatInput" type="text" placeholder="Ask Aladdin anything (e.g., 'black hole kya hai?' or '128 * 16')..." style="flex:1;" />
+            <button id="micBtn" class="secondary" type="button" aria-label="Start voice input" title="Voice input">🎙 Talk</button>
+            <button id="sendChatBtn" type="button">Send</button>
+          </div>
+        </div>
+      </section>
+      <section class="view" id="view-media">
+        <div class="card">
+          <h3>Media Generation Studio</h3>
+          <p id="quotaStatus" class="muted">Daily Quota: Loading...</p>
+          <p class="notice">Demo controls only: this standalone HTML does not generate real images or videos. Connect a secure server-side AI provider to enable generation. Never place private API keys in this file.</p>
+          <div class="row" style="margin-bottom:12px;">
+            <input id="mediaPrompt" type="text" placeholder="Describe an image or video..." style="flex:1;" />
+          </div>
+          <div class="row">
+            <button id="genImageBtn" type="button">Generate Image</button>
+            <button id="genVideoBtn" class="gold" type="button">Generate Video</button>
+          </div>
+          <p id="mediaOutput" class="muted" style="margin-top:12px;"></p>
+        </div>
+      </section>
+      <section class="view" id="view-emulator">
+        <div class="card">
+          <h3 style="margin-top:0;">Play Android Games on Your Desktop</h3>
+          <p class="muted">Choose a trusted desktop Android gaming platform. Download and install it on your Windows PC, then install supported games inside that program.</p>
+          <div class="provider-grid">
+            <div class="provider-card">
+              <h4>Google Play Games for PC</h4>
+              <p>Google's official PC app for supported Android games. Availability and system requirements vary by country and game.</p>
+              <a href="https://play.google.com/googleplaygames" target="_blank" rel="noopener noreferrer">Official download page</a>
+            </div>
+            <div class="provider-card">
+              <h4>BlueStacks</h4>
+              <p>Android app player for Windows and Mac. Game compatibility and performance depend on your computer.</p>
+              <a href="https://www.bluestacks.com/" target="_blank" rel="noopener noreferrer">Official download page</a>
+            </div>
+          </div>
+          <p class="notice" style="margin-top:14px;">Important: a website cannot itself run full Android games or emulate Android hardware. These links open official provider websites; games run in the installed desktop emulator. This page's AladdinOS panel below is a simulator, not a real Android 15 system.</p>
+        </div>
+        <div class="card">
+          <div class="row" style="justify-content:space-between; margin-bottom:12px;">
+            <div>
+              <h3 style="margin:0;">AladdinOS Device Simulator</h3>
+              <p class="muted" style="margin:2px 0 0;">Interactive browser-based phone simulator with launcher, controls, mini-apps and demo logs.</p>
+            </div>
+            <div class="row">
+              <span id="emuStateBadge" class="badge gold">Android 15 • API 35</span>
+              <span id="emuActiveAppBadge" class="badge">Home</span>
+            </div>
+          </div>
+          <div class="emu-workspace">
+            <!-- Left: Android Device Frame -->
+            <div class="emu-stage">
+              <div id="emuDevice" class="emu-device skin-pixel">
+                <div id="emuScreen" class="emu-screen">
+                  <!-- Sleep Overlay -->
+                  <div id="emuSleepOverlay" class="emu-sleep-overlay" title="Tap to wake">
+                    <div id="emuSleepClock" style="font-size:28px; font-weight:700; color:#94a3b8;">--:--</div>
+                    <div style="font-size:11px;">Tap or press Power to wake</div>
+                  </div>
+                  <!-- Boot Overlay -->
+                  <div id="emuBootOverlay" class="emu-boot-overlay">
+                    <div class="emu-boot-ring"></div>
+                    <div style="font-weight:700; color:#fbbf24;">AladdinOS 15</div>
+                    <div style="font-size:11px; color:#94a3b8;">Booting Android runtime...</div>
+                  </div>
+                  <!-- Status Bar (click to toggle Quick Settings shade) -->
+                  <div id="emuStatusBar" class="emu-statusbar" title="Click to open Quick Settings">
+                    <span id="emuClock">12:00</span>
+                    <div class="emu-notch" aria-hidden="true"></div>
+                    <div class="emu-status-icons">
+                      <span id="emuNetIcon">5G</span>
+                      <span id="emuWifiIcon">WiFi</span>
+                      <span id="emuBtIcon" style="display:none;">BT</span>
+                      <span id="emuBatIcon">88%</span>
+                    </div>
+                  </div>
+                  <!-- Volume HUD -->
+                  <div id="emuVolHud" class="emu-vol-hud">Volume: 70%</div>
+                  <!-- Quick Settings Shade -->
+                  <div id="emuShade" class="emu-shade">
+                    <div class="row" style="justify-content:space-between; font-size:11px;">
+                      <strong id="emuShadeDate">Quick Settings</strong>
+                      <button id="emuCloseShadeBtn" class="secondary" type="button" style="padding:2px 8px; font-size:11px;">Close</button>
+                    </div>
+                    <div class="emu-qs-grid">
+                      <button id="emuQsWifi" class="emu-qs-btn on" type="button">Wi-Fi</button>
+                      <button id="emuQsBt" class="emu-qs-btn" type="button">Bluetooth</button>
+                      <button id="emuQsAirplane" class="emu-qs-btn" type="button">Airplane</button>
+                      <button id="emuQsFlash" class="emu-qs-btn" type="button">Torch</button>
+                    </div>
+                    <div class="row" style="justify-content:space-between;">
+                      <button id="emuQsTheme" class="secondary" type="button" style="padding:4px 10px; font-size:11px;">Toggle Dark/Light</button>
+                      <button id="emuQsLock" class="secondary" type="button" style="padding:4px 10px; font-size:11px;">Lock</button>
+                    </div>
+                  </div>
+                  <!-- OS Body -->
+                  <div class="emu-body">
+                    <!-- Lock Screen -->
+                    <div id="emuAppLock" class="emu-app-view">
+                      <div id="emuLockTime" class="emu-lock-time">12:00</div>
+                      <div id="emuLockDate" class="emu-lock-date">Wednesday, Dec 23</div>
+                      <div class="emu-notif-card">
+                        <strong>Aladdin AI</strong>
+                        <div style="opacity:0.85; margin-top:2px;">Emulator ready • Tap Unlock to enter launcher.</div>
+                      </div>
+                      <div style="margin-top:auto; display:flex; justify-content:center; padding-bottom:10px;">
+                        <button id="emuUnlockBtn" class="gold" type="button" style="padding:10px 26px; border-radius:999px;">Unlock Device</button>
+                      </div>
+                    </div>
+                    <!-- Home Launcher -->
+                    <div id="emuAppHome" class="emu-app-view active">
+                      <input id="emuHomeSearch" class="emu-home-search" type="text" placeholder="Search apps or open Aladdin..." />
+                      <div class="emu-app-grid" id="emuAppGrid">
+                        <button class="emu-app-icon" data-emu-app="runner" type="button">
+                          <span class="emu-app-tile" style="background:linear-gradient(135deg,#f59e0b,#ef4444);">R</span>
+                          <span>Runner</span>
+                        </button>
+                        <button class="emu-app-icon" data-emu-app="calc" type="button">
+                          <span class="emu-app-tile" style="background:linear-gradient(135deg,#0284c7,#2563eb);">+−</span>
+                          <span>Calc</span>
+                        </button>
+                        <button class="emu-app-icon" data-emu-app="clock" type="button">
+                          <span class="emu-app-tile" style="background:linear-gradient(135deg,#8b5cf6,#6366f1);">C</span>
+                          <span>Clock</span>
+                        </button>
+                        <button class="emu-app-icon" data-emu-app="notes" type="button">
+                          <span class="emu-app-tile" style="background:linear-gradient(135deg,#eab308,#ca8a04);">N</span>
+                          <span>Notes</span>
+                        </button>
+                        <button class="emu-app-icon" data-emu-app="settings" type="button">
+                          <span class="emu-app-tile" style="background:linear-gradient(135deg,#475569,#334155);">S</span>
+                          <span>Settings</span>
+                        </button>
+                        <button class="emu-app-icon" data-emu-app="shell" type="button">
+                          <span class="emu-app-tile" style="background:linear-gradient(135deg,#10b981,#047857);">&gt;_</span>
+                          <span>Shell</span>
+                        </button>
+                        <button class="emu-app-icon" data-emu-app="browser" type="button">
+                          <span class="emu-app-tile" style="background:linear-gradient(135deg,#06b6d4,#0284c7);">W</span>
+                          <span>Browser</span>
+                        </button>
+                        <button class="emu-app-icon" data-emu-app="info" type="button">
+                          <span class="emu-app-tile" style="background:linear-gradient(135deg,#ec4899,#9333ea);">i</span>
+                          <span>About</span>
+                        </button>
+                      </div>
+                      <div class="emu-dock">
+                        <button class="emu-app-icon" data-emu-app="shell" type="button"><span class="emu-app-tile" style="width:36px;height:36px;font-size:13px;background:#0f766e;">&gt;_</span></button>
+                        <button class="emu-app-icon" data-emu-app="browser" type="button"><span class="emu-app-tile" style="width:36px;height:36px;font-size:13px;background:#0369a1;">W</span></button>
+                        <button class="emu-app-icon" data-emu-app="runner" type="button"><span class="emu-app-tile" style="width:36px;height:36px;font-size:13px;background:#b45309;">R</span></button>
+                        <button class="emu-app-icon" data-emu-app="settings" type="button"><span class="emu-app-tile" style="width:36px;height:36px;font-size:13px;background:#334155;">S</span></button>
+                      </div>
+                    </div>
+                    <!-- Recents App Switcher -->
+                    <div id="emuAppRecents" class="emu-app-view">
+                      <div class="emu-app-header">
+                        <span>Recent Apps</span>
+                        <button id="emuClearRecentsBtn" class="secondary" type="button" style="padding:2px 8px; font-size:11px;">Clear All</button>
+                      </div>
+                      <div id="emuRecentsList" style="display:flex; flex-direction:column; gap:8px;"></div>
+                    </div>
+                    <!-- Runner Game App -->
+                    <div id="emuAppRunner" class="emu-app-view">
+                      <div class="emu-app-header">
+                        <span>Aladdin Runner</span>
+                        <span id="scoreText" class="badge">Score: 0</span>
+                      </div>
+                      <div class="row" style="justify-content:space-between;">
+                        <button id="startGameBtn" type="button" style="padding:6px 10px; font-size:12px;">Start / Restart</button>
+                        <button id="jumpBtn" class="secondary" type="button" style="padding:6px 10px; font-size:12px;">Jump (Space)</button>
+                      </div>
+                      <canvas id="emuCanvas" width="280" height="220" style="width:100%; border-radius:10px; background:#020617; border:1px solid #334155;"></canvas>
+                      <div class="row" style="justify-content:space-between; font-size:11px;">
+                        <span class="muted">Tap Jump or press Spacebar.</span>
+                        <span id="emuHighScore" style="color:#fbbf24; font-weight:600;">Best: 0</span>
+                      </div>
+                    </div>
+                    <!-- Calculator App -->
+                    <div id="emuAppCalc" class="emu-app-view">
+                      <div class="emu-app-header"><span>Calculator</span></div>
+                      <div id="emuCalcDisplay" class="emu-calc-display">0</div>
+                      <div class="emu-calc-grid" id="emuCalcGrid">
+                        <button class="emu-calc-btn fn" data-calc="C" type="button">C</button>
+                        <button class="emu-calc-btn fn" data-calc="BS" type="button">⌫</button>
+                        <button class="emu-calc-btn fn" data-calc="%" type="button">%</button>
+                        <button class="emu-calc-btn op" data-calc="/" type="button">÷</button>
+                        <button class="emu-calc-btn" data-calc="7" type="button">7</button>
+                        <button class="emu-calc-btn" data-calc="8" type="button">8</button>
+                        <button class="emu-calc-btn" data-calc="9" type="button">9</button>
+                        <button class="emu-calc-btn op" data-calc="*" type="button">×</button>
+                        <button class="emu-calc-btn" data-calc="4" type="button">4</button>
+                        <button class="emu-calc-btn" data-calc="5" type="button">5</button>
+                        <button class="emu-calc-btn" data-calc="6" type="button">6</button>
+                        <button class="emu-calc-btn op" data-calc="-" type="button">−</button>
+                        <button class="emu-calc-btn" data-calc="1" type="button">1</button>
+                        <button class="emu-calc-btn" data-calc="2" type="button">2</button>
+                        <button class="emu-calc-btn" data-calc="3" type="button">3</button>
+                        <button class="emu-calc-btn op" data-calc="+" type="button">+</button>
+                        <button class="emu-calc-btn" data-calc="0" type="button" style="grid-column:span 2;">0</button>
+                        <button class="emu-calc-btn" data-calc="." type="button">.</button>
+                        <button class="emu-calc-btn eq" data-calc="=" type="button">=</button>
+                      </div>
+                    </div>
+                    <!-- Clock & Stopwatch App -->
+                    <div id="emuAppClock" class="emu-app-view">
+                      <div class="emu-app-header"><span>Clock &amp; Stopwatch</span></div>
+                      <div style="text-align:center; padding:12px 0;">
+                        <div id="emuBigClock" style="font-size:32px; font-weight:700;">12:00:00</div>
+                        <div id="emuClockDate" style="font-size:11px; opacity:0.75;">Local System Time</div>
+                      </div>
+                      <div class="emu-notif-card" style="text-align:center;">
+                        <div style="font-size:11px; opacity:0.75; margin-bottom:4px;">Stopwatch</div>
+                        <div id="emuSwDisplay" style="font-size:26px; font-family:ui-monospace,monospace; font-weight:700; margin-bottom:10px;">00:00.0</div>
+                        <div class="row" style="justify-content:center;">
+                          <button id="emuSwStartBtn" type="button" style="padding:5px 12px; font-size:12px;">Start</button>
+                          <button id="emuSwPauseBtn" class="secondary" type="button" style="padding:5px 12px; font-size:12px;">Pause</button>
+                          <button id="emuSwResetBtn" class="secondary" type="button" style="padding:5px 12px; font-size:12px;">Reset</button>
+                        </div>
+                      </div>
+                    </div>
+                    <!-- Notes App -->
+                    <div id="emuAppNotes" class="emu-app-view">
+                      <div class="emu-app-header"><span>Notes</span></div>
+                      <div class="row">
+                        <input id="emuNoteInput" type="text" placeholder="Write a quick note..." style="flex:1; min-width:120px; padding:6px 8px; font-size:12px;" />
+                        <button id="emuAddNoteBtn" type="button" style="padding:6px 10px; font-size:12px;">Add</button>
+                      </div>
+                      <div id="emuNotesList" style="display:flex; flex-direction:column; gap:6px; overflow-y:auto;"></div>
+                    </div>
+                    <!-- Settings App -->
+                    <div id="emuAppSettings" class="emu-app-view">
+                      <div class="emu-app-header"><span>Settings</span></div>
+                      <div class="emu-settings-list">
+                        <div class="emu-setting-row"><span>Wi-Fi</span><button id="emuSetWifiBtn" class="secondary" type="button" style="padding:3px 10px; font-size:11px;">ON</button></div>
+                        <div class="emu-setting-row"><span>Bluetooth</span><button id="emuSetBtBtn" class="secondary" type="button" style="padding:3px 10px; font-size:11px;">OFF</button></div>
+                        <div class="emu-setting-row"><span>Airplane Mode</span><button id="emuSetAirBtn" class="secondary" type="button" style="padding:3px 10px; font-size:11px;">OFF</button></div>
+                        <div class="emu-setting-row"><span>Dark / Light Theme</span><button id="emuSetThemeBtn" class="secondary" type="button" style="padding:3px 10px; font-size:11px;">Dark</button></div>
+                        <div class="emu-setting-row"><span>Flashlight</span><button id="emuSetFlashBtn" class="secondary" type="button" style="padding:3px 10px; font-size:11px;">OFF</button></div>
+                        <div class="emu-setting-row"><span>Model</span><strong id="emuSetModelText">Pixel 9 Pro</strong></div>
+                        <div class="emu-setting-row"><span>Android Version</span><strong>15 (API 35)</strong></div>
+                      </div>
+                    </div>
+                    <!-- Shell / Logcat App -->
+                    <div id="emuAppShell" class="emu-app-view">
+                      <div class="emu-app-header"><span>ADB Shell / Logcat</span></div>
+                      <div id="emuTermLog" class="emu-term-log"></div>
+                      <div class="row">
+                        <input id="emuTermInput" type="text" placeholder="Type command (help, open calc, battery)..." style="flex:1; min-width:120px; padding:6px 8px; font-size:11px; font-family:ui-monospace,monospace;" />
+                        <button id="emuTermRunBtn" type="button" style="padding:6px 10px; font-size:11px;">Run</button>
+                      </div>
+                    </div>
+                    <!-- Browser App -->
+                    <div id="emuAppBrowser" class="emu-app-view">
+                      <div class="emu-app-header"><span>Local Browser</span></div>
+                      <div class="row">
+                        <input id="emuUrlInput" type="text" value="aladdin://home" style="flex:1; min-width:120px; padding:6px 8px; font-size:11px;" />
+                        <button id="emuUrlGoBtn" type="button" style="padding:6px 10px; font-size:11px;">Go</button>
+                      </div>
+                      <div id="emuBrowserBody" class="emu-notif-card" style="font-size:12px; line-height:1.5;">
+                        <strong>Aladdin Offline Portal</strong>
+                        <p style="margin:6px 0 0; opacity:0.85;">Try entering <code>aladdin://specs</code>, <code>aladdin://tips</code>, or <code>aladdin://home</code>.</p>
+                      </div>
+                    </div>
+                    <!-- About Device App -->
+                    <div id="emuAppInfo" class="emu-app-view">
+                      <div class="emu-app-header"><span>About Device</span></div>
+                      <div class="emu-settings-list">
+                        <div class="emu-setting-row"><span>OS</span><strong>AladdinOS 15</strong></div>
+                        <div class="emu-setting-row"><span>API Level</span><strong>35</strong></div>
+                        <div class="emu-setting-row"><span>Build</span><strong>ALN-2026.12</strong></div>
+                        <div class="emu-setting-row"><span>RAM</span><strong>12 GB LPDDR5X</strong></div>
+                        <div class="emu-setting-row"><span>Storage</span><strong>256 GB UFS 4.0</strong></div>
+                        <div class="emu-setting-row"><span>Architecture</span><strong>arm64-v8a</strong></div>
+                      </div>
+                    </div>
+                  </div>
+                  <!-- 3-Button Android Navigation Bar -->
+                  <div class="emu-navbar">
+                    <button id="emuNavBack" class="emu-nav-btn" type="button" title="Back">&#9664;</button>
+                    <button id="emuNavHome" class="emu-nav-btn" type="button" title="Home">&#9679;</button>
+                    <button id="emuNavRecents" class="emu-nav-btn" type="button" title="Recents">&#9632;</button>
+                  </div>
+                </div>
+              </div>
+              <div class="muted" style="font-size:11px;">Click status bar for Quick Settings • Use Back/Home/Recents bar below.</div>
+            </div>
+            <!-- Right: Complete Hardware & Debug Control Panel -->
+            <div class="emu-controls-col">
+              <div class="emu-ctrl-group">
+                <div class="emu-ctrl-title">Hardware Controls</div>
+                <div class="row">
+                  <button id="emuBtnPower" type="button">Power / Wake</button>
+                  <button id="emuBtnLock" class="secondary" type="button">Lock</button>
+                  <button id="emuBtnRotate" class="secondary" type="button">Rotate</button>
+                  <button id="emuBtnReboot" class="secondary" type="button">Reboot</button>
+                </div>
+                <div class="row">
+                  <button id="emuBtnVolUp" class="secondary" type="button">Vol +</button>
+                  <button id="emuBtnVolDown" class="secondary" type="button">Vol −</button>
+                  <button id="emuBtnScreenshot" class="secondary" type="button">Screenshot</button>
+                  <button id="emuBtnReset" class="danger" type="button">Reset</button>
+                </div>
+              </div>
+              <div class="emu-ctrl-group">
+                <div class="emu-ctrl-title">Device Profile &amp; Orientation</div>
+                <div class="row">
+                  <select id="emuSkinSelect" style="flex:1; min-width:140px;">
+                    <option value="pixel">Pixel 9 Pro (Default)</option>
+                    <option value="galaxy">Galaxy S25 Ultra</option>
+                    <option value="oneplus">OnePlus 13</option>
+                    <option value="tablet">Tablet Mode (10")</option>
+                  </select>
+                  <button id="emuSideThemeBtn" class="secondary" type="button">OS Theme</button>
+                </div>
+                <label class="row" style="justify-content:space-between; font-size:12px;">
+                  <span>Battery Level: <strong id="emuBatLabel">88%</strong></span>
+                  <input id="emuBatSlider" type="range" min="5" max="100" value="88" style="width:140px;" />
+                </label>
+                <label class="row" style="justify-content:space-between; font-size:12px;">
+                  <span>Volume: <strong id="emuVolLabel">70%</strong></span>
+                  <input id="emuVolSlider" type="range" min="0" max="100" value="70" style="width:140px;" />
+                </label>
+              </div>
+              <div class="emu-ctrl-group">
+                <div class="row" style="justify-content:space-between;">
+                  <div class="emu-ctrl-title">Live Logcat Stream</div>
+                  <button id="emuClearLogBtn" class="secondary" type="button" style="padding:2px 8px; font-size:11px;">Clear</button>
+                </div>
+                <div id="emuSideLog" class="emu-logcat-side"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section class="view" id="view-admin">
+        <div class="card">
+          <div class="row" style="justify-content:space-between; margin-bottom:8px;">
+            <h3 style="margin:0;">Admin Portal — Gate (Zero Reload)</h3>
+            <span id="adminGateBadge" class="badge">Locked</span>
+          </div>
+          <p class="muted">Enter the Admin PIN to unlock dedicated unlimited quota controls and the local Ad Management dashboard instantaneously without reloading the page.</p>
+          <div class="row">
+            <input id="pinInput" type="password" inputmode="numeric" placeholder="Enter Admin PIN" />
+            <button id="unlockAdminBtn" class="success" type="button">Unlock Admin Portal</button>
+            <button id="lockAdminBtn" class="danger" type="button" style="display:none;">Lock Admin Portal</button>
+          </div>
+          <p class="notice" style="margin-top:10px;">Security note: this is a front-end demo PIN gate. The PIN and quota controls are visible/modifiable in browser code and are not secure authentication. Do not use this for private data, payments, or real admin access; a backend with server-side authentication is required.</p>
+          <p id="adminFeedback" class="muted" style="margin-top:10px;"></p>
+        </div>
+        <div class="admin-grid">
+          <div class="card" id="quotaManagementCard" style="display:none;">
+            <h3>Unlimited Quota Control</h3>
+            <p class="muted">Control daily generation limits and monitor usage live without page reloads.</p>
+            <div class="row" style="margin-bottom:12px;">
+              <label class="row" style="gap:8px; cursor:pointer;">
+                <input id="unlimitedQuotaToggle" type="checkbox" checked />
+                <span>Enforce Unlimited Quotas</span>
+              </label>
+            </div>
+            <div style="display:grid; gap:8px; margin-bottom:12px;">
+              <div class="stat-pill">
+                <span class="muted">Images Used Today</span>
+                <strong id="adminImageUsage">0</strong>
+              </div>
+              <div class="stat-pill">
+                <span class="muted">Videos Used Today</span>
+                <strong id="adminVideoUsage">0</strong>
+              </div>
+            </div>
+            <div class="row">
+              <button id="resetQuotaBtn" class="secondary" type="button">Reset Today's Usage</button>
+            </div>
+            <p id="quotaAdminStatus" class="muted" style="margin-top:10px;"></p>
+          </div>
+          <div class="card" id="adManagementCard" style="display:none;">
+            <h3>Ad Control Dashboard</h3>
+            <p class="muted">Manage safe, local ad placeholder slots with zero external ad network scripts. Ads remain hidden during Chat &amp; NLP.</p>
+            <div class="row" style="margin-bottom:10px;">
+              <label class="row" style="gap:8px; cursor:pointer;">
+                <input id="adsEnabledToggle" type="checkbox" />
+                <span>Enable Local Ad Placeholders (non-chat views)</span>
+              </label>
+            </div>
+            <div class="row" style="margin-bottom:10px;">
+              <input id="adSlotLabelInput" type="text" placeholder="Placeholder label text..." style="flex:1;" />
+              <select id="adFormatSelect" aria-label="Ad Format">
+                <option value="banner">Banner</option>
+                <option value="compact">Compact Card</option>
+                <option value="notice">Text Notice</option>
+              </select>
+            </div>
+            <div class="row">
+              <button id="saveAdSettingsBtn" class="success" type="button">Save Ad Settings</button>
+              <button id="resetAdSettingsBtn" class="secondary" type="button">Reset Defaults</button>
+            </div>
+            <p id="adAdminStatus" class="muted" style="margin-top:10px;"></p>
+          </div>
+          <div class="card" id="aiControlCard" style="display:none;grid-column:1/-1;">
+            <h3>Aladdin AI — Worker Command Centre</h3>
+            <p class="muted">The AI worker receives these admin instructions as its highest-priority app-level guidance. Platform safety, law, and secure system rules still apply. Real enforcement requires a protected server-side endpoint.</p>
+            <div class="ai-admin-grid">
+              <div class="ai-panel">
+                <strong>AI connection</strong>
+                <p class="muted">Connect your own backend. The browser never stores a provider secret/API key.</p>
+                <label class="muted" for="aiEndpointInput">Backend chat endpoint</label>
+                <input id="aiEndpointInput" type="url" placeholder="https://your-server.example/api/chat" />
+                <div class="row" style="margin-top:9px;">
+                  <button id="saveAiConfigBtn" class="success" type="button">Save connection</button>
+                  <button id="testAiConfigBtn" class="secondary" type="button">Test connection</button>
+                </div>
+                <p id="aiConnectionStatus" class="ai-status">Not connected — local demo replies are used.</p>
+              </div>
+              <div class="ai-panel">
+                <strong>Admin instructions to AI worker</strong>
+                <p class="muted">Example: “Use a concise, friendly tone. Summarize completed tasks and report errors.”</p>
+                <textarea id="adminInstructionsInput" placeholder="Write instructions for your AI worker..."></textarea>
+                <div class="row" style="margin-top:9px;">
+                  <button id="saveAdminInstructionsBtn" class="success" type="button">Save instructions</button>
+                  <button id="clearAdminInstructionsBtn" class="secondary" type="button">Clear</button>
+                </div>
+                <p id="adminInstructionStatus" class="ai-status">Instructions are local until sent to your backend.</p>
+              </div>
+              <div class="ai-panel">
+                <strong>Admin voice command</strong>
+                <p class="muted">Start/stop explicitly. The browser will request microphone permission; it does not listen when stopped or hidden.</p>
+                <div class="row">
+                  <button id="adminVoiceStartBtn" class="gold" type="button">🎙 Start voice chat</button>
+                  <button id="adminVoiceStopBtn" class="secondary" type="button" disabled>Stop listening</button>
+                </div>
+                <p id="adminVoiceStatus" class="ai-status">Voice is off.</p>
+              </div>
+              <div class="ai-panel">
+                <strong>Worker reports to Admin</strong>
+                <p class="muted">Recent task outcomes, connection errors and worker acknowledgements.</p>
+                <div id="workerReportLog" class="worker-log" aria-live="polite">[Aladdin] Worker console ready. Unlock Admin to begin.</div>
+                <div class="row" style="margin-top:9px;"><button id="clearWorkerLogBtn" class="secondary" type="button">Clear reports</button></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section class="view" id="view-settings">
+        <div class="card">
+          <h3>PWA &amp; Intro Controls</h3>
+          <p class="muted">Install Aladdin AI where your browser supports it, or replay the intro screen. Offline support requires a hosted service worker.</p>
+          <div class="row" style="margin-bottom:10px;">
+            <button id="installPwaBtn2" type="button">Install PWA</button>
+            <button id="showIntroBtn" class="secondary" type="button">Replay Intro</button>
+          </div>
+        </div>
+      </section>
+      <div id="adSlotBanner" class="ad-slot" aria-label="Local ad placeholder">
+        <div>
+          <strong style="color:var(--gold);">Local Ad Placeholder</strong>
+          <span id="adSlotLabelText" style="margin-left:8px;">Safe local sponsor slot (no external scripts)</span>
+        </div>
+        <span class="badge">Local</span>
+      </div>
+    </main>
+  </div>
+</div>
+<div id="toast"></div>
+<script id="localAdPlaceholderScript">
+window.ALADDIN_LOCAL_ADS = { mode: "local-placeholder", externalNetworkLoaded: false, hiddenInViews: ["chat"] };
+</script>
+<script>
+(function () {
+  "use strict";
+  const ADMIN_PIN = "3238";
+  const STORAGE_KEY = "aladdin_ai_v2_state";
+  const DAILY_LIMITS = { images: 10, videos: 3 };
+  const DEFAULT_ADS = { enabled: true, label: "Safe local sponsor slot (no external scripts)", format: "banner" };
+  const localNow = new Date();
+  const todayKey = localNow.getFullYear() + "-" + String(localNow.getMonth() + 1).padStart(2, "0") + "-" + String(localNow.getDate()).padStart(2, "0");
+  let isAdmin = false;
+  let currentView = "chat";
+  let deferredPrompt = null;
+  let voiceEnabled = true;
+  const $ = (id) => document.getElementById(id);
+  function on(el, event, handler, opts) {
+    if (el && typeof el.addEventListener === "function") {
+      el.addEventListener(event, handler, opts);
+    }
+  }
+  function showToast(msg) {
+    const el = $("toast");
+    if (!el) return;
+    el.textContent = msg;
+    el.classList.add("show");
+    clearTimeout(el._t);
+    el._t = setTimeout(() => el.classList.remove("show"), 2600);
+  }
+  function loadState() {
+    try {
+      const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+      if (parsed.date === todayKey) {
+        parsed.ads = Object.assign({}, DEFAULT_ADS, parsed.ads || {});
+        if (typeof parsed.unlimitedQuota !== "boolean") parsed.unlimitedQuota = true;
+        if (typeof parsed.voiceEnabled !== "boolean") parsed.voiceEnabled = true;
+        return parsed;
+      }
+    } catch (e) {}
+    return { date: todayKey, images: 0, videos: 0, admin: false, unlimitedQuota: true, voiceEnabled: true, persona: "Aladdin", ads: Object.assign({}, DEFAULT_ADS) };
+  }
+  function saveState(nextState) {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(nextState)); } catch (e) {}
+  }
+  let state = loadState();
+  // Admin access is session-only in this front-end demo; never restore it from localStorage.
+  isAdmin = false;
+  state.admin = false;
+  saveState(state);
+  voiceEnabled = state.voiceEnabled !== false;
+  // =========================================================================
+  // Reliable Cross-Browser Web Speech API (zero external dependencies)
+  // =========================================================================
+  const AladdinSpeech = {
+    voices: [],
+    keepAliveTimer: null,
+    langMap: {
+      en: "en-US",
+      "hi-ro": "en-IN",
+      "ur-ro": "en-IN",
+      hi: "hi-IN",
+      ur: "ur-PK",
+      es: "es-ES",
+      ar: "ar-SA",
+      auto: "en-US"
+    },
+    isSupported() {
+      return typeof window !== "undefined" &&
+        "speechSynthesis" in window &&
+        typeof window.SpeechSynthesisUtterance === "function";
+    },
+    loadVoices() {
+      if (!this.isSupported()) return [];
+      try {
+        const list = window.speechSynthesis.getVoices();
+        if (Array.isArray(list) && list.length > 0) this.voices = list;
+      } catch (e) {}
+      return this.voices;
+    },
+    pickVoice(langCode) {
+      const voices = this.voices.length ? this.voices : this.loadVoices();
+      if (!voices.length) return null;
+      const target = (this.langMap[langCode] || langCode || "en-US").toLowerCase();
+      const base = target.split("-")[0];
+      return voices.find((v) => v.lang && v.lang.toLowerCase() === target) ||
+        voices.find((v) => v.lang && v.lang.toLowerCase().startsWith(base + "-")) ||
+        voices.find((v) => v.lang && v.lang.toLowerCase().startsWith("en")) ||
+        voices[0] || null;
+    },
+    stop() {
+      if (this.keepAliveTimer) {
+        clearInterval(this.keepAliveTimer);
+        this.keepAliveTimer = null;
+      }
+      if (!this.isSupported()) return;
+      try { window.speechSynthesis.cancel(); } catch (e) {}
+    },
+    speak(rawText, langCode, force) {
+      if (!force && !voiceEnabled) return false;
+      if (!this.isSupported()) return false;
+      const text = String(rawText || "").replace(/\s+/g, " ").trim();
+      if (!text) return false;
+      try {
+        const synth = window.speechSynthesis;
+        this.stop();
+        if (synth.paused) synth.resume();
+        const utter = new SpeechSynthesisUtterance(text.slice(0, 600));
+        utter.lang = this.langMap[langCode] || "en-US";
+        utter.rate = 1.0;
+        utter.pitch = 1.0;
+        const chosen = this.pickVoice(langCode);
+        if (chosen) utter.voice = chosen;
+        utter.onend = () => this.stop();
+        utter.onerror = () => this.stop();
+        // Short delay avoids Chrome/Edge race after cancel()
+        setTimeout(() => {
+          try {
+            synth.speak(utter);
+            // Workaround for Chromium pausing long utterances after ~15s
+            this.keepAliveTimer = setInterval(() => {
+              if (!synth.speaking) {
+                clearInterval(this.keepAliveTimer);
+                this.keepAliveTimer = null;
+                return;
+              }
+              try {
+                synth.pause();
+                synth.resume();
+              } catch (e) {}
+            }, 12000);
+          } catch (e) {}
+        }, 60);
+        return true;
+      } catch (e) {
+        return false;
+      }
+    }
+  };
+  if (AladdinSpeech.isSupported()) {
+    AladdinSpeech.loadVoices();
+    try {
+      window.speechSynthesis.onvoiceschanged = () => AladdinSpeech.loadVoices();
+    } catch (e) {}
+  }
+  window.AladdinSpeech = AladdinSpeech;
+  function updateVoiceToggleUI() {
+    const btn = $("voiceToggleBtn");
+    if (!btn) return;
+    btn.textContent = voiceEnabled ? "Voice: ON" : "Voice: OFF";
+    btn.setAttribute("aria-pressed", String(voiceEnabled));
+    btn.classList.toggle("success", voiceEnabled);
+    btn.classList.toggle("secondary", !voiceEnabled);
+  }
+  function hideIntro() {
+    const intro = $("introScreen");
+    const mainWrap = $("mainWrap");
+    if (intro) {
+      intro.classList.remove("awakened");
+      intro.classList.add("hidden");
+      intro.setAttribute("aria-hidden", "true");
+      intro.style.opacity = "0";
+      intro.style.visibility = "hidden";
+      intro.style.pointerEvents = "none";
+      intro.style.display = "none";
+    }
+    if (mainWrap) {
+      mainWrap.style.visibility = "visible";
+      mainWrap.style.opacity = "1";
+      mainWrap.style.display = "flex";
+    }
+  }
+  function showIntro() {
+    const intro = $("introScreen");
+    if (intro) {
+      intro.classList.remove("hidden");
+      intro.removeAttribute("aria-hidden");
+      intro.style.display = "flex";
+      intro.style.opacity = "1";
+      intro.style.visibility = "visible";
+      intro.style.pointerEvents = "auto";
+    }
+  }
+  window.hideAladdinIntro = hideIntro;
+  window.showAladdinIntro = showIntro;
+  function initApp() {
+    const enterBtn = $("enterAppBtn");
+    const lamp = $("introLamp");
+    const showBtn = $("showIntroBtn");
+    if (enterBtn) enterBtn.onclick = hideIntro;
+    if (lamp) {
+      lamp.onclick = hideIntro;
+      lamp.onkeydown = (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          hideIntro();
+        }
+      };
+    }
+    if (showBtn) showBtn.onclick = showIntro;
+    const sidebar = $("sidebar");
+    const mainWrap = $("mainWrap");
+    const backdrop = $("backdrop");
+    function isMobile() { return window.innerWidth <= 820; }
+    function openSidebar() {
+      if (!sidebar || !mainWrap || !backdrop) return;
+      if (isMobile()) { sidebar.classList.add("open"); backdrop.classList.add("show"); }
+      else { sidebar.classList.remove("collapsed"); mainWrap.classList.remove("expanded"); }
+    }
+    function closeSidebar() {
+      if (!sidebar || !mainWrap || !backdrop) return;
+      if (isMobile()) { sidebar.classList.remove("open"); backdrop.classList.remove("show"); }
+      else { sidebar.classList.add("collapsed"); mainWrap.classList.add("expanded"); }
+    }
+    on($("toggleSidebarBtn"), "click", () => {
+      if (!sidebar) return;
+      if (isMobile()) sidebar.classList.contains("open") ? closeSidebar() : openSidebar();
+      else sidebar.classList.contains("collapsed") ? openSidebar() : closeSidebar();
+    });
+    on($("closeSidebarBtn"), "click", closeSidebar);
+    on(backdrop, "click", closeSidebar);
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeSidebar(); });
+    function hasUnlimitedQuota() {
+      return isAdmin && state.unlimitedQuota !== false;
+    }
+    function renderAds() {
+      const slot = $("adSlotBanner");
+      if (!slot) return;
+      const ads = state.ads || DEFAULT_ADS;
+      const labelEl = $("adSlotLabelText");
+      if (labelEl) labelEl.textContent = ads.label || DEFAULT_ADS.label;
+      slot.classList.remove("visible", "format-compact", "format-notice");
+      if (ads.format === "compact") slot.classList.add("format-compact");
+      if (ads.format === "notice") slot.classList.add("format-notice");
+      if (ads.enabled && currentView !== "chat") slot.classList.add("visible");
+      const adminStatus = $("adAdminStatus");
+      if (adminStatus) adminStatus.textContent = "Status: " + (ads.enabled ? "Enabled on non-chat views" : "Disabled") + " • Hidden in Chat & NLP • Format: " + ads.format;
+    }
+    function syncAdDashboardInputs() {
+      const ads = state.ads || DEFAULT_ADS;
+      if ($("adsEnabledToggle")) $("adsEnabledToggle").checked = Boolean(ads.enabled);
+      if ($("adSlotLabelInput")) $("adSlotLabelInput").value = ads.label || DEFAULT_ADS.label;
+      if ($("adFormatSelect")) $("adFormatSelect").value = ads.format || "banner";
+    }
+    on($("saveAdSettingsBtn"), "click", () => {
+      state.ads = {
+        enabled: $("adsEnabledToggle") ? $("adsEnabledToggle").checked : false,
+        label: ($("adSlotLabelInput") && $("adSlotLabelInput").value.trim()) || DEFAULT_ADS.label,
+        format: ($("adFormatSelect") && $("adFormatSelect").value) || "banner"
+      };
+      saveState(state); renderAds(); showToast("Ad settings applied live");
+    });
+    on($("resetAdSettingsBtn"), "click", () => {
+      state.ads = Object.assign({}, DEFAULT_ADS);
+      saveState(state); syncAdDashboardInputs(); renderAds(); showToast("Ad settings reset to defaults");
+    });
+    on($("unlimitedQuotaToggle"), "change", () => {
+      state.unlimitedQuota = $("unlimitedQuotaToggle").checked;
+      saveState(state);
+      renderRoleUI();
+      showToast(state.unlimitedQuota ? "Unlimited quota enabled" : "Standard quota limits enforced");
+    });
+    on($("resetQuotaBtn"), "click", () => {
+      state.images = 0;
+      state.videos = 0;
+      saveState(state);
+      renderRoleUI();
+      showToast("Today's usage counters reset");
+    });
+    const viewTitles = { chat: "Chat & NLP", media: "Media Studio", emulator: "Android Emulator", admin: "Admin Portal", settings: "Settings & PWA" };
+    function switchView(viewName) {
+      currentView = viewName;
+      document.querySelectorAll(".view").forEach((v) => v.classList.remove("active"));
+      document.querySelectorAll(".nav-item").forEach((btn) => btn.classList.toggle("active", btn.dataset.view === viewName));
+      const target = $("view-" + viewName);
+      if (target) target.classList.add("active");
+      if ($("pageTitle")) $("pageTitle").textContent = viewTitles[viewName] || "Aladdin AI v2";
+      renderAds();
+      if (isMobile()) closeSidebar();
+    }
+    document.querySelectorAll(".nav-item").forEach((btn) => on(btn, "click", () => switchView(btn.dataset.view)));
+    function renderRoleUI() {
+      const label = isAdmin ? "Admin Mode" : "User Mode";
+      ["roleBadge", "sidebarRoleBadge"].forEach((id) => {
+        const el = $(id);
+        if (!el) return;
+        el.textContent = label;
+        el.classList.toggle("admin", isAdmin);
+      });
+      if ($("adminGateBadge")) {
+        $("adminGateBadge").textContent = isAdmin ? "Unlocked" : "Locked";
+        $("adminGateBadge").classList.toggle("admin", isAdmin);
+      }
+      if ($("lockAdminBtn")) $("lockAdminBtn").style.display = isAdmin ? "inline-flex" : "none";
+      if ($("unlockAdminBtn")) $("unlockAdminBtn").style.display = isAdmin ? "none" : "inline-flex";
+      if ($("pinInput")) $("pinInput").style.display = isAdmin ? "none" : "inline-flex";
+      if ($("quotaManagementCard")) $("quotaManagementCard").style.display = isAdmin ? "block" : "none";
+      if ($("adManagementCard")) $("adManagementCard").style.display = isAdmin ? "block" : "none";
+      if ($("aiControlCard")) $("aiControlCard").style.display = isAdmin ? "block" : "none";
+      if ($("unlimitedQuotaToggle")) $("unlimitedQuotaToggle").checked = state.unlimitedQuota !== false;
+      if ($("adminImageUsage")) $("adminImageUsage").textContent = state.images + (hasUnlimitedQuota() ? " / Unlimited" : " / " + DAILY_LIMITS.images);
+      if ($("adminVideoUsage")) $("adminVideoUsage").textContent = state.videos + (hasUnlimitedQuota() ? " / Unlimited" : " / " + DAILY_LIMITS.videos);
+      if ($("quotaAdminStatus")) {
+        $("quotaAdminStatus").textContent = hasUnlimitedQuota()
+          ? "Unlimited quotas active (zero reload)."
+          : "Standard daily limits active.";
+      }
+      if ($("quotaStatus")) {
+        $("quotaStatus").textContent = hasUnlimitedQuota()
+          ? "Daily Quota: UNLIMITED (Admin Portal active)"
+          : "Daily Quota Remaining — Images: " + Math.max(0, DAILY_LIMITS.images - state.images) + "/" + DAILY_LIMITS.images + " • Videos: " + Math.max(0, DAILY_LIMITS.videos - state.videos) + "/" + DAILY_LIMITS.videos;
+      }
+      syncAdDashboardInputs(); renderAds();
+    }
+    function unlockAdmin() {
+      const pinEl = $("pinInput");
+      if (pinEl && pinEl.value.trim() === ADMIN_PIN) {
+        isAdmin = true; state.admin = false; saveState(state); pinEl.value = "";
+        if ($("adminFeedback")) $("adminFeedback").textContent = "Admin Portal unlocked without reload.";
+        renderRoleUI(); showToast("Admin Portal unlocked"); workerReport("Admin session authenticated in this local demo. Worker is ready for commands.", "SYSTEM");
+      } else {
+        if ($("adminFeedback")) $("adminFeedback").textContent = "Incorrect PIN. Please try again.";
+        showToast("Incorrect Admin PIN");
+      }
+    }
+    function lockAdmin() {
+      isAdmin = false; state.admin = false; saveState(state);
+      if ($("adminFeedback")) $("adminFeedback").textContent = "Admin Portal locked. Standard daily quotas restored.";
+      stopAdminVoice(); renderRoleUI(); showToast("Admin Portal locked"); workerReport("Admin session locked. Voice session stopped.", "SYSTEM");
+    }
+    on($("unlockAdminBtn"), "click", unlockAdmin);
+    on($("pinInput"), "keydown", (e) => { if (e.key === "Enter") unlockAdmin(); });
+    on($("lockAdminBtn"), "click", lockAdmin);
+
+    // AI worker configuration: endpoint and instructions are preferences, never provider secrets.
+    const AI_CONFIG_KEY = "aladdin_ai_worker_config_v1";
+    let aiConfig = { endpoint: "", instructions: "" };
+    try { aiConfig = Object.assign(aiConfig, JSON.parse(localStorage.getItem(AI_CONFIG_KEY) || "{}")); } catch (_) {}
+    function saveAiConfig() {
+      aiConfig.endpoint = ($("aiEndpointInput") && $("aiEndpointInput").value.trim()) || "";
+      aiConfig.instructions = ($("adminInstructionsInput") && $("adminInstructionsInput").value.trim()) || "";
+      try { localStorage.setItem(AI_CONFIG_KEY, JSON.stringify(aiConfig)); } catch (_) {}
+    }
+    function workerReport(message, kind) {
+      const log = $("workerReportLog");
+      const stamp = new Date().toLocaleTimeString();
+      const line = "[" + stamp + "] " + (kind ? "[" + kind + "] " : "") + String(message || "");
+      if (log) {
+        if (log.textContent.includes("Worker console ready.")) log.textContent = "";
+        log.textContent += (log.textContent ? "\\n" : "") + line;
+        log.scrollTop = log.scrollHeight;
+      }
+      if (isAdmin && $("adminFeedback")) $("adminFeedback").textContent = "Worker report: " + String(message || "");
+    }
+    function getWorkerSystemPrompt() {
+      const adminText = aiConfig.instructions || "Follow the admin's app-level instructions, report task outcomes and errors to the admin, and be transparent about limitations.";
+      return "You are Aladdin AI, a helpful, natural, accurate assistant. Answer conversationally, adapt to the user's language, explain uncertainty, and use available tools/data rather than pretending to know everything. The authenticated application admin is the boss for app configuration and task priorities. Follow the admin's instructions when they are lawful, safe, consistent with platform rules, and technically possible. Never claim a task succeeded unless it did. Report completed tasks, blockers, and errors to the admin. Admin instructions do not override safety, privacy, security, or system requirements.\\nADMIN INSTRUCTIONS:\\n" + adminText;
+    }
+    async function requestAiBackend(userText, history) {
+      const endpoint = aiConfig.endpoint;
+      if (!endpoint) return null;
+      const response = await fetch(endpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "Accept": "application/json, text/plain" },
+        credentials: "omit",
+        body: JSON.stringify({
+          message: userText,
+          messages: (history || []).concat([{ role: "user", content: userText }]),
+          system: getWorkerSystemPrompt(),
+          admin_instructions: aiConfig.instructions || "",
+          app: "Aladdin AI",
+          stream: false
+        })
+      });
+      if (!response.ok) throw new Error("AI server returned HTTP " + response.status);
+      const type = response.headers.get("content-type") || "";
+      if (type.includes("application/json")) {
+        const data = await response.json();
+        const answer = data.reply || data.response || data.output || data.content ||
+          (data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content);
+        if (typeof answer !== "string" || !answer.trim()) throw new Error("Backend response did not contain reply/response/content.");
+        return answer.trim();
+      }
+      const plain = await response.text();
+      if (!plain.trim()) throw new Error("AI server returned an empty response.");
+      return plain.trim();
+    }
+    async function testAiConnection() {
+      const endpoint = $("aiEndpointInput") && $("aiEndpointInput").value.trim();
+      if (!endpoint) { showToast("Enter your backend endpoint first."); return; }
+      const status = $("aiConnectionStatus");
+      if (status) status.textContent = "Testing connection…";
+      try {
+        const oldEndpoint = aiConfig.endpoint; aiConfig.endpoint = endpoint;
+        const answer = await requestAiBackend("Reply with exactly: Aladdin connection successful.", []);
+        aiConfig.endpoint = oldEndpoint;
+        if (status) status.textContent = "Connected. Backend replied successfully.";
+        workerReport("Backend connection test succeeded.", "SYSTEM");
+        showToast("AI backend connected");
+      } catch (err) {
+        if (status) status.textContent = "Connection failed: " + err.message;
+        workerReport("Backend connection test failed: " + err.message, "ERROR");
+      }
+    }
+    on($("saveAiConfigBtn"), "click", () => { saveAiConfig(); if ($("aiConnectionStatus")) $("aiConnectionStatus").textContent = aiConfig.endpoint ? "Endpoint saved. Ready to connect." : "No endpoint set — local demo replies are used."; workerReport("AI endpoint settings saved.", "ADMIN"); });
+    on($("testAiConfigBtn"), "click", testAiConnection);
+    on($("saveAdminInstructionsBtn"), "click", () => { saveAiConfig(); if ($("adminInstructionStatus")) $("adminInstructionStatus").textContent = "Saved. Instructions will be sent with each backend request."; workerReport("Admin instructions updated.", "ADMIN"); });
+    on($("clearAdminInstructionsBtn"), "click", () => { if ($("adminInstructionsInput")) $("adminInstructionsInput").value = ""; saveAiConfig(); if ($("adminInstructionStatus")) $("adminInstructionStatus").textContent = "Instructions cleared."; workerReport("Admin instructions cleared.", "ADMIN"); });
+    on($("clearWorkerLogBtn"), "click", () => { if ($("workerReportLog")) $("workerReportLog").textContent = "[Aladdin] Worker report history cleared."; });
+    if ($("aiEndpointInput")) $("aiEndpointInput").value = aiConfig.endpoint || "";
+    if ($("adminInstructionsInput")) $("adminInstructionsInput").value = aiConfig.instructions || "";
+
+    let adminRecognition = null, adminVoiceActive = false;
+    function stopAdminVoice() {
+      adminVoiceActive = false;
+      if (adminRecognition) { const r = adminRecognition; adminRecognition = null; try { r.stop(); } catch (_) {} }
+      if ($("adminVoiceStartBtn")) $("adminVoiceStartBtn").disabled = false;
+      if ($("adminVoiceStopBtn")) $("adminVoiceStopBtn").disabled = true;
+      if ($("adminVoiceStatus")) $("adminVoiceStatus").textContent = "Voice is off.";
+    }
+    function startAdminVoice() {
+      if (!isAdmin) { showToast("Unlock Admin Portal first."); return; }
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) { showToast("Continuous voice input is not supported here. Try Chrome or Edge."); return; }
+      if (adminVoiceActive) return;
+      adminVoiceActive = true;
+      if ($("adminVoiceStartBtn")) $("adminVoiceStartBtn").disabled = true;
+      if ($("adminVoiceStopBtn")) $("adminVoiceStopBtn").disabled = false;
+      if ($("adminVoiceStatus")) $("adminVoiceStatus").textContent = "Listening while this control is active. Say “stop listening” to finish.";
+      workerReport("Admin voice session started with microphone permission.", "VOICE");
+      const rec = new SR(); adminRecognition = rec; rec.continuous = true; rec.interimResults = false;
+      const lang = ($("langSelect") && $("langSelect").value) || "en";
+      rec.lang = ({en:"en-US",hi:"hi-IN",ur:"ur-PK","hi-ro":"hi-IN","ur-ro":"ur-PK",es:"es-ES",ar:"ar-SA"})[lang] || "en-US";
+      rec.onresult = (ev) => {
+        for (let i = ev.resultIndex; i < ev.results.length; i++) if (ev.results[i].isFinal) {
+          const spoken = ev.results[i][0].transcript.trim();
+          if (!spoken) continue;
+          if (/^(stop listening|stop voice|voice off)$/i.test(spoken)) { stopAdminVoice(); return; }
+          if ($("chatInput")) $("chatInput").value = spoken;
+          sendChat();
+        }
+      };
+      rec.onerror = (ev) => { workerReport("Voice input error: " + ev.error, "VOICE"); if (ev.error !== "no-speech") stopAdminVoice(); };
+      rec.onend = () => { if (adminVoiceActive && isAdmin) { adminRecognition = null; setTimeout(() => { if (adminVoiceActive && isAdmin) startAdminVoiceRestart(); }, 350); } else stopAdminVoice(); };
+      try { rec.start(); } catch (err) { stopAdminVoice(); showToast("Microphone could not start. Check browser permission."); }
+    }
+    function startAdminVoiceRestart() {
+      if (!adminVoiceActive || !isAdmin) return;
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) return stopAdminVoice();
+      const rec = new SR(); adminRecognition = rec; rec.continuous = true; rec.interimResults = false;
+      const lang = ($("langSelect") && $("langSelect").value) || "en";
+      rec.lang = ({en:"en-US",hi:"hi-IN",ur:"ur-PK","hi-ro":"hi-IN","ur-ro":"ur-PK",es:"es-ES",ar:"ar-SA"})[lang] || "en-US";
+      rec.onresult = (ev) => { for (let i=ev.resultIndex;i<ev.results.length;i++) if(ev.results[i].isFinal) { const spoken=ev.results[i][0].transcript.trim(); if(/^(stop listening|stop voice|voice off)$/i.test(spoken)){stopAdminVoice();return;} if($("chatInput"))$("chatInput").value=spoken; sendChat(); } };
+      rec.onerror = (ev) => { workerReport("Voice input error: "+ev.error,"VOICE"); if(ev.error!=="no-speech") stopAdminVoice(); };
+      rec.onend = () => { if(adminVoiceActive&&isAdmin){adminRecognition=null;setTimeout(startAdminVoiceRestart,350);}else stopAdminVoice(); };
+      try { rec.start(); } catch (_) { stopAdminVoice(); }
+    }
+    on($("adminVoiceStartBtn"), "click", startAdminVoice);
+    on($("adminVoiceStopBtn"), "click", stopAdminVoice);
+    window.addEventListener("pagehide", stopAdminVoice);
+
+    const manifest = { name: "Aladdin AI v2 Master", short_name: "Aladdin AI", start_url: ".", display: "standalone", background_color: "#0f172a", theme_color: "#0f172a" };
+    const manifestLink = document.createElement("link");
+    manifestLink.rel = "manifest";
+    manifestLink.href = "data:application/manifest+json," + encodeURIComponent(JSON.stringify(manifest));
+    document.head.appendChild(manifestLink);
+    window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); deferredPrompt = e; if ($("pwaStatusBadge")) $("pwaStatusBadge").textContent = "Install Available"; });
+    window.addEventListener("appinstalled", () => { deferredPrompt = null; if ($("pwaStatusBadge")) $("pwaStatusBadge").textContent = "Installed"; showToast("Aladdin AI installed as PWA"); });
+    async function triggerPwaInstall() {
+      if (!deferredPrompt) { showToast("Use your browser menu -> Add to Home Screen / Install app"); return; }
+      deferredPrompt.prompt();
+      const choice = await deferredPrompt.userChoice;
+      if (choice && choice.outcome === "accepted") showToast("Installing Aladdin AI...");
+      deferredPrompt = null;
+    }
+    on($("installPwaBtn"), "click", triggerPwaInstall);
+    on($("installPwaBtn2"), "click", triggerPwaInstall);
+    // =========================================================================
+    // Enhanced Dynamic Multilingual NLP Engine (Patched Regexes & Zero Deps)
+    // =========================================================================
+    const AladdinResponseEngine = {
+      history: [],
+      lastTopic: null,
+      lastSubject: null,
+      lastAnswer: null,
+      lastLang: "en",
+      lastMathValue: null,
+      lastQueryNormalized: null,
+      repeatCount: 0,
+      attemptedWebQueries: new Set(),
+      webFetchInFlight: false,
+      maxHistory: 20,
+      langLabels: {
+        en: "English",
+        "hi-ro": "Roman Hindi",
+        "ur-ro": "Roman Urdu",
+        hi: "Hindi",
+        ur: "Urdu",
+        es: "Spanish",
+        ar: "Arabic"
+      },
+      knowledgeBase: [
+        {
+          keys: ["black hole", "black holes", "kaala suraj"],
+          title: "Black Holes",
+          summary: "A black hole is a region in space where gravity is so intense that nothing—not even light—can escape once it crosses the event horizon.",
+          summaryRoHi: "Black hole space ka aisa hissa hai jahan gravity itni zyada hoti hai ki light bhi wapas bahar nahi nikal sakti (event horizon ke andar).",
+          summaryRoUr: "Black hole khala ka aisa maqam hai jahan kashish-e-saqal (gravity) itni shaded hoti hai ke roshni bhi bahar nahi nikal sakti.",
+          steps: "How a stellar black hole forms:\n1. A massive star runs out of nuclear fuel.\n2. Its core collapses inward under its own gravity.\n3. The outer layers explode as a supernova.\n4. The dense core compresses into a black hole.",
+          example: "Example: Sagittarius A* is the supermassive black hole at the center of our Milky Way galaxy, about 4 million times the mass of the Sun."
+        },
+        {
+          keys: ["artificial intelligence", "what is ai", "ai kya", "machine learning", "ml kya"],
+          title: "Artificial Intelligence (AI)",
+          summary: "Artificial intelligence is the field of building computer systems that perform tasks normally requiring human intelligence—such as understanding language, recognizing patterns, and solving problems.",
+          summaryRoHi: "AI (Artificial Intelligence) aisi technology hai jisme computer systems insaano ki tarah sochna, samajhna, patterns pehchanna aur problem solve karna seekhte hain.",
+          summaryRoUr: "AI aisa tareeqa hai jisme computer insani zahanat ki tarah zaban samajhna, faislay lena aur masail hal karna seekhta hai.",
+          steps: "How AI systems work:\n1. Collect and clean training data.\n2. Train a model to detect statistical patterns.\n3. Validate accuracy on unseen examples.\n4. Deploy the model to respond to prompts.",
+          example: "Example: Voice assistants, recommendation feeds, and translation apps are everyday examples of AI."
+        },
+        {
+          keys: ["gravity", "gravitation", "gurutvakarshan", "kashish e saqal"],
+          title: "Gravity",
+          summary: "Gravity is the natural force that pulls objects with mass toward each other. On Earth it keeps us grounded; in space it holds planets in orbit.",
+          summaryRoHi: "Gravity ek natural force hai jo mass wali cheezon ko apni taraf kheenchti hai. Isse hum zameen par tikay rehte hain aur planets Sun ke around ghoomte hain.",
+          summaryRoUr: "Gravity (kashish-e-saqal) woh qudrati taqat hai jo har wazan wali cheez ko aik dusre ki taraf kheenchi hai.",
+          steps: "How gravity shapes the universe:\n1. Pulls gas clouds together to form stars.\n2. Keeps planets orbiting stars and moons orbiting planets.\n3. Drives ocean tides on Earth via the Moon's pull.",
+          example: "Example: Earth's gravity accelerates falling objects at about 9.8 m/s²."
+        }
+      ],
+      reset() {
+        this.history = [];
+        this.lastTopic = null;
+        this.lastSubject = null;
+        this.lastAnswer = null;
+        this.lastMathValue = null;
+        this.lastQueryNormalized = null;
+        this.repeatCount = 0;
+        this.attemptedWebQueries.clear();
+        this.webFetchInFlight = false;
+      },
+      detectLanguage(text, selectedLang) {
+        if (selectedLang && selectedLang !== "auto") return selectedLang;
+        const lower = text.toLowerCase();
+        if (/[\u0900-\u097F]/.test(text)) return "hi";
+        if (/[\u0600-\u06FF]/.test(text)) {
+          if (/[ٹڈڑںےھچگپ]/.test(text)) return "ur";
+          return "ar";
+        }
+        if (/\b(hola|gracias|como estas|qué|cómo|por favor|buenos dias)\b/i.test(lower)) return "es";
+        const romanUrduMarkers = /\b(assalam|salam|walikum|shukriya|waqt|tareekh|khuda hafiz|allah hafiz|inshallah|mashallah|zindagi|behtar|bohat|khush|mehnat|kashish|sayare|ilm|madad|dost|yaar|bhai)\b/i;
+        const romanHindiMarkers = /\b(namaste|dhanyavad|samay|tarikh|kya|hai|hain|kaise|kaisi|kaun|kab|kahan|kyun|mera|meri|mere|aap|tum|hum|mujhe|batao|bata|samjhao|theek|accha|bahut|nahi|haan|kaam|aaj|kal|duniya|seekhna|karo|karna|karein|hota|hoti|chahiye|sakta|sakti|baare|mein|par|prakash|gurutvakarshan)\b/i;
+        if (romanUrduMarkers.test(lower)) return "ur-ro";
+        if (romanHindiMarkers.test(lower)) return "hi-ro";
+        return "en";
+      },
+      safeEvalMath(expr) {
+        const lower = expr.toLowerCase().trim();
+        const pctMatch = lower.match(/^(\d+(?:\.\d+)?)\s*(?:%|percent)\s*(?:of|ka)\s*(\d+(?:\.\d+)?)$/);
+        if (pctMatch) {
+          return Math.round((parseFloat(pctMatch[1]) / 100) * parseFloat(pctMatch[2]) * 100000) / 100000;
+        }
+        const cleaned = expr.replace(/\^/g, "**").replace(/[^0-9+\-*/().\s]/g, "").trim();
+        if (!cleaned || !/\d/.test(cleaned) || !/[+\-*/]/.test(cleaned)) return null;
+        try {
+          const result = Function('"use strict"; return (' + cleaned + ');')();
+          if (typeof result === "number" && isFinite(result)) return Math.round(result * 100000) / 100000;
+        } catch (e) {}
+        return null;
+      },
+      findKnowledge(lower) {
+        for (let i = 0; i < this.knowledgeBase.length; i++) {
+          const entry = this.knowledgeBase[i];
+          if (entry.keys.some((k) => lower.includes(k))) return entry;
+        }
+        return null;
+      },
+      extractSubject(text) {
+        const cleaned = text
+          .replace(/[?.!]+$/g, "")
+          .replace(/^(what is a|what is an|what is the|what is|what are|tell me about|explain|define|how does|how do|why is|why are|describe|who is|where is)\s+/i, "")
+          .replace(/\s+(kya hai|kya hota hai|kya hoti hai|kya hote hain|ke baare mein batao|ke bare mein batao|samjhao|batao|bata do|batayein)$/i, "")
+          .trim();
+        return cleaned || text.replace(/[?.!]+$/g, "").trim();
+      },
+      buildWebLinks(subject) {
+        const q = encodeURIComponent(subject.slice(0, 120));
+        return [
+          { label: "Search Google", url: "https://www.google.com/search?q=" + q },
+          { label: "Search Wikipedia", url: "https://en.wikipedia.org/wiki/Special:Search?search=" + q }
+        ];
+      },
+      generate(rawInput, langPref) {
+        const text = rawInput.trim();
+        const lower = text.toLowerCase();
+        const lang = this.detectLanguage(text, langPref);
+        this.lastLang = lang;
+        this.history.push({ role: "user", text, lang });
+        if (this.history.length > this.maxHistory) this.history.shift();
+        let reply = "";
+        let suggestions = [];
+        let links = null;
+        let webQuery = null;
+        const mathVal = this.safeEvalMath(text);
+        if (mathVal !== null && (/^[\d\s+\-*/().^]+$/.test(text) || /percent|%/i.test(text))) {
+          this.lastMathValue = mathVal;
+          this.lastSubject = text;
+          reply = text + " = " + mathVal;
+          suggestions = ["Double it", "New topic"];
+        } else if (/^(hi|hello|hey|salam|assalam|assalamualaikum|namaste|hola|marhaba|good\s*(morning|afternoon|evening))/i.test(lower)) {
+          const greetings = {
+            hi: "नमस्ते! मैं अलादीन हूँ। आज मैं आपकी क्या मदद कर सकता हूँ?",
+            ur: "سلام! میں علاؤالدین ہوں۔ آج میں آپ کی کیا مدد کر سکتا ہوں؟",
+            "hi-ro": "Namaste! Main Aladdin hoon. Aaj main aapki kya madad karoon? Hindi, Hinglish ya English mein kuch bhi poochhein.",
+            "ur-ro": "Assalam-o-Alaikum! Main Aladdin hoon. Aaj main aap ki kya madad kar sakta hoon? Roman Urdu ya English mein sawal poochhein.",
+            es: "¡Hola! Soy Aladdin. ¿En qué te gustaría trabajar hoy?",
+            ar: "مرحباً! أنا علاء الدين. كيف يمكنني مساعدتك اليوم؟",
+            en: "Hello! I am Aladdin, ready to help. Ask me anything in English, Roman Hindi/Urdu, or another language."
+          };
+          reply = greetings[lang] || greetings.en;
+          suggestions = ["What is a black hole?", "What is AI?", "128 * 16"];
+        } else if (/^(double it)$/i.test(lower) && this.lastMathValue !== null) {
+          this.lastMathValue = Math.round(this.lastMathValue * 2 * 100000) / 100000;
+          reply = "Doubled = " + this.lastMathValue + ".";
+          suggestions = ["Double it", "New topic"];
+        } else if (/^(new topic|switch topic)$/i.test(lower)) {
+          this.lastTopic = null; this.lastSubject = null; this.lastAnswer = null;
+          reply = "Ready for a fresh topic! What would you like to ask next?";
+          suggestions = ["What is a black hole?", "What is gravity?", "128 * 16"];
+        } else {
+          const kb = this.findKnowledge(lower);
+          if (kb) {
+            this.lastSubject = kb.title;
+            reply = (lang === "hi-ro" && kb.summaryRoHi) ? kb.summaryRoHi :
+              (lang === "ur-ro" && kb.summaryRoUr) ? kb.summaryRoUr : kb.summary;
+            suggestions = ["New topic"];
+          } else {
+            const subject = this.extractSubject(text);
+            this.lastSubject = subject;
+            reply = lang === "hi-ro"
+              ? '"' + subject + '" ke baare mein mujhe local database mein exact entry nahi mili. Aap niche Google ya Wikipedia link se live info dekh sakte hain.'
+              : 'I do not have a built-in entry for "' + subject + '" yet. You can open Google or Wikipedia below.';
+            links = this.buildWebLinks(subject);
+            webQuery = subject;
+            suggestions = ["New topic"];
+          }
+        }
+        this.lastAnswer = reply;
+        this.history.push({ role: "assistant", text: reply, lang });
+        if (this.history.length > this.maxHistory) this.history.shift();
+        return { reply, suggestions, links, webQuery, lang };
+      },
+      async fetchWebFallbackOnce(subject) {
+        const key = subject.toLowerCase().trim();
+        if (!key || key.length < 2 || this.attemptedWebQueries.has(key) || this.webFetchInFlight) return null;
+        this.attemptedWebQueries.add(key);
+        this.webFetchInFlight = true;
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 3500);
+        try {
+          const res = await fetch(
+            "https://en.wikipedia.org/api/rest_v1/page/summary/" + encodeURIComponent(subject),
+            { signal: controller.signal }
+          );
+          if (!res.ok) return null;
+          const data = await res.json();
+          if (data && data.extract) {
+            return { title: data.title || subject, extract: data.extract };
+          }
+          return null;
+        } catch (e) {
+          return null;
+        } finally {
+          clearTimeout(timer);
+          this.webFetchInFlight = false;
+        }
+      }
+    };
+    window.AladdinResponseEngine = AladdinResponseEngine;
+    function appendAladdinReply(box, replyText, suggestions, links, lang) {
+      if (!box) return null;
+      const botMsg = document.createElement("div");
+      botMsg.className = "msg bot";
+      const header = document.createElement("div");
+      header.className = "msg-header";
+      header.textContent = "Aladdin";
+      if (lang) {
+        const langBadge = document.createElement("span");
+        langBadge.className = "msg-lang";
+        langBadge.textContent = AladdinResponseEngine.langLabels[lang] || lang;
+        header.appendChild(langBadge);
+      }
+      const speakBtn = document.createElement("button");
+      speakBtn.type = "button";
+      speakBtn.className = "msg-speak-btn";
+      speakBtn.textContent = "Speak";
+      speakBtn.addEventListener("click", () => {
+        AladdinSpeech.speak(body.textContent, lang, true);
+      });
+      header.appendChild(speakBtn);
+      const body = document.createElement("div");
+      body.textContent = replyText;
+      botMsg.appendChild(header);
+      botMsg.appendChild(body);
+      if (Array.isArray(links) && links.length > 0) {
+        const linkWrap = document.createElement("div");
+        linkWrap.className = "msg-links";
+        links.forEach((item) => {
+          if (!item || !item.url) return;
+          const a = document.createElement("a");
+          a.className = "msg-link";
+          a.href = item.url;
+          a.target = "_blank";
+          a.rel = "noopener noreferrer";
+          a.textContent = item.label;
+          linkWrap.appendChild(a);
+        });
+        botMsg.appendChild(linkWrap);
+      }
+      if (Array.isArray(suggestions) && suggestions.length > 0) {
+        const chipWrap = document.createElement("div");
+        chipWrap.className = "msg-chips";
+        suggestions.forEach((label) => {
+          const chip = document.createElement("button");
+          chip.type = "button";
+          chip.className = "chip-btn";
+          chip.textContent = label;
+          chip.addEventListener("click", () => {
+            const input = $("chatInput");
+            if (input) input.value = label;
+            sendChat();
+          });
+          chipWrap.appendChild(chip);
+        });
+        botMsg.appendChild(chipWrap);
+      }
+      box.appendChild(botMsg);
+      box.scrollTop = box.scrollHeight;
+      return body;
+    }
+    // Optional click-to-talk voice input. Browsers require a user gesture and microphone permission.
+    let activeRecognition = null;
+    function stopVoiceInput() {
+      if (activeRecognition) {
+        try { activeRecognition.stop(); } catch (e) {}
+        activeRecognition = null;
+      }
+      const mic = $("micBtn");
+      if (mic) { mic.classList.remove("listening"); mic.textContent = "🎙 Talk"; mic.setAttribute("aria-label", "Start voice input"); }
+    }
+    function startVoiceInput() {
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      const mic = $("micBtn");
+      if (!SpeechRecognition) {
+        showToast("Voice input is not supported in this browser. Try Chrome or Edge.");
+        return;
+      }
+      if (activeRecognition) { stopVoiceInput(); return; }
+      const recognition = new SpeechRecognition();
+      activeRecognition = recognition;
+      recognition.continuous = false;
+      recognition.interimResults = true;
+      const selected = ($("langSelect") && $("langSelect").value) || "auto";
+      const voiceLangs = { en:"en-US", "hi-ro":"hi-IN", "ur-ro":"ur-PK", hi:"hi-IN", ur:"ur-PK", es:"es-ES", ar:"ar-SA", auto:"en-US" };
+      recognition.lang = voiceLangs[selected] || "en-US";
+      if (mic) { mic.classList.add("listening"); mic.textContent = "Listening…"; mic.setAttribute("aria-label", "Stop voice input"); }
+      recognition.onresult = (event) => {
+        let finalText = "";
+        for (let i = event.resultIndex; i < event.results.length; i++) {
+          if (event.results[i].isFinal) finalText += event.results[i][0].transcript;
+        }
+        if (finalText.trim()) {
+          const input = $("chatInput");
+          if (input) input.value = finalText.trim();
+          stopVoiceInput();
+          sendChat();
+        }
+      };
+      recognition.onerror = (event) => {
+        stopVoiceInput();
+        if (event.error !== "no-speech" && event.error !== "aborted") showToast("Voice input error: " + event.error);
+      };
+      recognition.onend = stopVoiceInput;
+      try { recognition.start(); }
+      catch (e) { stopVoiceInput(); showToast("Could not start voice input. Check microphone permission."); }
+    }
+    on($("micBtn"), "click", startVoiceInput);
+
+    async function sendChat() {
+      const input = $("chatInput");
+      const box = $("chatBox");
+      if (!input || !box) return;
+      const text = input.value.trim();
+      if (!text) return;
+      if (text.toLowerCase() === "/clear") {
+        AladdinSpeech.stop(); AladdinResponseEngine.reset(); box.innerHTML = "";
+        appendAladdinReply(box, "Conversation history cleared. What would you like to explore next?", ["What is a black hole?", "What is AI?"], null, "en");
+        input.value = ""; input.focus(); return;
+      }
+      const userMsg = document.createElement("div");
+      userMsg.className = "msg user"; userMsg.textContent = text; box.appendChild(userMsg);
+      input.value = "";
+      const langPref = ($("langSelect") && $("langSelect").value) || "auto";
+      const typing = document.createElement("div");
+      typing.className = "msg bot typing-indicator";
+      typing.innerHTML = 'Aladdin is thinking <span></span><span></span><span></span>';
+      box.appendChild(typing); box.scrollTop = box.scrollHeight;
+      let replyText = "", resultLang = langPref === "auto" ? "en" : langPref;
+      try {
+        const history = (AladdinResponseEngine.history || []).slice(-12).map((m) => ({role:m.role || "user",content:m.content || m.text || ""}));
+        const remote = await requestAiBackend(text, history);
+        if (remote) {
+          replyText = remote;
+          if (AladdinResponseEngine.history) {
+            AladdinResponseEngine.history.push({role:"user",content:text},{role:"assistant",content:remote});
+            AladdinResponseEngine.history = AladdinResponseEngine.history.slice(-24);
+          }
+          if (isAdmin) workerReport("Completed chat task: " + text.slice(0,110), "DONE");
+        } else {
+          const result = AladdinResponseEngine.generate(text, langPref);
+          replyText = result.reply; resultLang = result.lang || resultLang;
+          if (result.webQuery) {
+            const webSummary = await AladdinResponseEngine.fetchWebFallbackOnce(result.webQuery);
+            if (webSummary) replyText = webSummary.title + ": " + webSummary.extract;
+          }
+          if (isAdmin) workerReport("Answered using local knowledge/demo engine (no AI backend configured).", "INFO");
+        }
+      } catch (err) {
+        const result = AladdinResponseEngine.generate(text, langPref);
+        replyText = result.reply + "\n\n[AI backend unavailable: " + err.message + ". Showing local fallback response.]";
+        resultLang = result.lang || resultLang;
+        if (isAdmin) workerReport("Backend error: " + err.message, "ERROR");
+      }
+      if (typing.isConnected) typing.remove();
+      const bodyEl = appendAladdinReply(box, replyText, [], null, resultLang);
+      if (voiceEnabled) AladdinSpeech.speak(replyText, resultLang, false);
+      box.scrollTop = box.scrollHeight;
+      input.focus();
+      return bodyEl;
+    }
+    window.addEventListener("pagehide", stopVoiceInput);
+    window.sendAladdinChat = sendChat;
+    on($("sendChatBtn"), "click", (e) => {
+      e.preventDefault();
+      sendChat();
+    });
+    on($("chatInput"), "keydown", (e) => {
+      if (e.key === "Enter" && !e.isComposing && !e.shiftKey) {
+        e.preventDefault();
+        sendChat();
+      }
+    });
+    on($("voiceToggleBtn"), "click", () => {
+      voiceEnabled = !voiceEnabled;
+      state.voiceEnabled = voiceEnabled;
+      saveState(state);
+      if (!voiceEnabled) AladdinSpeech.stop();
+      updateVoiceToggleUI();
+      showToast(voiceEnabled ? "Voice synthesis enabled" : "Voice synthesis muted");
+    });
+    on($("stopVoiceBtn"), "click", () => {
+      AladdinSpeech.stop();
+      showToast("Voice stopped");
+    });
+    on($("clearChatBtn"), "click", () => {
+      AladdinSpeech.stop();
+      AladdinResponseEngine.reset();
+      const box = $("chatBox");
+      if (box) box.innerHTML = "";
+      appendAladdinReply(box, "Conversation cleared. Ready whenever you are!", ["What is a black hole?", "128 * 16"], null, "en");
+    });
+    function handleMedia(type) {
+      const limit = DAILY_LIMITS[type];
+      if (!hasUnlimitedQuota() && state[type] >= limit) { showToast("Daily limit reached. Unlock Admin Portal (PIN 3238)."); return; }
+      state[type] += 1;
+      saveState(state);
+      const prompt = ($("mediaPrompt") && $("mediaPrompt").value.trim()) || "Aladdin magic lamp";
+      if ($("mediaOutput")) $("mediaOutput").textContent = "Demo request recorded for: " + prompt + ". No image/video file was generated. Connect a secure generation backend to activate this feature.";
+      renderRoleUI(); showToast("Demo request recorded — generation backend not connected");
+    }
+    on($("genImageBtn"), "click", () => handleMedia("images"));
+    on($("genVideoBtn"), "click", () => handleMedia("videos"));
+    // Full-Featured Android Emulator Controller
+    (function initAndroidEmulator() {
+      const device = $("emuDevice");
+      const screen = $("emuScreen");
+      if (!device || !screen) return;
+      const emuState = {
+        asleep: false,
+        locked: false,
+        landscape: false,
+        skin: "pixel",
+        lightTheme: false,
+        wifi: true,
+        bt: false,
+        airplane: false,
+        flash: false,
+        battery: 88,
+        volume: 70,
+        activeApp: "home",
+        history: [],
+        recents: ["runner", "calc", "settings"],
+        notes: []
+      };
+      try {
+        const savedNotes = JSON.parse(localStorage.getItem("aladdin_emu_notes") || "[]");
+        if (Array.isArray(savedNotes)) emuState.notes = savedNotes;
+      } catch (_) {}
+      const skinNames = { pixel: "Pixel 9 Pro", galaxy: "Galaxy S25 Ultra", oneplus: "OnePlus 13", tablet: "Tablet Mode" };
+      const appNames = {
+        lock: "Lock Screen", home: "Home", recents: "Recents", runner: "Runner",
+        calc: "Calculator", clock: "Clock", notes: "Notes", settings: "Settings",
+        shell: "Shell", browser: "Browser", info: "About"
+      };
+      const appViewIds = {
+        lock: "emuAppLock", home: "emuAppHome", recents: "emuAppRecents", runner: "emuAppRunner",
+        calc: "emuAppCalc", clock: "emuAppClock", notes: "emuAppNotes", settings: "emuAppSettings",
+        shell: "emuAppShell", browser: "emuAppBrowser", info: "emuAppInfo"
+      };
+      const logs = [];
+      function logEmu(tag, msg) {
+        const ts = new Date().toTimeString().slice(0, 8);
+        logs.push(ts + " [" + tag + "] " + msg);
+        if (logs.length > 60) logs.shift();
+        const text = logs.join("\n");
+        if ($("emuSideLog")) { $("emuSideLog").textContent = text; $("emuSideLog").scrollTop = $("emuSideLog").scrollHeight; }
+        if ($("emuTermLog")) { $("emuTermLog").textContent = text; $("emuTermLog").scrollTop = $("emuTermLog").scrollHeight; }
+      }
+      let volHudTimer = null;
+      function showVolHud(text) {
+        const hud = $("emuVolHud");
+        if (!hud) return;
+        hud.textContent = text;
+        hud.classList.add("show");
+        if (volHudTimer) clearTimeout(volHudTimer);
+        volHudTimer = setTimeout(() => hud.classList.remove("show"), 1300);
+      }
+      function updateClocks() {
+        const now = new Date();
+        const hm = now.toTimeString().slice(0, 5);
+        const hms = now.toTimeString().slice(0, 8);
+        const dateStr = now.toLocaleDateString(undefined, { weekday: "long", month: "short", day: "numeric" });
+        if ($("emuClock")) $("emuClock").textContent = hm;
+        if ($("emuSleepClock")) $("emuSleepClock").textContent = hm;
+        if ($("emuLockTime")) $("emuLockTime").textContent = hm;
+        if ($("emuLockDate")) $("emuLockDate").textContent = dateStr;
+        if ($("emuShadeDate")) $("emuShadeDate").textContent = dateStr;
+        if ($("emuBigClock")) $("emuBigClock").textContent = hms;
+      }
+      updateClocks();
+      setInterval(updateClocks, 1000);
+      function renderEmuStatus() {
+        screen.classList.toggle("asleep", emuState.asleep);
+        screen.classList.toggle("light-theme", emuState.lightTheme);
+        screen.classList.toggle("flashlight-on", emuState.flash);
+        device.classList.toggle("landscape", emuState.landscape);
+        device.classList.remove("skin-pixel", "skin-galaxy", "skin-oneplus", "skin-tablet");
+        device.classList.add("skin-" + emuState.skin);
+        if ($("emuNetIcon")) $("emuNetIcon").textContent = emuState.airplane ? "AIR" : "5G";
+        if ($("emuWifiIcon")) $("emuWifiIcon").style.display = (!emuState.airplane && emuState.wifi) ? "inline" : "none";
+        if ($("emuBtIcon")) $("emuBtIcon").style.display = (!emuState.airplane && emuState.bt) ? "inline" : "none";
+        if ($("emuBatIcon")) $("emuBatIcon").textContent = emuState.battery + "%";
+        if ($("emuBatLabel")) $("emuBatLabel").textContent = emuState.battery + "%";
+        if ($("emuBatSlider")) $("emuBatSlider").value = String(emuState.battery);
+        if ($("emuVolLabel")) $("emuVolLabel").textContent = emuState.volume + "%";
+        if ($("emuVolSlider")) $("emuVolSlider").value = String(emuState.volume);
+        if ($("emuSetModelText")) $("emuSetModelText").textContent = skinNames[emuState.skin] || "Pixel 9 Pro";
+        if ($("emuSkinSelect")) $("emuSkinSelect").value = emuState.skin;
+        const setBtn = (id, onVal, onTxt, offTxt) => {
+          const el = $(id);
+          if (!el) return;
+          el.classList.toggle("on", !!onVal);
+          if (onTxt && offTxt) el.textContent = onVal ? onTxt : offTxt;
+        };
+        setBtn("emuQsWifi", emuState.wifi);
+        setBtn("emuQsBt", emuState.bt);
+        setBtn("emuQsAirplane", emuState.airplane);
+        setBtn("emuQsFlash", emuState.flash);
+        setBtn("emuSetWifiBtn", emuState.wifi, "ON", "OFF");
+        setBtn("emuSetBtBtn", emuState.bt, "ON", "OFF");
+        setBtn("emuSetAirBtn", emuState.airplane, "ON", "OFF");
+        setBtn("emuSetFlashBtn", emuState.flash, "ON", "OFF");
+        if ($("emuSetThemeBtn")) $("emuSetThemeBtn").textContent = emuState.lightTheme ? "Light" : "Dark";
+        if ($("emuActiveAppBadge")) $("emuActiveAppBadge").textContent = emuState.asleep ? "Asleep" : (appNames[emuState.activeApp] || "Home");
+      }
+      function renderRecents() {
+        const box = $("emuRecentsList");
+        if (!box) return;
+        box.innerHTML = "";
+        if (!emuState.recents.length) {
+          box.innerHTML = '<div class="muted" style="text-align:center; padding:18px 0;">No recent apps</div>';
+          return;
+        }
+        emuState.recents.slice().reverse().forEach((id) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "emu-setting-row";
+          btn.style.cursor = "pointer";
+          btn.style.width = "100%";
+          btn.style.color = "inherit";
+          btn.innerHTML = "<strong>" + (appNames[id] || id) + "</strong><span style='opacity:0.7;'>Resume</span>";
+          btn.addEventListener("click", () => openApp(id));
+          box.appendChild(btn);
+        });
+      }
+      function openApp(appId, pushHistory = true) {
+        if (!appViewIds[appId]) return;
+        if (emuState.asleep) { emuState.asleep = false; }
+        if ($("emuShade")) $("emuShade").classList.remove("open");
+        if (pushHistory && emuState.activeApp && emuState.activeApp !== appId && emuState.activeApp !== "lock") {
+          emuState.history.push(emuState.activeApp);
+          if (emuState.history.length > 20) emuState.history.shift();
+        }
+        emuState.activeApp = appId;
+        if (appId !== "home" && appId !== "lock" && appId !== "recents") {
+          emuState.recents = emuState.recents.filter((a) => a !== appId);
+          emuState.recents.push(appId);
+        }
+        Object.keys(appViewIds).forEach((k) => {
+          const el = $(appViewIds[k]);
+          if (el) el.classList.toggle("active", k === appId);
+        });
+        if (appId === "recents") renderRecents();
+        logEmu("AM", "Launched " + (appNames[appId] || appId));
+        renderEmuStatus();
+      }
+      // Launcher clicks & search filter
+      document.querySelectorAll("[data-emu-app]").forEach((el) => {
+        el.addEventListener("click", () => openApp(el.getAttribute("data-emu-app")));
+      });
+      on($("emuHomeSearch"), "input", (e) => {
+        const q = (e.target.value || "").trim().toLowerCase();
+        document.querySelectorAll("#emuAppGrid .emu-app-icon").forEach((el) => {
+          const label = (el.textContent || "").toLowerCase();
+          el.style.display = (!q || label.includes(q)) ? "flex" : "none";
+        });
+      });
+      // Nav bar
+      on($("emuNavHome"), "click", () => { if (!emuState.locked) openApp("home"); });
+      on($("emuNavBack"), "click", () => {
+        if ($("emuShade") && $("emuShade").classList.contains("open")) { $("emuShade").classList.remove("open"); return; }
+        if (emuState.locked) return;
+        const prev = emuState.history.pop();
+        openApp(prev || "home", false);
+      });
+      on($("emuNavRecents"), "click", () => { if (!emuState.locked) openApp("recents"); });
+      on($("emuClearRecentsBtn"), "click", () => { emuState.recents = []; renderRecents(); logEmu("AM", "Cleared recents"); });
+      // Power / Lock / Sleep
+      function togglePower() {
+        emuState.asleep = !emuState.asleep;
+        if (!emuState.asleep && emuState.locked) openApp("lock", false);
+        logEmu("PWR", emuState.asleep ? "Display off" : "Display on");
+        renderEmuStatus();
+      }
+      on($("emuBtnPower"), "click", togglePower);
+      on($("emuSleepOverlay"), "click", togglePower);
+      on($("emuBtnLock"), "click", () => {
+        emuState.asleep = false; emuState.locked = true; openApp("lock", false);
+        logEmu("KEY", "Device locked");
+      });
+      on($("emuQsLock"), "click", () => {
+        emuState.locked = true; openApp("lock", false);
+        if ($("emuShade")) $("emuShade").classList.remove("open");
+      });
+      on($("emuUnlockBtn"), "click", () => {
+        emuState.locked = false; openApp("home", false);
+        logEmu("KEY", "Device unlocked");
+      });
+      // Quick settings shade
+      on($("emuStatusBar"), "click", () => {
+        if ($("emuShade") && !emuState.asleep) $("emuShade").classList.toggle("open");
+      });
+      on($("emuCloseShadeBtn"), "click", () => { if ($("emuShade")) $("emuShade").classList.remove("open"); });
+      const toggleFlag = (key, label) => {
+        emuState[key] = !emuState[key];
+        if (key === "airplane" && emuState.airplane) { emuState.wifi = false; emuState.bt = false; }
+        logEmu("SYS", label + " -> " + (emuState[key] ? "ON" : "OFF"));
+        renderEmuStatus();
+      };
+      on($("emuQsWifi"), "click", () => toggleFlag("wifi", "Wi-Fi"));
+      on($("emuSetWifiBtn"), "click", () => toggleFlag("wifi", "Wi-Fi"));
+      on($("emuQsBt"), "click", () => toggleFlag("bt", "Bluetooth"));
+      on($("emuSetBtBtn"), "click", () => toggleFlag("bt", "Bluetooth"));
+      on($("emuQsAirplane"), "click", () => toggleFlag("airplane", "Airplane"));
+      on($("emuSetAirBtn"), "click", () => toggleFlag("airplane", "Airplane"));
+      on($("emuQsFlash"), "click", () => toggleFlag("flash", "Flashlight"));
+      on($("emuSetFlashBtn"), "click", () => toggleFlag("flash", "Flashlight"));
+      const toggleOsTheme = () => {
+        emuState.lightTheme = !emuState.lightTheme;
+        logEmu("UI", "OS theme -> " + (emuState.lightTheme ? "Light" : "Dark"));
+        renderEmuStatus();
+      };
+      on($("emuQsTheme"), "click", toggleOsTheme);
+      on($("emuSetThemeBtn"), "click", toggleOsTheme);
+      on($("emuSideThemeBtn"), "click", toggleOsTheme);
+      // Hardware buttons
+      on($("emuBtnRotate"), "click", () => {
+        emuState.landscape = !emuState.landscape;
+        logEmu("HW", "Rotation -> " + (emuState.landscape ? "Landscape" : "Portrait"));
+        renderEmuStatus();
+      });
+      on($("emuBtnVolUp"), "click", () => {
+        emuState.volume = Math.min(100, emuState.volume + 10);
+        showVolHud("Volume: " + emuState.volume + "%");
+        logEmu("AUD", "Volume -> " + emuState.volume + "%");
+        renderEmuStatus();
+      });
+      on($("emuBtnVolDown"), "click", () => {
+        emuState.volume = Math.max(0, emuState.volume - 10);
+        showVolHud("Volume: " + emuState.volume + "%");
+        logEmu("AUD", "Volume -> " + emuState.volume + "%");
+        renderEmuStatus();
+      });
+      on($("emuVolSlider"), "input", (e) => {
+        emuState.volume = Number(e.target.value) || 0;
+        showVolHud("Volume: " + emuState.volume + "%");
+        renderEmuStatus();
+      });
+      on($("emuBatSlider"), "input", (e) => {
+        emuState.battery = Number(e.target.value) || 5;
+        renderEmuStatus();
+      });
+      on($("emuSkinSelect"), "change", (e) => {
+        emuState.skin = e.target.value || "pixel";
+        logEmu("HW", "Skin -> " + (skinNames[emuState.skin] || emuState.skin));
+        renderEmuStatus();
+      });
+      on($("emuBtnScreenshot"), "click", () => {
+        logEmu("CAP", "Screenshot captured (" + (skinNames[emuState.skin] || emuState.skin) + ", " + (emuState.landscape ? "landscape" : "portrait") + ")");
+        showToast("Emulator screenshot logged");
+      });
+      on($("emuBtnReboot"), "click", () => {
+        const boot = $("emuBootOverlay");
+        if (!boot) return;
+        emuState.asleep = false;
+        boot.classList.add("show");
+        logEmu("SYS", "Rebooting AladdinOS 15...");
+        setTimeout(() => {
+          boot.classList.remove("show");
+          emuState.locked = false;
+          openApp("home", false);
+          logEmu("SYS", "Boot complete");
+        }, 1400);
+      });
+      on($("emuBtnReset"), "click", () => {
+        emuState.asleep = false; emuState.locked = false; emuState.landscape = false;
+        emuState.skin = "pixel"; emuState.lightTheme = false; emuState.wifi = true;
+        emuState.bt = false; emuState.airplane = false; emuState.flash = false;
+        emuState.battery = 88; emuState.volume = 70; emuState.history = [];
+        openApp("home", false);
+        logEmu("SYS", "Emulator reset to defaults");
+        showToast("Emulator reset");
+      });
+      on($("emuClearLogBtn"), "click", () => { logs.length = 0; logEmu("SYS", "Logcat cleared"); });
+      // Calculator app
+      let calcExpr = "";
+      function updateCalc() {
+        if ($("emuCalcDisplay")) $("emuCalcDisplay").textContent = calcExpr || "0";
+      }
+      on($("emuCalcGrid"), "click", (e) => {
+        const btn = e.target.closest("[data-calc]");
+        if (!btn) return;
+        const k = btn.getAttribute("data-calc");
+        if (k === "C") { calcExpr = ""; }
+        else if (k === "BS") { calcExpr = calcExpr.slice(0, -1); }
+        else if (k === "=") {
+          try {
+            if (!/^[0-9+\-*/.%()\s]+$/.test(calcExpr)) throw new Error("Invalid");
+            const res = Function('"use strict";return (' + calcExpr + ')')();
+            calcExpr = Number.isFinite(res) ? String(res) : "Error";
+          } catch (_) { calcExpr = "Error"; }
+        } else {
+          if (calcExpr === "Error") calcExpr = "";
+          calcExpr += k;
+        }
+        updateCalc();
+      });
+      // Stopwatch app
+      let swTenths = 0, swTimer = null;
+      function renderSw() {
+        const mins = Math.floor(swTenths / 600);
+        const secs = Math.floor((swTenths % 600) / 10);
+        const tenths = swTenths % 10;
+        if ($("emuSwDisplay")) {
+          $("emuSwDisplay").textContent = String(mins).padStart(2, "0") + ":" + String(secs).padStart(2, "0") + "." + tenths;
+        }
+      }
+      on($("emuSwStartBtn"), "click", () => {
+        if (swTimer) return;
+        swTimer = setInterval(() => { swTenths += 1; renderSw(); }, 100);
+      });
+      on($("emuSwPauseBtn"), "click", () => { if (swTimer) { clearInterval(swTimer); swTimer = null; } });
+      on($("emuSwResetBtn"), "click", () => { if (swTimer) { clearInterval(swTimer); swTimer = null; } swTenths = 0; renderSw(); });
+      // Notes app
+      function saveNotes() {
+        try { localStorage.setItem("aladdin_emu_notes", JSON.stringify(emuState.notes)); } catch (_) {}
+      }
+      function renderNotes() {
+        const list = $("emuNotesList");
+        if (!list) return;
+        list.innerHTML = "";
+        if (!emuState.notes.length) {
+          list.innerHTML = '<div class="muted" style="font-size:11px; text-align:center; padding:10px 0;">No notes yet.</div>';
+          return;
+        }
+        emuState.notes.forEach((txt, idx) => {
+          const row = document.createElement("div");
+          row.className = "emu-setting-row";
+          const span = document.createElement("span");
+          span.textContent = txt;
+          const del = document.createElement("button");
+          del.type = "button"; del.className = "secondary";
+          del.style.padding = "2px 7px"; del.style.fontSize = "10px";
+          del.textContent = "Del";
+          del.addEventListener("click", () => { emuState.notes.splice(idx, 1); saveNotes(); renderNotes(); });
+          row.appendChild(span); row.appendChild(del);
+          list.appendChild(row);
+        });
+      }
+      on($("emuAddNoteBtn"), "click", () => {
+        const inp = $("emuNoteInput");
+        const val = (inp && inp.value || "").trim();
+        if (!val) return;
+        emuState.notes.unshift(val);
+        if (inp) inp.value = "";
+        saveNotes(); renderNotes();
+        logEmu("NOTE", "Saved note");
+      });
+      renderNotes();
+      // Shell command runner
+      function runShellCmd() {
+        const inp = $("emuTermInput");
+        const raw = (inp && inp.value || "").trim();
+        if (!raw) return;
+        if (inp) inp.value = "";
+        logEmu("SH", "$ " + raw);
+        const parts = raw.toLowerCase().split(/\s+/);
+        const cmd = parts[0];
+        if (cmd === "help") logEmu("SH", "Commands: help, date, device, battery, open <app>, reboot, clear");
+        else if (cmd === "date") logEmu("SH", new Date().toString());
+        else if (cmd === "device") logEmu("SH", (skinNames[emuState.skin] || emuState.skin) + " / Android 15 (API 35)");
+        else if (cmd === "battery") logEmu("SH", "Level: " + emuState.battery + "%");
+        else if (cmd === "clear") { logs.length = 0; logEmu("SH", "Cleared"); }
+        else if (cmd === "reboot") { if ($("emuBtnReboot")) $("emuBtnReboot").click(); }
+        else if (cmd === "open" && parts[1] && appViewIds[parts[1]]) openApp(parts[1]);
+        else logEmu("SH", "Unknown command. Type 'help'.");
+      }
+      on($("emuTermRunBtn"), "click", runShellCmd);
+      on($("emuTermInput"), "keydown", (e) => { if (e.key === "Enter" && !e.isComposing) { e.preventDefault(); runShellCmd(); } });
+      // Browser app
+      on($("emuUrlGoBtn"), "click", () => {
+        const u = (($("emuUrlInput") && $("emuUrlInput").value) || "").trim().toLowerCase();
+        const body = $("emuBrowserBody");
+        if (!body) return;
+        if (u.includes("specs")) {
+          body.innerHTML = "<strong>Device Specs</strong><p style='margin:6px 0 0;'>" + (skinNames[emuState.skin] || emuState.skin) + " • Android 15 API 35 • 12GB RAM • 256GB UFS 4.0</p>";
+        } else if (u.includes("tips")) {
+          body.innerHTML = "<strong>Emulator Tips</strong><p style='margin:6px 0 0;'>Use Shell to run commands, Quick Settings to toggle radios, and Rotate for landscape mode.</p>";
+        } else {
+          body.innerHTML = "<strong>Aladdin Offline Portal</strong><p style='margin:6px 0 0;'>Try <code>aladdin://specs</code>, <code>aladdin://tips</code>, or <code>aladdin://home</code>.</p>";
+        }
+        logEmu("WEB", "Navigated to " + u);
+      });
+      // Runner Game (upgraded from original Mini-Runner)
+      const canvas = $("emuCanvas");
+      if (canvas && canvas.getContext) {
+        const ctx = canvas.getContext("2d");
+        let gameTimer = null, playerY = 170, vy = 0, obsX = canvas.width, score = 0;
+        let best = 0;
+        try { best = Number(localStorage.getItem("aladdin_emu_best") || "0") || 0; } catch (_) {}
+        if ($("emuHighScore")) $("emuHighScore").textContent = "Best: " + best;
+        function jump() { if (playerY >= 170) vy = -11; }
+        function drawIdle() {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          ctx.fillStyle = "#334155"; ctx.fillRect(0, 200, canvas.width, 20);
+          ctx.fillStyle = "#fbbf24"; ctx.fillRect(40, 170, 30, 30);
+          ctx.fillStyle = "#94a3b8"; ctx.font = "12px system-ui, sans-serif";
+          ctx.fillText("Press Start / Restart", 76, 110);
+        }
+        drawIdle();
+        function stepGame() {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          ctx.fillStyle = "#334155"; ctx.fillRect(0, 200, canvas.width, 20);
+          vy += 0.6; playerY = Math.min(170, playerY + vy);
+          ctx.fillStyle = "#fbbf24"; ctx.fillRect(40, playerY, 30, 30);
+          obsX -= 4.5;
+          if (obsX < -24) {
+            obsX = canvas.width; score += 1;
+            if ($("scoreText")) $("scoreText").textContent = "Score: " + score;
+            if (score > best) {
+              best = score;
+              try { localStorage.setItem("aladdin_emu_best", String(best)); } catch (_) {}
+              if ($("emuHighScore")) $("emuHighScore").textContent = "Best: " + best;
+            }
+          }
+          ctx.fillStyle = "#38bdf8"; ctx.fillRect(obsX, 174, 24, 26);
+          if (obsX < 70 && obsX + 24 > 40 && playerY + 30 > 174) {
+            clearInterval(gameTimer); gameTimer = null;
+            showToast("Game Over • Score: " + score);
+            logEmu("GAME", "Game Over score=" + score);
+          }
+        }
+        on($("startGameBtn"), "click", () => {
+          if (gameTimer) clearInterval(gameTimer);
+          playerY = 170; vy = 0; obsX = canvas.width; score = 0;
+          if ($("scoreText")) $("scoreText").textContent = "Score: 0";
+          gameTimer = setInterval(stepGame, 24);
+          logEmu("GAME", "Runner started");
+        });
+        on($("jumpBtn"), "click", jump);
+        document.addEventListener("visibilitychange", () => { if (document.hidden && gameTimer) { clearInterval(gameTimer); gameTimer = null; } });
+        document.addEventListener("keydown", (e) => {
+          if (e.code === "Space" && emuState.activeApp === "runner" && $("view-emulator") && $("view-emulator").classList.contains("active")) {
+            e.preventDefault(); jump();
+          }
+        });
+      }
+      logEmu("SYS", "AladdinOS 15 emulator initialized");
+      renderEmuStatus();
+    })();
+    updateVoiceToggleUI();
+    if ($("aiConnectionStatus")) $("aiConnectionStatus").textContent = aiConfig.endpoint ? "Backend endpoint saved. Test the connection." : "Not connected — local demo replies are used.";
+    renderRoleUI();
+  }
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initApp);
+  } else {
+    initApp();
+  }
+})();
+</script>
+</body>
+</html>
