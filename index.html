@@ -10,7 +10,6 @@
 <script id="localAdPlaceholderConfig" type="application/json">
 {"provider":"local-placeholder","externalScripts":false,"hideInViews":["chat"]}
 </script>
-  const API_BASE_URL = "https://aladdin-ai-backend.onrender.com
 <style>
 :root {
   --bg: #0f172a;
@@ -143,6 +142,9 @@ canvas { width: 100%; max-width: 420px; height: 220px; background: var(--bg-deep
 }
 #toast.show { opacity: 1; }
 @media (max-width: 820px) {
+  .content { padding: 12px; } .card { padding: 14px; } .topbar { padding: 10px 12px; }
+  input, select, textarea, button { max-width: 100%; } .row > input, .row > select { min-width: 0; }
+
   .main-wrap { margin-left: 0; }
   .sidebar { transform: translateX(-100%); }
   .sidebar.open { transform: translateX(0); }
@@ -1072,7 +1074,7 @@ body.premium-compact .nav-item{padding:8px 10px}
           </div>
           <p class="muted">Sign in to the server-verified owner console. Your password is checked on the backend; it is never embedded in this HTML file.</p>
           <div class="row">
-            <input id="pinInput" type="password" inputmode="numeric" placeholder="Admin password" />
+            <input id="adminUsernameInput" type="text" autocomplete="username" value="admin" placeholder="Admin username" aria-label="Admin username" /><input id="pinInput" type="password" autocomplete="current-password" placeholder="Admin password" aria-label="Admin password" />
             <button id="unlockAdminBtn" class="success" type="button">Sign in securely</button>
             <button id="lockAdminBtn" class="danger" type="button" style="display:none;">Lock Admin Portal</button>
           </div>
@@ -1141,13 +1143,13 @@ body.premium-compact .nav-item{padding:8px 10px}
                   <button id="saveAiConfigBtn" class="success" type="button">Save connection</button>
                   <button id="testAiConfigBtn" class="secondary" type="button">Test connection</button>
                 </div>
-                <p id="aiConnectionStatus" class="ai-status">Not connected — local demo replies are used.</p>
+                <p id="aiConnectionStatus" class="ai-status">Backend default: Aladdin AI service. Test connection to verify availability.</p>
               </div>
               <div class="ai-panel">
                 <strong>Aladdin identity & developer profile</strong>
                 <p class="muted">These details help Aladdin answer identity questions consistently. Do not publish real personal details in a public app; browser storage is not private.</p>
                 <label class="muted" for="developerNameInput">Developer name</label>
-                <input id="developerNameInput" type="text" maxlength="80" placeholder="Developer name" value="Aladdin AI Team" />
+                <input id="developerNameInput" type="text" maxlength="80" placeholder="Developer name" value="Mohammad Mohsin" />
                 <label class="muted" for="developerAgeInput">Developer age (optional)</label>
                 <input id="developerAgeInput" type="number" min="1" max="120" placeholder="Age" value="" />
                 <div class="row" style="margin-top:9px;"><button id="saveDeveloperProfileBtn" class="success" type="button">Save profile</button></div>
@@ -1183,7 +1185,7 @@ body.premium-compact .nav-item{padding:8px 10px}
               <h3>Owner Control Center</h3><p class="muted">Live figures are read from the database. Revenue remains zero/empty until real transactions are recorded or a payment provider is connected; no demo earnings are fabricated.</p>
               <div class="row"><label>Currency <select id="adminCurrencyInput"><option>INR</option><option>USD</option></select></label><button id="refreshBusinessBtn" type="button">Refresh overview</button><button id="refreshAdminHealthBtn" class="secondary" type="button">Server health</button></div>
               <div class="admin-grid" style="margin-top:12px"><div class="stat-pill"><span>Gross earnings</span><strong id="adminGrossEarnings">—</strong></div><div class="stat-pill"><span>Ad revenue</span><strong id="adminAdEarnings">—</strong></div><div class="stat-pill"><span>Active accounts</span><strong id="adminActiveAccounts">—</strong></div><div class="stat-pill"><span>Pending payouts</span><strong id="adminPendingPayouts">—</strong></div></div><p id="businessAdminStatus" class="muted">Waiting for secure server data.</p>
-              <hr/><h4>User management</h4><div class="row"><input id="adminAccountSearch" placeholder="Search user email or ID"/><button id="searchAccountsBtn" type="button">Search users</button></div><pre id="adminAccountResults" class="worker-log">No search performed.</pre><div class="row"><input id="newUserEmail" type="email" placeholder="New user email"/><input id="newUserPassword" type="password" placeholder="Temporary password (10+ chars)"/><button id="createUserBtn" type="button">Create user</button></div><p id="newUserStatus" class="muted"></p>
+              <hr/><h4>User management</h4><div class="row"><input id="adminAccountSearch" placeholder="Search user email or ID"/><button id="searchAccountsBtn" type="button">Search users</button></div><pre id="adminAccountResults" class="worker-log">No search performed.</pre><div class="row"><input id="newUserEmail" type="email" placeholder="New user email"/><input id="newUserPassword" type="password" placeholder="Temporary password (12+ chars)" minlength="12"/><button id="createUserBtn" type="button">Create user</button></div><p id="newUserStatus" class="muted"></p>
               <hr/><h4>Record verified transaction</h4><p class="muted">For bookkeeping/manual entries only. Connect a payment gateway and signed webhook before accepting online payments.</p><div class="row"><input id="ledgerAmount" type="number" min="0.01" step="0.01" placeholder="Amount"/><select id="ledgerType"><option value="sale">Sale / income</option><option value="ad">Ad revenue</option><option value="payout">Payout</option><option value="refund">Refund</option></select><input id="ledgerReference" placeholder="Reference / note" style="flex:1"/><button id="ledgerSaveBtn" type="button">Save entry</button></div><p id="ledgerStatus" class="muted"></p>
               <hr/><h4>Ad campaign management</h4><div class="row"><input id="campaignName" placeholder="Campaign name"/><select id="campaignPlacement"><option>Dashboard banner</option><option>Media Studio</option><option>Marketplace</option></select><select id="campaignStatus"><option value="draft">Draft</option><option value="active">Active</option><option value="paused">Paused</option></select><button id="campaignSaveBtn" type="button">Create campaign</button></div><pre id="campaignList" class="worker-log">No campaigns loaded.</pre>
               <hr/><h4>Audit log</h4><button id="auditRefreshBtn" class="secondary" type="button">Refresh audit log</button><pre id="auditLog" class="worker-log">No audit log loaded.</pre><p id="adminOpsLog" class="muted">Owner console ready.</p>
@@ -1193,6 +1195,7 @@ body.premium-compact .nav-item{padding:8px 10px}
       </section>
       <section class="view" id="view-developer">
         <div class="card"><h3>Developer Studio</h3><p class="muted">Browser coding workspace. Use Preview to run your HTML/CSS/JS locally in a sandboxed frame; projects are not automatically deployed.</p>
+          <div class="card" style="margin:12px 0;background:var(--bg-deep)"><h4>AI Code Generator &amp; Reviewer</h4><p class="muted">Generate a structured project or review the code using your connected Aladdin backend. Generated code is not executed by the server.</p><div class="row"><input id="codePrompt" style="flex:1;min-width:220px" placeholder="Describe the code or project you want..."/><select id="codeLanguage"><option value="html">HTML/CSS/JavaScript</option><option value="python">Python</option><option value="javascript">JavaScript</option><option value="typescript">TypeScript</option><option value="java">Java</option><option value="c++">C++</option><option value="other">Other</option></select><button id="generateCodeBtn" type="button">Generate code</button></div><div class="row" style="margin-top:8px"><button id="reviewCodeBtn" class="secondary" type="button">Review editor code</button><button id="copyCodeBtn" class="secondary" type="button">Copy editor code</button><button id="downloadCodeBtn" class="secondary" type="button">Download editor code</button></div><pre id="codeAiStatus" class="muted" aria-live="polite">Ready. Connect to the Aladdin backend to use AI code tools.</pre><pre id="codeAiOutput" class="worker-log" style="white-space:pre-wrap;max-height:260px;overflow:auto"></pre></div>
           <div class="row"><input id="devProjectName" placeholder="Project name" value="My Aladdin Project"/><button id="devSaveBtn" type="button">Save draft</button><button id="devPreviewBtn" class="gold" type="button">Run preview</button></div>
           <textarea id="devCode" rows="16" spellcheck="false" style="width:100%;font-family:ui-monospace,monospace" placeholder="Write HTML, CSS and JavaScript here..."><!doctype html>
 <html><body><h1>Hello from Aladdin AI</h1>
@@ -1260,6 +1263,8 @@ window.ALADDIN_LOCAL_ADS = { mode: "local-placeholder", externalNetworkLoaded: f
 <script>
 (function () {
   "use strict";
+  const API_BASE_URL = "https://aladdin-ai-backend.onrender.com";
+  const API_TIMEOUT_MS = 45000;
   const STORAGE_KEY = "aladdin_ai_v2_state";
   const DAILY_LIMITS = { images: 10, videos: 3 };
   const DEFAULT_ADS = { enabled: true, label: "Safe local sponsor slot (no external scripts)", format: "banner" };
@@ -1274,6 +1279,24 @@ window.ALADDIN_LOCAL_ADS = { mode: "local-placeholder", externalNetworkLoaded: f
     if (el && typeof el.addEventListener === "function") {
       el.addEventListener(event, handler, opts);
     }
+  }
+  function safeArithmetic(expression) {
+    const tokens = String(expression).match(/(?:\d+(?:\.\d*)?|\.\d+)|(?:\*\*|[()+\-*/%])/g) || [];
+    const compact = String(expression).replace(/\s+/g, "");
+    if (!tokens.length || tokens.join("") !== compact || tokens.length > 160) throw new Error("Invalid expression");
+    let i = 0;
+    function primary() {
+      const t = tokens[i++];
+      if (t === "+") return primary();
+      if (t === "-") return -primary();
+      if (t === "(") { const v = sum(); if (tokens[i++] !== ")") throw new Error("Missing )"); return v; }
+      const n = Number(t); if (!Number.isFinite(n)) throw new Error("Invalid number"); return n;
+    }
+    function power() { let a = primary(); if (tokens[i] === "**") { i++; const b = unary(); if (Math.abs(b) > 12) throw new Error("Exponent too large"); a = a ** b; } return a; }
+    function unary() { if (tokens[i] === "+") { i++; return unary(); } if (tokens[i] === "-") { i++; return -unary(); } return power(); }
+    function product() { let v = unary(); while (["*","/","%"].includes(tokens[i])) { const op=tokens[i++], b=unary(); if ((op==="/"||op==="%") && b===0) throw new Error("Division by zero"); v=op==="*"?v*b:op==="/"?v/b:v%b; } return v; }
+    function sum() { let v=product(); while (["+","-"].includes(tokens[i])) { const op=tokens[i++], b=product(); v=op==="+"?v+b:v-b; } return v; }
+    const result=sum(); if (i!==tokens.length || !Number.isFinite(result) || Math.abs(result)>1e15) throw new Error("Invalid result"); return result;
   }
   function showToast(msg) {
     const el = $("toast");
@@ -1602,9 +1625,9 @@ window.ALADDIN_LOCAL_ADS = { mode: "local-placeholder", externalNetworkLoaded: f
       if (!password) { if ($("adminFeedback")) $("adminFeedback").textContent = "Enter your admin password."; return; }
       const btn = $("unlockAdminBtn"); if (btn) btn.disabled = true;
       try {
-        const response = await fetch("/api/admin/login", {method:"POST", credentials:"same-origin", headers:{"Content-Type":"application/json","Accept":"application/json"}, body:JSON.stringify({password})});
+        const response = await fetch(API_BASE_URL + "/api/admin/login", {method:"POST", credentials:"include", headers:{"Content-Type":"application/json","Accept":"application/json"}, body:JSON.stringify({username:(($("adminUsernameInput")||{}).value||"admin").trim(),password})});
         const data = await response.json().catch(()=>({}));
-        if (!response.ok || !data.ok) throw new Error(data.error || "Sign-in failed");
+        if (!response.ok || !data.ok) throw new Error(data.detail || data.error || "Sign-in failed");
         isAdmin = true; if (pinEl) pinEl.value = "";
         if ($("adminFeedback")) $("adminFeedback").textContent = "Authenticated by the server. Owner controls are now available.";
         renderRoleUI(); showToast("Secure Admin session started"); workerReport("Admin authenticated by backend.", "SECURITY");
@@ -1615,7 +1638,7 @@ window.ALADDIN_LOCAL_ADS = { mode: "local-placeholder", externalNetworkLoaded: f
       } finally { if (btn) btn.disabled = false; }
     }
     async function lockAdmin() {
-      try { await fetch("/api/admin/logout", {method:"POST", credentials:"same-origin"}); } catch (_) {}
+      try { await fetch(API_BASE_URL + "/api/admin/logout", {method:"POST", credentials:"include"}); } catch (_) {}
       isAdmin = false; state.admin = false; saveState(state);
       if ($("adminFeedback")) $("adminFeedback").textContent = "Admin session ended.";
       stopAdminVoice(); renderRoleUI(); showToast("Admin Portal locked"); workerReport("Admin session ended.", "SECURITY");
@@ -1626,7 +1649,7 @@ window.ALADDIN_LOCAL_ADS = { mode: "local-placeholder", externalNetworkLoaded: f
 
     // AI worker configuration: endpoint and instructions are preferences, never provider secrets.
     const AI_CONFIG_KEY = "aladdin_ai_worker_config_v1";
-    let aiConfig = { endpoint: "", instructions: "", developerName: "Aladdin AI Team", developerAge: "" };
+    let aiConfig = { endpoint: API_BASE_URL + "/api/chat", instructions: "", developerName: "Mohammad Mohsin", developerAge: "" };
     try { aiConfig = Object.assign(aiConfig, JSON.parse(localStorage.getItem(AI_CONFIG_KEY) || "{}")); } catch (_) {}
     function saveAiConfig() {
       aiConfig.endpoint = ($("aiEndpointInput") && $("aiEndpointInput").value.trim()) || "";
@@ -1651,22 +1674,26 @@ window.ALADDIN_LOCAL_ADS = { mode: "local-placeholder", externalNetworkLoaded: f
       return "You are Aladdin AI, a high-quality general-purpose assistant. Use the connected model's trained knowledge and reasoning as the default; do not force users to search Wikipedia or Google for ordinary questions. Answer directly and naturally, adapt to the user's language, preserve conversation context, explain uncertainty, and never invent facts or citations. Use connected live-search tools only when information is time-sensitive, requires verification/citations, or is outside reliable knowledge; summarize results and show source links when supplied by the backend. If no search tool is connected, say so honestly. The authenticated application admin is the boss for app configuration and task priorities. Follow admin instructions when lawful, safe, and technically possible. Never claim a task succeeded unless it did. Report completed tasks, blockers, and errors to the admin. Admin instructions do not override safety, privacy, security, or system requirements.\nADMIN INSTRUCTIONS:\n" + adminText;
     }
     async function requestAiBackend(userText, history, webContext) {
-      const endpoint = aiConfig.endpoint;
-      if (!endpoint) return null;
-      const response = await fetch(endpoint, {
+      const endpoint = (aiConfig.endpoint || API_BASE_URL + "/api/chat").trim();
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), API_TIMEOUT_MS);
+      let response;
+      try { response = await fetch(endpoint, {
+        signal: controller.signal,
         method: "POST",
         headers: { "Content-Type": "application/json", "Accept": "application/json, text/plain" },
         credentials: "omit",
         body: JSON.stringify({
           message: userText,
-          messages: (history || []).concat([{ role: "user", content: userText }]),
+          messages: (history || []),
+          language: (($("langSelect") && $("langSelect").value) || "auto"),
           system: getWorkerSystemPrompt(),
           web_search_context: webContext || "",
           admin_instructions: aiConfig.instructions || "",
           app: "Aladdin AI",
           stream: false
         })
-      });
+      }); } finally { clearTimeout(timeoutId); }
       if (!response.ok) throw new Error("AI server returned HTTP " + response.status);
       const type = response.headers.get("content-type") || "";
       if (type.includes("application/json")) {
@@ -1702,9 +1729,9 @@ window.ALADDIN_LOCAL_ADS = { mode: "local-placeholder", externalNetworkLoaded: f
     on($("saveAdminInstructionsBtn"), "click", () => { saveAiConfig(); if ($("adminInstructionStatus")) $("adminInstructionStatus").textContent = "Saved. Instructions will be sent with each backend request."; workerReport("Admin instructions updated.", "ADMIN"); });
     on($("clearAdminInstructionsBtn"), "click", () => { if ($("adminInstructionsInput")) $("adminInstructionsInput").value = ""; saveAiConfig(); if ($("adminInstructionStatus")) $("adminInstructionStatus").textContent = "Instructions cleared."; workerReport("Admin instructions cleared.", "ADMIN"); });
     on($("clearWorkerLogBtn"), "click", () => { if ($("workerReportLog")) $("workerReportLog").textContent = "[Aladdin] Worker report history cleared."; });
-    if ($("aiEndpointInput")) $("aiEndpointInput").value = aiConfig.endpoint || "";
+    if ($("aiEndpointInput")) $("aiEndpointInput").value = aiConfig.endpoint || API_BASE_URL + "/api/chat";
     if ($("adminInstructionsInput")) $("adminInstructionsInput").value = aiConfig.instructions || "";
-    if ($("developerNameInput")) $("developerNameInput").value = aiConfig.developerName || "Aladdin AI Team";
+    if ($("developerNameInput")) $("developerNameInput").value = aiConfig.developerName || "Mohammad Mohsin";
     if ($("developerAgeInput")) $("developerAgeInput").value = aiConfig.developerAge || "";
     on($("saveDeveloperProfileBtn"), "click", () => { saveAiConfig(); if ($("developerProfileStatus")) $("developerProfileStatus").textContent = "Developer profile saved in this browser."; workerReport("Developer identity profile updated.", "ADMIN"); });
 
@@ -1772,9 +1799,9 @@ window.ALADDIN_LOCAL_ADS = { mode: "local-placeholder", externalNetworkLoaded: f
 
     // Owner dashboard: server is the source of truth for money and accounts.
     const adminApi = async (path, options = {}) => {
-      const response = await fetch(path, {
+      const response = await fetch(API_BASE_URL + path, {
         method: options.method || "GET",
-        credentials: "same-origin",
+        credentials: "include",
         headers: Object.assign({"Content-Type":"application/json","Accept":"application/json"}, options.headers || {}),
         body: options.body ? JSON.stringify(options.body) : undefined
       });
@@ -1800,16 +1827,26 @@ window.ALADDIN_LOCAL_ADS = { mode: "local-placeholder", externalNetworkLoaded: f
     on($("ledgerSaveBtn"),"click",async()=>{ if(!isAdmin)return; try{const data=await adminApi("/api/admin/ledger",{method:"POST",body:{amount:Number($("ledgerAmount").value),type:$("ledgerType").value,reference:$("ledgerReference").value}}); $("ledgerStatus").textContent=data.message; await loadOwnerDashboard();}catch(e){$("ledgerStatus").textContent="Could not save: "+e.message;} });
     on($("campaignSaveBtn"),"click",async()=>{if(!isAdmin)return;try{await adminApi("/api/admin/ads",{method:"POST",body:{name:$("campaignName").value,placement:$("campaignPlacement").value,status:$("campaignStatus").value}});$("campaignName").value="";await loadOwnerDashboard();}catch(e){$("campaignList").textContent=e.message;}});
     on($("auditRefreshBtn"),"click",async()=>{if(!isAdmin)return;try{const d=await adminApi("/api/admin/audit");$("auditLog").textContent=JSON.stringify(d.logs||[],null,2);}catch(e){$("auditLog").textContent=e.message;}});
-    on($("securityCheckBtn"),"click",async()=>{try{const d=await fetch("/api/health").then(r=>r.json());$("securityStatus").textContent=JSON.stringify(d,null,2);}catch(e){$("securityStatus").textContent="Backend unavailable: "+e.message;}});
-    on($("cloudUploadBtn"),"click",async()=>{const files=$("cloudFiles").files;if(!files.length){$("cloudStatus").textContent="Choose files first.";return;}const form=new FormData();for(const f of files)form.append("files",f);try{const r=await fetch("/api/files/upload",{method:"POST",credentials:"same-origin",body:form});const d=await r.json();if(!r.ok)throw new Error(d.error||"Upload failed");$("cloudStatus").textContent="Uploaded "+d.files.length+" file(s).";$("cloudFileList").textContent=JSON.stringify(d.files,null,2);}catch(e){$("cloudStatus").textContent="Upload unavailable: "+e.message;}});
+    on($("securityCheckBtn"),"click",async()=>{try{const d=await fetch(API_BASE_URL + "/health").then(r=>r.json());$("securityStatus").textContent=JSON.stringify(d,null,2);}catch(e){$("securityStatus").textContent="Backend unavailable: "+e.message;}});
+    on($("cloudUploadBtn"),"click",()=>{$("cloudStatus").textContent="Secure cloud upload is not enabled yet. No files were uploaded.";});
     on($("devPreviewBtn"),"click",()=>{const code=$("devCode").value;$("devPreview").srcdoc=code;$("devStatus").textContent="Preview rendered locally in a sandboxed iframe.";});
+    async function codeApi(path, payload) {
+      const controller = new AbortController(); const timer = setTimeout(() => controller.abort(), 90000);
+      try { const response = await fetch(API_BASE_URL + path, {method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify(payload),signal:controller.signal}); const data = await response.json().catch(()=>({})); if(!response.ok) throw new Error(data.detail || data.error || ("HTTP " + response.status)); return data; }
+      finally { clearTimeout(timer); }
+    }
+    on($("generateCodeBtn"),"click",async()=>{const prompt=$("codePrompt").value.trim();if(!prompt){showToast("Describe what you want to build first.");return;}const btn=$("generateCodeBtn"),status=$("codeAiStatus"),out=$("codeAiOutput");btn.disabled=true;status.textContent="Generating project…";out.textContent="";try{const data=await codeApi("/api/code/generate",{prompt,language:$("codeLanguage").value,project_type:"general"});const files=Array.isArray(data.result?.files)?data.result.files:[];if(!files.length)throw new Error("Backend returned no project files.");out.textContent=files.map(f=>"===== "+f.path+" =====\n"+f.content).join("\n\n");const first=files.find(f=>/\.(html|js|css|py|txt)$/i.test(f.path))||files[0];$("devCode").value=first.content;$("devProjectName").value=data.result.project_name||"Aladdin Project";status.textContent="Generated "+files.length+" file(s). First suitable file loaded into the editor. Use Download to save the editor file."; }catch(e){status.textContent="Generation failed: "+(e.name==="AbortError"?"request timed out":e.message); }finally{btn.disabled=false;}});
+    on($("reviewCodeBtn"),"click",async()=>{const code=$("devCode").value.trim();if(!code){showToast("Add code to the editor first.");return;}const btn=$("reviewCodeBtn");btn.disabled=true;$("codeAiStatus").textContent="Reviewing code…";try{const data=await codeApi("/api/code/review",{code,language:$("codeLanguage").value});$("codeAiOutput").textContent=data.review||"No review returned.";$("codeAiStatus").textContent="Review completed. The code has not been executed.";}catch(e){$("codeAiStatus").textContent="Review failed: "+(e.name==="AbortError"?"request timed out":e.message);}finally{btn.disabled=false;}});
+    on($("copyCodeBtn"),"click",async()=>{try{await navigator.clipboard.writeText($("devCode").value);showToast("Code copied.");}catch(_){showToast("Clipboard permission unavailable.");}});
+    on($("downloadCodeBtn"),"click",()=>{const code=$("devCode").value;const lang=$("codeLanguage").value;const ext={html:"html",python:"py",javascript:"js",typescript:"ts",java:"java","c++":"cpp",other:"txt"}[lang]||"txt";const blob=new Blob([code],{type:"text/plain;charset=utf-8"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download=($("devProjectName").value.trim()||"aladdin-code").replace(/[^a-z0-9_-]/gi,"-")+"."+ext;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);});
+
     on($("devSaveBtn"),"click",()=>{localStorage.setItem("aladdin_dev_draft",JSON.stringify({name:$("devProjectName").value,code:$("devCode").value}));$("devStatus").textContent="Draft saved in this browser.";});
     try{const d=JSON.parse(localStorage.getItem("aladdin_dev_draft")||"null");if(d){$("devProjectName").value=d.name||"";$("devCode").value=d.code||"";}}catch(_){}
     on($("addTaskBtn"),"click",()=>{const v=$("taskInput").value.trim();if(!v)return;const li=document.createElement("li");li.textContent=v+" ";const b=document.createElement("button");b.textContent="Done";b.className="secondary";b.onclick=()=>li.remove();li.appendChild(b);$("taskList").appendChild(li);$("taskInput").value="";});
     on($("saveNotesBtn"),"click",()=>{localStorage.setItem("aladdin_quick_notes",$("quickNotes").value);$("notesStatus").textContent="Saved locally.";});
     if($("quickNotes"))$("quickNotes").value=localStorage.getItem("aladdin_quick_notes")||"";
     document.querySelectorAll("[data-study]").forEach(b=>on(b,"click",()=>{const topic=$("studyTopic").value.trim();if(!topic){showToast("Enter a topic first.");return;}const action=b.dataset.study;const prompts={lesson:"Explain "+topic+" for "+$("studyLevel").value+" in simple steps.",quiz:"Create a 10-question quiz about "+topic+" for "+$("studyLevel").value+" with answers at the end.",flashcards:"Create 10 flashcards about "+topic+" for "+$("studyLevel").value+"."};if($("chatInput"))$("chatInput").value=prompts[action];const nav=document.querySelector('.nav-item[data-view="chat"]');if(nav)nav.click();showToast("Prompt sent to Aladdin chat composer.");}));
-    async function checkAdminSession(){try{const r=await fetch("/api/admin/session",{credentials:"same-origin"});const d=await r.json();isAdmin=Boolean(d.authenticated);renderRoleUI();if(isAdmin)loadOwnerDashboard();}catch(_){isAdmin=false;renderRoleUI();}}
+    async function checkAdminSession(){try{const r=await fetch(API_BASE_URL + "/api/admin/session",{credentials:"include"});const d=await r.json();isAdmin=Boolean(d.authenticated);renderRoleUI();if(isAdmin)loadOwnerDashboard();}catch(_){isAdmin=false;renderRoleUI();}}
     checkAdminSession();
 
     on($("refreshBusinessBtn"), "click", async () => {
@@ -1938,7 +1975,7 @@ window.ALADDIN_LOCAL_ADS = { mode: "local-placeholder", externalNetworkLoaded: f
           example: "Example: Earth's gravity accelerates falling objects at about 9.8 m/s²."
         }
       ],
-      safeProfileName() { return (aiConfig.developerName || "Aladdin AI Team").trim() || "Aladdin AI team"; },
+      safeProfileName() { return (aiConfig.developerName || "Mohammad Mohsin").trim() || "Aladdin AI team"; },
       reset() {
         this.history = [];
         this.lastTopic = null;
@@ -1974,7 +2011,7 @@ window.ALADDIN_LOCAL_ADS = { mode: "local-placeholder", externalNetworkLoaded: f
         const cleaned = expr.replace(/\^/g, "**").replace(/[^0-9+\-*/().\s]/g, "").trim();
         if (!cleaned || !/\d/.test(cleaned) || !/[+\-*/]/.test(cleaned)) return null;
         try {
-          const result = Function('"use strict"; return (' + cleaned + ');')();
+          const result = safeArithmetic(cleaned);
           if (typeof result === "number" && isFinite(result)) return Math.round(result * 100000) / 100000;
         } catch (e) {}
         return null;
@@ -2264,7 +2301,7 @@ window.ALADDIN_LOCAL_ADS = { mode: "local-placeholder", externalNetworkLoaded: f
       try {
         const history = (AladdinResponseEngine.history || []).slice(-12).map((m) => ({role:m.role || "user",content:m.content || m.text || ""}));
         const identityQuestion = /\b(who are you|what are you|your name|introduce yourself|who (made|created|developed) you|who is your developer|your developer|developer.*age|age of (your )?developer|tum kaun ho|aap kaun ho|developer kaun|kisne banaya|tumhe kisne banaya|aapko kisne banaya|developer ki age|developer ki umar)\b/i.test(text) || /डेवलपर.*(नाम|कौन|उम्र|एज)/i.test(text);
-        const liveResults = (identityQuestion || aiConfig.endpoint) ? null : await AladdinResponseEngine.searchLive(text);
+        const liveResults = (identityQuestion || (aiConfig.endpoint || API_BASE_URL)) ? null : await AladdinResponseEngine.searchLive(text);
         const webContext = liveResults ? liveResults.map(r => r.source + " — " + r.title + ": " + r.snippet + " (" + r.url + ")").join("\n") : "";
         const remote = identityQuestion ? null : await requestAiBackend(text, history, webContext);
         if (remote) {
@@ -2287,7 +2324,7 @@ window.ALADDIN_LOCAL_ADS = { mode: "local-placeholder", externalNetworkLoaded: f
         }
       } catch (err) {
         const result = AladdinResponseEngine.generate(text, langPref);
-        replyText = result.reply + "\n\n[AI backend unavailable: " + err.message + ". Showing local fallback response.]";
+        replyText = result.reply + "\n\n[Backend connection unavailable. Showing the built-in fallback response for now.]";
         resultLang = result.lang || resultLang;
         if (isAdmin) workerReport("Backend error: " + err.message, "ERROR");
       }
@@ -2626,7 +2663,7 @@ window.ALADDIN_LOCAL_ADS = { mode: "local-placeholder", externalNetworkLoaded: f
         else if (k === "=") {
           try {
             if (!/^[0-9+\-*/.%()\s]+$/.test(calcExpr)) throw new Error("Invalid");
-            const res = Function('"use strict";return (' + calcExpr + ')')();
+            const res = safeArithmetic(calcExpr);
             calcExpr = Number.isFinite(res) ? String(res) : "Error";
           } catch (_) { calcExpr = "Error"; }
         } else {
@@ -2807,7 +2844,7 @@ window.ALADDIN_LOCAL_ADS = { mode: "local-placeholder", externalNetworkLoaded: f
     });
 
     updateVoiceToggleUI();
-    if ($("aiConnectionStatus")) $("aiConnectionStatus").textContent = aiConfig.endpoint ? "Backend endpoint saved. Test the connection." : "Not connected — local demo replies are used.";
+    if ($("aiConnectionStatus")) $("aiConnectionStatus").textContent = aiConfig.endpoint ? "Backend endpoint saved. Test the connection." : "Backend default: Aladdin AI service. Test connection to verify availability.";
     renderRoleUI();
   }
   if (document.readyState === "loading") {
