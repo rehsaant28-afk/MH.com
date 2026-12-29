@@ -2,6 +2,9 @@
 
 ## Integrated engineering and security phase
 
+- Set the default CORS allowlist to the known GitHub Pages origin (`https://rehsaant28-afk.github.io`) while retaining local development origins; Render Blueprint now sets the same exact origin.
+- Bumped the PWA service-worker cache to v4 so browsers fetch the updated shell after deployment.
+
 - Preserved the full existing Aladdin AI workspace UI and existing module navigation.
 - Aligned the frontend API base URL with the Render backend URL already used by the project.
 - Kept chat, code generation, code review, and admin routes in one FastAPI backend contract.

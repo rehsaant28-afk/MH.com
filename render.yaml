@@ -18,7 +18,7 @@ services:
       - key: AI_BASE_URL
         sync: false
       - key: ALLOWED_ORIGINS
-        sync: false
+        value: https://rehsaant28-afk.github.io
       - key: ADMIN_USERNAME
         value: admin
       - key: ADMIN_PASSWORD_HASH

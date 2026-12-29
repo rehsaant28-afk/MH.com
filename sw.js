@@ -1,5 +1,5 @@
-const CACHE_NAME = "aladdin-ai-shell-v3";
-const CORE = ["./", "./index.html", "./offline.html", "./manifest.webmanifest", "./icons/aladdin-192.svg", "./icons/aladdin-512.svg"];
+const CACHE_NAME = "aladdin-ai-shell-v4";
+const CORE = ["./", "./index.html", "./offline.html", "./manifest.webmanifest", "./icons/aladdin-192.svg", "./icons/aladdin-512.svg", "./icons/aladdin-192.png", "./icons/aladdin-512.png"];
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(CORE)).then(() => self.skipWaiting()));
 });
