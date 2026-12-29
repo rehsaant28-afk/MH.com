@@ -1,19 +1,1 @@
-# Python
-__pycache__/
-*.py[cod]
-.venv/
-venv/
 
-# Secrets and local configuration
-.env
-.env.*.local
-
-# Local databases and logs
-*.sqlite3
-*.db
-*.log
-
-# OS/editor files
-.DS_Store
-Thumbs.db
-.vscode/
